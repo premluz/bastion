@@ -43,6 +43,8 @@ export interface TranscriptMessage {
   paymentRequest?: PaymentRequest;
   /** Opened from the home's alert card (2026-10-31): the turn shows that card, expanded, instead of a question the user typed. */
   alert?: { id: string; title: string; kind: AttentionKind; action?: string };
+  /** Asked from a home alert (2026-11-04): the turn reads as the user's own question, and finishing it clears that alert. */
+  resolvesAlert?: string;
   source?: 'voice';
   voiceFeedback?: string;
   /** The assistant speaking unprompted (an agenda handover), not a user turn. */

@@ -1,4 +1,4 @@
-import { Heading } from '@astryxdesign/core/Heading';
+import { useState } from 'react';
 import { WalletTabSwitch } from './WalletTabSwitch';
 import { WalletActionRow } from './WalletActionRow';
 import { ContributingBalanceRow } from './ContributingBalanceRow';
@@ -10,10 +10,10 @@ import { InvestmentsTab } from './InvestmentsTab';
 import { MONEY_HISTORY } from './moneyHistoryData';
 import { MONEY_PLACEHOLDER } from './moneySummary';
 import { EarningBadge } from './EarningBadge';
+import { BalanceTotal } from './BalanceTotal';
 import { SectionHeading } from '../nodes/SectionHeading';
 import { WALLET_CARDS } from './cardData';
 import { notifyPrototypeUnavailable } from './PrototypeNotice';
-import heroBalanceStyles from '../../theme/heroBalance.module.css';
 import styles from './MoneyPage.module.css';
 
 // Made-up contributing balances (2026-09-15, direct feedback: "small
@@ -63,7 +63,7 @@ const WALLET_TAB_ITEMS = [
 ] as const;
 
 export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true }: MoneyPageProps) {
-
+  const [isHidden, setIsHidden] = useState(false);
   return (
     <div className={styles.root}>
       {showTabSwitch && <div className={styles.tabRow}>
@@ -80,12 +80,10 @@ export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true }
       {tab === 'money' ? (
         <>
           <div className={styles.balanceBlock}>
-            <Heading level={1} type="display-1" className={heroBalanceStyles.heroBalance}>
-              ${MONEY_PLACEHOLDER.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </Heading>
+            <BalanceTotal label="Money total" value={MONEY_PLACEHOLDER.value} isHidden={isHidden} onToggleHidden={() => setIsHidden((value) => !value)} level={1} />
             <EarningBadge rate={MONEY_PLACEHOLDER.earningRate} />
           </div>
-          <ContributingBalanceRow balances={CONTRIBUTING_BALANCES} />
+          <ContributingBalanceRow balances={CONTRIBUTING_BALANCES} isMasked={isHidden} />
           <WalletActionRow variant="money" shape="circle" />
           <div className={styles.section}>
             <CardDeck aria-label="Cards"

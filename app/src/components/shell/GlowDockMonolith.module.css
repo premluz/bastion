@@ -3,6 +3,7 @@
    buttons are the home's glass circles, not ghost icons. Applied only there (GlowDock.tsx); the doubled and tripled
    selectors out-rank GlowDock.module.css's rules for the same boxes whatever order the sheets load in. */
 .composer.composer {
+  padding-inline: var(--dock-edge-inset);
   padding-bottom: var(--dock-bottom-inset);
   /* The home's cube sits level with its buttons, not nudged below them. */
   --dock-cube-drop: 0px;

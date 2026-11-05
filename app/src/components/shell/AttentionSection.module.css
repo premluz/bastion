@@ -1,7 +1,6 @@
 .root {
   display: flex;
   flex-direction: column;
-  padding-block-start: var(--space-8);
 }
 
 /* The transient block: its rows close from its full height to nothing (1fr → 0fr), so
@@ -35,5 +34,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--attention-section-gap);
-  padding-block-start: var(--space-16);
+  /* With the alert's own bottom spacing, one card gap above the insights. */
+  padding-block-start: var(--attention-section-gap);
 }

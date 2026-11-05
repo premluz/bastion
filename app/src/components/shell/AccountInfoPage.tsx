@@ -1,11 +1,13 @@
 import { Text } from '@astryxdesign/core/Text';
 import { Item } from '@astryxdesign/core/Item';
 import { Switch } from '@astryxdesign/core/Switch';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { useShowTouchesStore } from '../../engine/stores/showTouchesStore';
 import { useTooltipsStore } from '../../engine/stores/tooltipsStore';
 import { useSafeAreaPaddingStore } from '../../engine/stores/safeAreaPaddingStore';
 import { useSubtleCentsStore } from '../../engine/stores/subtleCentsStore';
 import { useAppearanceStore } from '../../engine/stores/appearanceStore';
+import { PALETTES, PALETTE_LABELS, isPalette } from '../../engine/appearance';
 import type { HistoryEntry } from '../../contracts/props/history-item';
 import type { AccountScreen, PreviewAccount } from './accountTypes';
 import { formatHistoryAmount } from './accountHistory';
@@ -33,6 +35,10 @@ export function AccountInfoPage({ screen, account, entry, update }: {
       <Item className={styles.row} label="Ethereum" description="0x7c0e…afd3" />
       <Item className={styles.row} label="Solana" description="7YkP…c9mQ" /></>}
     {screen === 'settings' && <>
+      <SegmentedControl label="Theme" value={appearance.palette}
+        onChange={(value) => { if (isPalette(value)) appearance.setPalette(value); }}>
+        {PALETTES.map((palette) => <SegmentedControlItem key={palette} value={palette} label={PALETTE_LABELS[palette]} />)}
+      </SegmentedControl>
       <Switch label="Dark mode" description="Turn off for the light theme."
         value={appearance.appearance === 'dark'} onChange={(dark) => appearance.setAppearance(dark ? 'dark' : 'light')} />
       <Switch label="Subtle cents" description="Show the decimals of an amount smaller and quieter."

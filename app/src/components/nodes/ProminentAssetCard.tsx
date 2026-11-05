@@ -16,8 +16,10 @@ export function ProminentAssetCard(props: ProminentAssetCardProps & { children?:
           {props.badge && <span className={styles.badge}>{props.badge}</span>}</span>
         <Text type="supporting" color="secondary">{props.secondary}</Text>
       </div>
-      {props.price && <Text weight="medium" hasTabularNumbers>{props.price}</Text>}
-      {props.deltaPercent !== undefined && <TrendDelta value={props.deltaPercent} />}
+      {(props.price || props.deltaPercent !== undefined) && <div className={styles.figures}>
+        {props.price && <Text weight="medium" hasTabularNumbers>{props.price}</Text>}
+        {props.deltaPercent !== undefined && <TrendDelta value={props.deltaPercent} />}
+      </div>}
       {props.children && <div className={styles.chart}>{props.children}</div>}
     </div>
   </ClickableCard></div>;

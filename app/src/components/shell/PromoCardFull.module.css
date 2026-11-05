@@ -1,12 +1,19 @@
 /* Width/flex-shrink/scroll-snap-align come from PromoCarousel.module.css's
    own .track > * rule (2026-09-15) — every slide gets them from the
    carousel, not repeated per slide component. */
+/* The same raised card as the home's balance cards (BalanceCategoryCard.module.css, 2026-11-05 direct request):
+   their radius, fill, rim and light, so the promotion reads as one of them. */
 .root {
   display: flex;
   align-items: center;
   gap: var(--shell-gap);
   padding: var(--shell-pane-inset);
-  border-radius: var(--shell-card-radius);
+  border-radius: var(--list-card-radius);
+  border: var(--shell-edge-width) solid;
+  border-color: var(--card-rim);
+  background: var(--list-card-fill-raised);
+  backdrop-filter: var(--list-card-backdrop);
+  box-shadow: var(--card-light);
 }
 
 .body {
@@ -50,7 +57,6 @@
 .hero {
   position: relative;
   align-items: stretch;
-  height: var(--promo-hero-height);
   padding: 0;
   overflow: hidden;
 }
@@ -79,13 +85,8 @@
 }
 .heroTitle {
   max-width: 12ch;
-  font-size: var(--text-20);
+  font-size: var(--text-16);
   font-weight: 400;
   line-height: 1.2;
   color: var(--ink-primary);
-}
-.heroArrow {
-  width: var(--space-24);
-  height: var(--space-24);
-  color: var(--accent-signal);
 }

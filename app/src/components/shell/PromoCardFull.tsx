@@ -1,6 +1,5 @@
 import { Card } from '@astryxdesign/core/Card';
 import { Text } from '@astryxdesign/core/Text';
-import { ArrowLongRightIcon } from '@heroicons/react/24/outline';
 import styles from './PromoCardFull.module.css';
 
 interface PromoCardFullProps {
@@ -35,18 +34,17 @@ interface PromoCardFullProps {
 export function PromoCardFull({ title, icon, backgroundImage, eyebrow }: PromoCardFullProps) {
   if (backgroundImage) {
     return (
-      <Card className={`${styles.root} ${styles.hero} panelFlat`} padding={0}>
+      <Card className={`${styles.root} ${styles.hero}`} padding={0}>
         <img className={styles.heroImage} src={backgroundImage} alt="" />
         <div className={styles.heroBody}>
           {eyebrow && <Text type="supporting" color="secondary" data-eyebrow>{eyebrow}</Text>}
           <Text type="large" className={styles.heroTitle}>{title}</Text>
-          <ArrowLongRightIcon className={styles.heroArrow} aria-hidden="true" />
         </div>
       </Card>
     );
   }
   return (
-    <Card className={`${styles.root} panelFlat`} padding={0}>
+    <Card className={`${styles.root}`} padding={0}>
       <Text type="label" weight="semibold" className={styles.body}>
         {title}
       </Text>

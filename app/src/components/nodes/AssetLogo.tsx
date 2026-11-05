@@ -14,7 +14,6 @@ const MOCK_ICONS = {
 const SCENE_ICONS: Record<string, typeof CubeIcon> = {
   gold: CubeIcon, silver: CubeIcon,
   spy: ChartBarSquareIcon, qqq: ChartBarSquareIcon, bwts: ChartBarSquareIcon,
-  perpspad: CircleStackIcon, flame: CircleStackIcon,
 };
 
 function categoryIcon(id: string) {

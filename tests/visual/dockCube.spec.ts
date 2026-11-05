@@ -60,7 +60,7 @@ for (const [width, theme] of [[320, 'bastion'], [392, 'bastion-aura'], [392, 'ba
     await expect(nav.getByRole('button')).toHaveCount(4);
     await page.getByRole('button', { name: 'Open assistant', exact: true }).click();
     const input = page.getByRole('textbox', { name: 'Message input', exact: true });
-    await expect(input).toBeFocused();
+    await expect(input).not.toBeFocused();
     await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCSS('animation-name', 'none');
     const layout = await input.evaluate((element) => {
       const body = element.closest('.astryx-chat-composer')?.firstElementChild;

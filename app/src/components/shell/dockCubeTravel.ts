@@ -17,11 +17,14 @@ export function placeDockCube(cube: HTMLElement, slot: HTMLElement, centered: bo
   const parent = cube.offsetParent;
   if (!(parent instanceof HTMLElement)) throw new Error('Live cube has no positioning layer');
   const origin = parent.getBoundingClientRect();
+  // The layer's own pixels, not the screen's: the home sits scaled while the account sheet is open (AccountExperience), and
+  // Settings' safe-area switch places the cube from there.
+  const scale = origin.width / parent.offsetWidth || 1;
   from = cubeTravelProgress();
   to = centered ? 1 : 0;
   travel?.cancel();
-  cube.style.setProperty('--dock-cube-x', `${destination.x - origin.x}px`);
-  cube.style.setProperty('--dock-cube-y', `${destination.y - origin.y}px`);
+  cube.style.setProperty('--dock-cube-x', `${(destination.x - origin.x) / scale}px`);
+  cube.style.setProperty('--dock-cube-y', `${(destination.y - origin.y) / scale}px`);
   if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { from = to; travel = null; return; }
   travel = cube.animate([
     { translate: `${source.x - destination.x}px ${source.y - destination.y}px` },

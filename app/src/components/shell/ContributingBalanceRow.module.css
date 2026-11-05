@@ -1,7 +1,13 @@
+@import '../../theme/explore.css';
+
 .track {
+  composes: inline from '../../theme/bleed.module.css';
   display: flex;
   gap: var(--shell-card-gap);
   overflow-x: auto;
+  /* Reaches the screen's edges, the first card still on the content's edge (2026-11-04, direct feedback: not cut off). */
+  padding-inline: var(--pane-inset, 0px);
+  scroll-padding-inline: var(--pane-inset, 0px);
   /* Room for the cards' outer shadow, which the scroll track would cut in a straight line; the negative margin
      gives it back, so the layout does not move. 0 unless a theme's cards cast one (shell.css, aura.css). */
   padding-block: var(--carousel-shadow-room);
@@ -13,12 +19,18 @@
   display: none;
 }
 
+/* The shape and size of Explore's cards (ProminentAssetCard, theme/explore.css; 2026-11-04, direct feedback): the logo in the
+   top-left corner with the name beside it, the amount below. */
 .card {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-12);
   flex-shrink: 0;
-  padding: var(--shell-pane-inset);
+  width: var(--explore-card-width);
+  /* An Explore card's own height, which its logo and two text lines make (128); this one has less text, so it is set. */
+  min-height: calc(var(--explore-card-min-height) + var(--space-32));
+  padding: var(--space-16);
   /* Raised glass with a rim (shell.css --list-card-*, 2026-10-12). */
   border-radius: var(--list-card-radius);
   border: var(--shell-edge-width) solid;
@@ -31,8 +43,8 @@
 .logo {
   display: grid;
   place-items: center;
-  width: var(--list-accessory-size);
-  height: var(--list-accessory-size);
+  width: calc(var(--space-32) + var(--space-8));
+  height: calc(var(--space-32) + var(--space-8));
   flex-shrink: 0;
   font-size: var(--text-16);
 }
@@ -49,10 +61,6 @@
   object-fit: cover;
 }
 
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
+.head { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
 
 .amount { font-size: var(--text-20); }

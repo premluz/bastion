@@ -80,7 +80,7 @@ from the bottom edge, a card from its deck.
 - **Words first, then the pane.** A pane that follows the assistant's reply waits until the reply
   has finished printing (`renderer/AfterReply.tsx`), then grows in. The thread follows it down
   (`useAutoScrollBottom` re-pins on every resize).
-- **An alert becomes its conversation.** Tapping a home alert: the rest of the home recedes on a
+- **An alert becomes its conversation** (superseded 2026-11-04: a tapped alert now opens the chat as its suggestion does, with the ordinary opening and no card travel; the choreography below is kept for reference, unused). Tapping a home alert: the rest of the home recedes on a
   third of its usual stride; the card holds its place; then the question rises from depth under
   it and both travel up together, the question visibly pushing the card to the top. The card is
   never a container that grows into the page (`theme/scenario-expand.css`, `scenarioPush.ts`).

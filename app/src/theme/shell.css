@@ -17,6 +17,10 @@
   --shell-safe-area-preview-bottom: 34px;
   --shell-safe-area-top: max(env(safe-area-inset-top, 0px), var(--shell-safe-area-preview-top));
   --shell-safe-area-bottom: max(env(safe-area-inset-bottom, 0px), var(--shell-safe-area-preview-bottom));
+  /* The dock's bottom clearance from the safe area (2026-11-05, direct feedback: with safe padding on, only slightly more than
+     with it off): half of it, counted once by the dock and once by its row, so the buttons stand a little above the
+     off position instead of a whole home indicator above it. 0 when the switch is off. */
+  --dock-safe-bottom: calc(var(--shell-safe-area-bottom) / 2);
   /* 20px, revised up from an earlier same-day 16px pass (2026-09-16,
      direct feedback: "increase shell gap" then "increase shell gap to
      20px") — this token drives spacing across the shell (header, action
@@ -184,9 +188,7 @@
      app/public/images. */
   --home-texture: url('/images/bg-texture.jpg');
   --home-texture-height: calc(var(--space-64) * 6);
-  --promo-hero-height: calc(var(--space-64) * 2 + var(--space-32));
-  /* Banner height capped at 160px (2026-10-07, direct feedback, after a
-     160px-wide-image reading was reversed): the full-bleed photo keeps a
+  /* The banner's height follows its copy (2026-11-05, direct feedback, once the arrow went); the full-bleed photo keeps a
      left-side scrim for legibility. */
   --promo-hero-scrim: linear-gradient(100deg, color-mix(in oklab, var(--surface-0) 72%, transparent), color-mix(in oklab, var(--surface-0) 30%, transparent) 45%, transparent 70%);
   --shell-round: var(--radius-full);

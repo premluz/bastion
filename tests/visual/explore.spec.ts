@@ -23,7 +23,7 @@ test('category tabs navigate while lists and asset links explain prototype limit
   const tabs = explore.getByRole('navigation', { name: 'Explore Categories' });
   await tabs.getByRole('link', { name: 'Commodities', exact: true }).click();
   await expect(explore.getByText('Gold', { exact: true })).toBeVisible();
-  await expect(explore.getByText('perpspad', { exact: true })).toHaveCount(0);
+  await expect(explore.getByText('Toncoin', { exact: true })).toHaveCount(0);
   await tabs.getByRole('link', { name: 'Perps', exact: true }).click();
   await explore.getByRole('link', { name: 'Forex', exact: true }).click();
   await expect(explore.getByText('Euro / US Dollar', { exact: true })).toBeVisible();
@@ -45,7 +45,7 @@ test('category tabs navigate while lists and asset links explain prototype limit
 test('320px layout contains rows and scrollable cards without page overflow', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   const explore = page.getByRole('main', { name: 'Explore', exact: true });
-  await expect(explore.getByText('perpspad', { exact: true })).toBeVisible();
+  await expect(explore.getByText('Toncoin', { exact: true })).toBeVisible();
   expect(await explore.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await expect(explore.getByRole('region', { name: 'Stocks', exact: true })).toHaveScreenshot('explore-stocks-narrow.png');
 });

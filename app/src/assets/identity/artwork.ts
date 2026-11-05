@@ -1,39 +1,49 @@
 import btc from './crypto/btc.png';
-import eth from './crypto/eth.png';
 import sol from './crypto/sol.png';
 import usdc from './crypto/usdc.png';
 import usdt from './crypto/usdt.png';
 import xrp from './crypto/xrp.png';
-import bnb from './crypto/bnb.png';
 import xlm from './crypto/xlm.png';
 import lsk from './crypto/lsk.png';
 import hype from './crypto/hype.png';
 import juno from './crypto/juno.png';
 import ksm from './crypto/ksm.png';
 import lunc from './crypto/lunc.png';
-import hpe from './markets/HPE.png';
 import dell from './markets/DELL.png';
 import crwd from './markets/CRWD.png';
 import orcl from './markets/ORCL.png';
 import nflx from './markets/NFLX.png';
 import spx from './markets/SPX.png';
 import ndx from './markets/NDX.png';
-import gala from '../coin-logos/gala.svg';
+import gala from '../coin-logos/gala-full.svg';
+import ethFull from '../coin-logos/eth-full.svg';
+import bnbFull from '../coin-logos/bnb-full.svg';
+import link from '../coin-logos/link-full.svg';
+import litecoin from '../coin-logos/litecoin-full.svg';
+import monero from '../coin-logos/monero-full.svg';
+import hpe from '../coin-logos/hpe-full.svg';
+import lisk from '../coin-logos/lisk-full.svg';
+import ton from '../coin-logos/ton-full.svg';
 import us from './flags/us.svg';
 import eu from './flags/eu.svg';
 import gb from './flags/gb.svg';
 
 const CRYPTO_ARTWORK: Record<string, { src: string; onPlate: boolean }> = {
   btc: { src: btc, onPlate: false },
-  eth: { src: eth, onPlate: true },
+  eth: { src: ethFull, onPlate: false },
   sol: { src: sol, onPlate: false },
   usdc: { src: usdc, onPlate: false },
   usdt: { src: usdt, onPlate: false },
   xrp: { src: xrp, onPlate: true },
-  bnb: { src: bnb, onPlate: false },
+  bnb: { src: bnbFull, onPlate: false },
   xlm: { src: xlm, onPlate: true },
-  gala: { src: gala, onPlate: true },
+  gala: { src: gala, onPlate: false },
   lsk: { src: lsk, onPlate: false },
+  lisk: { src: lisk, onPlate: false },
+  link: { src: link, onPlate: false },
+  ltc: { src: litecoin, onPlate: false },
+  xmr: { src: monero, onPlate: false },
+  ton: { src: ton, onPlate: false },
   hype: { src: hype, onPlate: false },
   juno: { src: juno, onPlate: false },
   ksm: { src: ksm, onPlate: true },

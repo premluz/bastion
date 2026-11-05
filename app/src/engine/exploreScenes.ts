@@ -15,7 +15,7 @@ const lists: Record<string, { title: string; ids: string[] }> = {
   defi: { title: 'DeFi', ids: ['hype-perp', 'juno-earn'] },
   hyperevm: { title: 'HyperEVM', ids: ['hype-perp'] },
   'top-volume': { title: 'Top Volume', ids: ['btc-perp', 'eth-perp', 'hype-perp'] },
-  memes: { title: 'Memes', ids: ['flame'] },
+  memes: { title: 'Memes', ids: ['xmr'] },
   z500: { title: 'Z500', ids: ['bwts', 'hpe', 'dell'] },
 };
 const assets = groups.flatMap((group) => group.children ?? []).filter((node) => ['asset-row', 'prominent-asset-card'].includes(node.type));

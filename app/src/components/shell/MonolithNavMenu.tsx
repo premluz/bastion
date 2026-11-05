@@ -2,7 +2,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Icon } from '@astryxdesign/core/Icon';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Popover } from '@astryxdesign/core/Popover';
-import { ArrowTrendingUpIcon, GlobeAltIcon, HomeIcon, MagnifyingGlassIcon, Squares2X2Icon, WalletIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { ArrowTrendingUpIcon, Bars3Icon, GlobeAltIcon, HomeIcon, MagnifyingGlassIcon, WalletIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { notifyPrototypeUnavailable } from './PrototypeNotice';
 import type { TabDestination } from './TabBar';
 import pillStyles from './PillNavigation.module.css';
@@ -39,6 +39,6 @@ export function MonolithNavMenu({ activeTab, walletTab, onNavigate, onMoney, onI
     isOpen={isOpen} onOpenChange={onOpenChange} content={menu} className={styles.popover}>
     {(trigger) => <IconButton {...trigger} label={isOpen ? 'Close navigation' : 'Open navigation'} variant="secondary"
       className={`${pillStyles.toggle}${className ? ` ${className}` : ''}`}
-      icon={<Icon icon={isOpen ? XMarkIcon : Squares2X2Icon} size="lg" />} />}
+      icon={<Icon icon={isOpen ? XMarkIcon : Bars3Icon} size="lg" />} />}
   </Popover>;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appearanceFromMessage, appearanceFromSearch } from './appearance';
+import { PALETTES, appearanceFromMessage, appearanceFromSearch, isPalette, themeFor } from './appearance';
 
 describe('appearanceFromSearch', () => {
   it('reads ?theme=light and ?theme=dark', () => {
@@ -20,5 +20,23 @@ describe('appearanceFromMessage', () => {
     expect(appearanceFromMessage({ type: 'bastion:appearance', appearance: 'neon' })).toBeNull();
     expect(appearanceFromMessage('light')).toBeNull();
     expect(appearanceFromMessage(null)).toBeNull();
+  });
+});
+
+describe('themeFor', () => {
+  it('maps each palette to a registered dark and light theme', () => {
+    expect(themeFor('bastion', 'dark')).toBe('bastion');
+    expect(themeFor('bastion', 'light')).toBe('bastion-light');
+    expect(themeFor('aura', 'dark')).toBe('bastion-aura');
+    expect(themeFor('aura', 'light')).toBe('bastion-aura-light');
+  });
+  it('gives Pastel, a light-only theme, Aura as its dark side', () => {
+    expect(themeFor('pastel', 'light')).toBe('bastion-pastel');
+    expect(themeFor('pastel', 'dark')).toBe('bastion-aura');
+  });
+  it('accepts only the listed palettes', () => {
+    for (const palette of PALETTES) expect(isPalette(palette)).toBe(true);
+    expect(isPalette('neon')).toBe(false);
+    expect(isPalette(null)).toBe(false);
   });
 });

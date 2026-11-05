@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { areScenarioNodesLoaded, preloadScenarioNodes } from '../../registry/registry';
 import type { TranscriptMessage, useMobileFrame } from './useMobileFrame';
 import { trackScenarioPush } from './scenarioPush';
+import { AGENT_SUGGESTIONS } from '../../engine/agentAgenda';
 
 // The glow home's assistant (2026-10-10, direct feedback): the composer opens in
 // place over the home, which stays as it is until the first question; from then
@@ -17,12 +18,19 @@ export function useGlowHome(state: ReturnType<typeof useMobileFrame>) {
   };
   // A suggestion is the user's first question: from the home it opens the composer on
   // it; from the landing screen (composer already open) it is simply asked.
-  const ask = (text: string, prompt: string) => {
-    if (state.mode === 'composer') { state.submit(text, undefined, prompt); return; }
+  const ask = (text: string, prompt: string, resolvesAlert?: string) => {
+    if (state.mode === 'composer') { state.submit(text, undefined, prompt, resolvesAlert); return; }
     if (state.mode !== 'idle') return;
     setThreadStart(state.messages.length);
-    state.submit(text, undefined, prompt);
+    state.submit(text, undefined, prompt, resolvesAlert);
     state.toggleComposer();
+  };
+  // A home alert with a scenario is asked as its matching suggestion (2026-11-04, direct feedback): the same turn, and the same
+  // route into the chat, as tapping that suggestion — the alert's own line is not carried into the conversation.
+  const askAlert = (alertId: string) => {
+    const suggestion = AGENT_SUGGESTIONS.find((item) => item.id === alertId);
+    if (!suggestion || !('prompt' in suggestion)) throw new Error(`No suggestion to ask for the alert "${alertId}".`);
+    ask(suggestion.text, suggestion.prompt, alertId);
   };
   // A home alert opens its own scenario (2026-10-31, direct feedback, after Shopify's card-into-page): the card the user tapped
   // travels into the conversation it starts while the rest of the home recedes. It carries the shared name into the
@@ -44,5 +52,5 @@ export function useGlowHome(state: ReturnType<typeof useMobileFrame>) {
     const transition = state.toggleComposer(() => { card?.removeAttribute('data-expanding'); card?.setAttribute('data-expanded', ''); state.submitAlert(alert); }, ['scenario-expand']);
     if (card) trackScenarioPush(card, transition);
   };
-  return { isOpen, open, ask, expand, close: state.closeComposer, threadStart, isWorking: isOpen && state.messages.length > threadStart };
+  return { isOpen, open, ask, askAlert, expand, close: state.closeComposer, threadStart, isWorking: isOpen && state.messages.length > threadStart };
 }

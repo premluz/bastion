@@ -137,6 +137,29 @@
 :root:active-view-transition-type(from-monolith)::view-transition-group(dock-bar) {
   animation: dock-bar-rise var(--orb-morph-duration) var(--motion-enter-ease) both;
 }
+/* Back from voice (2026-11-05, direct feedback: the mic arrived larger and heavier, then snapped to its real look). A named
+   control is drawn in its own layer, where its glass backdrop blur has nothing behind it, so it rendered as a whiter,
+   heavier disc until the transition handed over to the real button. Here the chat's controls stay in the page and arrive
+   live, as on the way from the cube (dock-cube.css); the navigation behind takes no part. */
+:root:active-view-transition-type(from-monolith) [data-dock-item],
+:root:active-view-transition-type(from-monolith) :has(> [data-dock-item='back']),
+:root:active-view-transition-type(from-monolith) [data-testid='monolith-navigation'] * {
+  view-transition-name: none !important;
+}
+:root:active-view-transition-type(from-monolith) [data-dock-item] {
+  animation: dock-control-in var(--dock-item-in-duration) var(--motion-enter-ease) var(--dock-input-in-delay) both;
+}
+:root:active-view-transition-type(from-monolith) [data-dock-item='mic'] {
+  animation-delay: calc(var(--dock-input-in-delay) + var(--dock-item-stagger));
+}
+:root:active-view-transition-type(from-monolith) [data-dock-item='voice'],
+:root:active-view-transition-type(from-monolith) [data-dock-item='send'] {
+  animation-delay: calc(var(--dock-input-in-delay) + var(--dock-item-stagger) * 2);
+}
+/* The live arrival only runs while the transition does, so its clock (dock-cube.css) holds until the last control is in. */
+:root:active-view-transition-type(from-monolith)::view-transition-group(dock-live-clock) {
+  animation-duration: calc(var(--dock-input-in-delay) + var(--dock-item-stagger) * 2 + var(--dock-item-in-duration));
+}
 :root:active-view-transition-type(to-monolith, from-monolith)::view-transition-old(dock-bar),
 :root:active-view-transition-type(to-monolith, from-monolith)::view-transition-new(dock-bar) {
   animation: none;

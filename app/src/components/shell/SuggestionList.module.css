@@ -47,3 +47,7 @@
 .list[data-variant='list'] .item:first-child:not(#\#):not(#\#):not(#\#) { border-radius: var(--insights-radius) var(--insights-radius) 0 0; }
 .list[data-variant='list'] .item:last-child:not(#\#):not(#\#):not(#\#) { border-radius: 0 0 var(--insights-radius) var(--insights-radius); }
 .list[data-variant='list'] .icon { border: 0; background: none; }
+
+/* Main line to subline: the same gap as Explore's and the portfolio's rows (AssetRow, --shell-label-gap, 2026-11-03, direct
+   feedback). Astryx's Item stacks its label and description with no gap; the description is its content's second span. */
+.item > :nth-child(2) > :nth-child(2) { margin-block-start: var(--shell-label-gap); }

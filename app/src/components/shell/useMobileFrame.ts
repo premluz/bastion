@@ -108,16 +108,14 @@ export function useMobileFrame({ initialMode = 'idle', initialMessages = [], ini
   const conversationRef = useRef<HTMLButtonElement>(null);
   const previousMode = useRef<ShellPreviewMode>('idle');
   useEffect(() => {
-    // Inert can clear focus before Dialog captures its opener; preserve it explicitly.
-    if (mode === 'composer') {
-      if (previousMode.current === 'conversation') conversationRef.current?.focus();
-      else inputRef.current?.focus();
-    }
+    // Inert can clear focus before Dialog captures its opener; preserve it explicitly. Opening the chat does not focus the input
+    // (2026-11-05, direct feedback): that raises the keyboard, which only tapping the field should do.
+    if (mode === 'composer' && previousMode.current === 'conversation') conversationRef.current?.focus();
     previousMode.current = mode;
   }, [mode]);
   // `intent`: what the turn asks for when it differs from what was said — a
   // "yes" to an agenda offer runs that offer's prompt.
-  const submit = (text: string, source?: 'voice', intent = text) => {
+  const submit = (text: string, source?: 'voice', intent = text, resolvesAlert?: string) => {
     if (!text.trim()) return;
     const trimmed = text.trim();
     const id = nextId.current++;
@@ -131,7 +129,7 @@ export function useMobileFrame({ initialMode = 'idle', initialMessages = [], ini
     const paymentRequest = sendRequest || topUpRequest ? null : parsePaymentRequest(intent);
     setMessages((current) => [...current, { id, text: trimmed, ...(sendRequest ? { sendRequest } : {}), ...(topUpRequest ? { topUpRequest } : {}),
       ...(paymentRequest ? { paymentRequest } : {}),
-      ...(buyAmount !== null ? { buyAmount } : {}), ...(source ? { source } : {}) }]);
+      ...(buyAmount !== null ? { buyAmount } : {}), ...(source ? { source } : {}), ...(resolvesAlert ? { resolvesAlert } : {}) }]);
     setValue('');
     if (sendRequest || topUpRequest || paymentRequest) return;
     // Fire-and-attach: the message is already in the transcript by the time

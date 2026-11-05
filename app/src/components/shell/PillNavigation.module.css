@@ -1,7 +1,7 @@
 /* position:relative + z-index:6 (above .scrim's own 5) so the nav pill/
    toggle stay clickable and undimmed ABOVE the modal scrim, rather than
    the scrim visually and interactively covering them too. */
-.root { position: relative; z-index: 6; display: flex; align-items: center; gap: var(--pill-detached-gap); width: 100%; padding: var(--pill-inset); padding-bottom: max(var(--pill-inset), var(--shell-safe-area-bottom)); transition: opacity var(--motion-enter-duration) var(--motion-enter-ease); }
+.root { position: relative; z-index: 6; display: flex; align-items: center; gap: var(--pill-detached-gap); width: 100%; padding: var(--pill-inset); padding-bottom: max(var(--pill-inset), var(--dock-safe-bottom)); transition: opacity var(--motion-enter-duration) var(--motion-enter-ease); }
 /* Fades the nav pill/toggle during the transition INTO composer mode
    (2026-09-16, direct feedback, corrected after an initial attempt
    targeted conversation mode instead: "the change was requested on the

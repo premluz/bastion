@@ -114,10 +114,10 @@ export function MobileFrame(props: MobileFrameProps) {
   // scrolling manually). justify-content: flex-end only sets the initial
   // resting position — it never reacts to the container growing taller
   // once mounted, which is exactly when a card/message lands.
-  // A scenario item expands into the assistant; the others open the sheet (2026-10-31). Done once its top-up is sent.
+  // A scenario item is asked in the assistant as its suggestion (2026-11-04); the others open the sheet. Done once its top-up is sent.
   useAlertResolution(state.messages, thread.topUp.flows, attention.resolve);
   const attentionSection = <AttentionSection queue={attention} onSuggestion={glow.ask}
-    onScenario={(item) => glow.expand({ id: item.id, title: item.title, kind: item.kind, ...(item.action ? { action: item.action } : {}) })} />;
+    onScenario={(item) => glow.askAlert(item.id)} />;
   const composerScrollRef = useAutoScrollBottom();
   const conversationScrollRef = useAutoScrollBottom();
   return (

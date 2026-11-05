@@ -52,14 +52,18 @@ Values below name their token; the token is the source of truth. The reference t
 ## Layout
 
 - **Home (`CalmHomePage`).** 20 px side margins, 16 px between cards, 28 px between sections.
-  The gap from the account tiles to the alert equals the gap from the alert to the insights.
-- **Header.** The date and greeting sit at the avatar's level (`HomeGreeting`): small, regular
-  weight, the hello one step larger than the date.
+  The promotion sits directly under the account tiles (2026-11-05); the gap from the promotion to the alert equals
+  the gap from the alert to the insights.
+- **Header.** The greeting sits at the avatar's level (`HomeGreeting`): small, regular weight. No date line
+  (removed 2026-11-05).
 - **Dock.** Menu and + are 48 px glass circles, iOS's toolbar-button size
   (`--dock-context-button-size`); the cube (56 px) sits centred between them, level with them.
   The row's bottom clearance is `--dock-bottom-inset` = safe area + max(`--pill-inset`, safe
   area), so it follows Settings' safe-area switch. The chat's bottom row stands at exactly the
   same height: back on the left, the history button top right (48 px, where the avatar is).
+- **Safe-area padding is a small lift, not a second home-indicator.** With the switch on the dock stands
+  only a little above where it stands with it off (`--dock-safe-bottom`, half the inset: 34px against 16px at
+  the iPhone's inset); the cube, a separate layer, is placed again when the switch changes.
 - **Contextual dock.** On a page that takes the screen, the way back takes the menu's cell; the
   glass stays and only the icon changes (`theme/dock-context.css`).
 
@@ -76,9 +80,11 @@ surfaces in a thread; everything else is text.
 - **Entering the assistant** (off for now, `config.agent.chatSweep`) can be marked by one faint wave of iridescent light rising up the screen
   with the home's recede, in the theme's prism colours (`ChatSweep`); it decorates the opening, it
   never replaces it.
-- **An alert opens its own conversation.** The tapped alert card travels to the top of the thread
-  and becomes the turn's opening line; the question arrives under it. Same card, same body
-  (`AttentionCardBody`), in both places.
+- **An alert is asked as its suggestion.** Tapping a home alert with a scenario does what tapping the
+  matching suggestion does (`useGlowHome.askAlert`): the assistant opens, the suggestion's line stands as
+  the user's own message, and the conversation runs as if they had typed it. The card does not travel
+  (the card-into-thread opening, 2026-10-31, is superseded 2026-11-04). Finishing the flow still
+  clears the alert from the home (`resolvesAlert`).
 
 ### Question pane (`approval-card`)
 
@@ -106,7 +112,14 @@ One component for every transfer; each flow supplies its data
 - **Insights** on the home use the plain list, the same rows as the assistant's landing
   (`SuggestionList` default variant): an icon disc, a headline with its figure, an action line
   under it. No pane, no chevrons.
+- **A page's main balance is `BalanceTotal`**: a title ("Total assets", "Money total"), an eye that hides every
+  figure on the page, then the hero figure with subtle cents. Horizontal carousels bleed to the screen's edge
+  (`bleed.module.css`), their first card on the content edge.
+- **Balance cards on the Money page match Explore's cards** (160 × 128, the card radius, 16px inset):
+  logo top-left with the code beside it, the amount below.
 - **Activity and suggestions** share that row anatomy, so a list reads the same wherever it is.
+- **Main line to subline is always `--shell-label-gap` (4px)**: alerts, insights, activity, Explore and
+  portfolio rows alike.
 
 ## Copy
 

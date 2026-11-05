@@ -99,10 +99,14 @@
   --dock-cube-drop: calc(var(--space-8) + var(--space-4));
   --dock-bar-height: calc(var(--pill-item-size) + var(--pill-padding) * 2 + var(--pill-edge-width) * 2);
   --dock-cube-gap: var(--space-16);
-  /* How far the navigation's buttons stand from the screen's bottom: the dock's own safe-area padding, then the pill row's
-     (AgentDock.module.css, PillNavigation.module.css). The chat's bottom row and the voice controls use it too, so the
-     buttons and the cube stay level through every screen, and all follow Settings' safe-area switch. */
-  --dock-bottom-inset: calc(var(--shell-safe-area-bottom) + max(var(--pill-inset), var(--shell-safe-area-bottom)));
+  /* One gap for the buttons' bottom and sides (2026-11-05, direct feedback): the side inset, plus the safe-area lift when
+     Settings' switch is on, so the sides stand as far in as the bottom stands up. */
+  --dock-edge-inset: calc(var(--dock-safe-bottom) + max(var(--pill-inset), var(--dock-safe-bottom)));
+  /* The bottom padding that stands the navigation's buttons that gap from the screen's bottom. It is counted once (the
+     dock's own padding is zeroed, MonolithNavigation.module.css), less the cube row's extra height, as the buttons sit
+     centred in the taller cube row. The chat's bottom row and the voice controls use it too, so the buttons and the cube
+     stay level through every screen. */
+  --dock-bottom-inset: calc(var(--dock-edge-inset) - (var(--dock-cube-size) - var(--dock-context-button-size)) / 2);
   --dock-cube-travel-delay: 0ms;
   --dock-cube-travel-duration: var(--duration-550);
   --dock-cube-assembly-duration: var(--duration-4800);

@@ -1,12 +1,14 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  THEME_FOR_APPEARANCE, appearanceFromMessage, appearanceFromSearch, type Appearance,
+  DEFAULT_PALETTE, appearanceFromMessage, appearanceFromSearch, themeFor, type Appearance, type Palette,
 } from '../appearance';
 
 interface AppearanceState {
   appearance: Appearance;
   setAppearance: (appearance: Appearance) => void;
+  palette: Palette;
+  setPalette: (palette: Palette) => void;
 }
 
 // The user's choice persists like the other device preferences. A `?theme=` in the
@@ -15,17 +17,19 @@ interface AppearanceState {
 export const useAppearanceStore = create<AppearanceState>()(persist((set) => ({
   appearance: 'dark',
   setAppearance: (appearance) => set({ appearance }),
+  palette: DEFAULT_PALETTE,
+  setPalette: (palette) => set({ palette }),
 }), { name: 'bastion-appearance' }));
 
-const apply = (appearance: Appearance) =>
-  document.documentElement.setAttribute('data-theme', THEME_FOR_APPEARANCE[appearance]);
+const apply = ({ appearance, palette }: { appearance: Appearance; palette: Palette }) =>
+  document.documentElement.setAttribute('data-theme', themeFor(palette, appearance));
 
 /** Applies the appearance and keeps it in step with the store, the URL and host messages. Call once, before render. */
 export function startAppearance() {
   const requested = appearanceFromSearch(window.location.search);
   if (requested) useAppearanceStore.getState().setAppearance(requested);
-  apply(useAppearanceStore.getState().appearance);
-  useAppearanceStore.subscribe((state) => apply(state.appearance));
+  apply(useAppearanceStore.getState());
+  useAppearanceStore.subscribe(apply);
   // Any origin may ask: the message can only choose between the two themes.
   window.addEventListener('message', (event) => {
     const appearance = appearanceFromMessage(event.data);

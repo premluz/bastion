@@ -58,18 +58,18 @@
         },
         "children": [
           {
-            "id": "perpspad",
+            "id": "ton",
             "type": "asset-row",
             "props": {
               "variant": "market",
-              "entityId": "perpspad",
-              "name": "perpspad",
-              "symbol": "PPAD",
+              "entityId": "ton",
+              "name": "Toncoin",
+              "symbol": "TON",
               "value": "$0.0068",
               "marketCap": "$5.2M",
               "volume": "$3.7M",
               "deltaPercent": 303.43,
-              "href": "#explore/asset/perpspad"
+              "href": "#explore/asset/ton"
             },
             "reveal": 2
           },
@@ -91,18 +91,18 @@
             "reveal": 3
           },
           {
-            "id": "flame",
+            "id": "xmr",
             "type": "asset-row",
             "props": {
               "variant": "market",
-              "entityId": "flame",
-              "name": "Flame",
-              "symbol": "FLAME",
+              "entityId": "xmr",
+              "name": "Monero",
+              "symbol": "XMR",
               "value": "$0.003",
               "marketCap": "$3.0M",
               "volume": "$3.0M",
               "deltaPercent": 194.19,
-              "href": "#explore/asset/flame",
+              "href": "#explore/asset/xmr",
               "badge": "Risky"
             },
             "reveal": 4

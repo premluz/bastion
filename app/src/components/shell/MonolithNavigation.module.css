@@ -32,7 +32,13 @@
 
 /* One scale larger (2026-10-30, direct feedback): the menu and + buttons, 56 → 64 px; the cube's column between them is
    unchanged. Doubled / tripled selectors out-rank the pill's and the agent dock's own rules for the same boxes. */
-.row.row { grid-template-columns: var(--dock-context-button-size) minmax(0, 1fr) var(--dock-context-button-size); }
+.row.row {
+  grid-template-columns: var(--dock-context-button-size) minmax(0, 1fr) var(--dock-context-button-size);
+  padding-inline: var(--dock-edge-inset);
+  padding-bottom: var(--dock-bottom-inset);
+}
+/* The row carries the bottom clearance alone; the dock's own safe-area padding would count it twice. */
+.dock.dock { padding-bottom: 0; }
 .row .button.button {
   width: var(--dock-context-button-size);
   height: var(--dock-context-button-size);

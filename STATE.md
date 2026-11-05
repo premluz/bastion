@@ -1669,3 +1669,57 @@ Direct feedback: light mode needs a more near-white main background. bastion-lig
 - Decimals of the home balance and the account tiles are 62% size and `--ink-muted` (`MoneyText`, `theme/money.css`). Settings → "Subtle cents" (default on) turns it off via `data-subtle-cents="off"` on the root, as the safe-area switch does (`subtleCentsStore.ts`).
 - Verified: tsc, vitest 207/207, build, token lint (only the two pre-existing offenders); browser: on 19.84px/muted, off 32px/inherit, no errors.
 - Assumption: ".00" meant the cents of the home balance and the tiles; other amounts (transfer card, lists) are unchanged.
+
+## 2026-11-03 — One main-line → subline gap (direct feedback)
+- The home alert, the insights and the activity rows (HistoryItem) now space their main line and subline by `--shell-label-gap` (4px), as Explore's and the portfolio's AssetRow do. Alert: `.text` gap 2px → token; insights and history: Astryx Item stacks label/description with no gap, so the description (the content's second span) gets the token as top margin.
+- Verified in Storybook: alert, insight, history and AssetRow all measure a 4px box gap (14/20 over 12/20). No unit test covers CSS spacing.
+
+## 2026-11-04 — Home alert takes the chat route (direct feedback)
+- Tapping "Mortgage due today" no longer sends the card travelling into the thread. It is asked as its matching suggestion (`useGlowHome.askAlert` → `ask`): the usual composer opening, the suggestion's line as the user's message, then the ordinary top-up flow. The alert still clears from the home once the top-up is sent (`TranscriptMessage.resolvesAlert`, read by `useAlertResolution`).
+- Verified: tsc, vitest 207/207; Storybook run: user line shown, thinking + findings + question follow, Money → Confirm → "Done…", alert gone from the queue, no errors.
+- Now unused, left in place pending a decision: `useGlowHome.expand`, `submitAlert`, `trackScenarioPush`, `ScenarioOpening`, the `fromAlert` flow variant, `theme/scenario-expand.css`.
+
+## 2026-11-04 — Money cards take Explore's card shape (direct feedback)
+- The Money page's contributing-balance cards (USD / USDT / USDC, `ContributingBalanceRow`) now have an Explore card's shape and size: 160 × 128 (`--explore-card-width`, its height set from `--explore-card-min-height` + 32), the 28px card radius, 16px inset; the logo (40px) in the top-left corner with the code beside it, the amount below. Was a wide row with the logo at the left and a two-line text block.
+- Assumption: "logo top left > name on the right, currency below" read as code (USD) beside the logo and the amount ($1,024.11) below; the Earn card itself (logo, "22.66% APY", "on JUNO") is unchanged. Verified in Storybook: both cards 160 × 128, radius 28px, no errors; tsc and vitest pass.
+
+## 2026-11-04 — Money page: titled total with eye, subtle cents, uncut carousel (direct feedback)
+- New shared `BalanceTotal` (title, eye to hide every figure, hero figure with subtle cents): the Money page shows "Money total", the home "Total assets" (its inline copy moved into the component). The Money page's eye also masks the three balance cards (`ContributingBalanceRow isMasked`), whose amounts take subtle cents too.
+- The balance-card track bleeds to the page's edges (`bleed.module.css` `.inline` + `--pane-inset` padding), so cards scroll off the screen edge instead of being cut at the content margin; the first card stays on the content edge and the last rests on it at the end of the scroll.
+- Verified: tsc, vitest 207/207, token lint (two pre-existing offenders); Storybook: track spans the page's edges, last card's right edge one inset from it, title present, eye masks the figures, 4 cents spans, no errors. In Storybook the story's own 16px outer padding sits outside the page.
+
+## 2026-11-05 — Home header: date line removed (direct request)
+- `HomeGreeting` shows the greeting only ("Good morning, Prem"); the weekday/date line and its `.date` style are removed.
+- Verified: tsc, vitest 207/207; Storybook home header shows the greeting, no date, no errors.
+
+## 2026-11-05 — Theme switcher in Settings (direct request)
+- Settings has a "Theme" control (Bastion / Aura / Pastel) above "Dark mode". Two axes: the palette (family) and the appearance (dark / light), resolved by `themeFor` (engine/appearance.ts) to a registered theme: Bastion → bastion / bastion-light, Aura → bastion-aura / bastion-aura-light, Pastel → bastion-aura (dark) / bastion-pastel (light). Pastel has no dark theme of its own, so its dark side is Aura, its documented dark counterpart (design-system.md).
+- Default palette Bastion, so nothing changes until a user picks one; persisted with the appearance (`palette` in `bastion-appearance`). `?theme=` and the host message still set only dark/light.
+- Verified: tsc, vitest 210/210 (3 new); real app on vite: Aura → bastion-aura, Pastel (dark) → bastion-aura, Pastel + Dark mode off → bastion-pastel, survives reload, no errors.
+- Not offered: default, ops-dark, glass, glass-light, safe-one (inherited Merlin themes, §10 open question 11).
+
+## 2026-11-05 — Safe-area padding: slightly more than off, and the cube follows it (direct feedback)
+- The dock's bottom clearance no longer counts the full safe area twice: `--dock-safe-bottom` (shell.css) is half of `--shell-safe-area-bottom`, used by the dock's own padding, the pill row, `--dock-bottom-inset` and `--agent-dock-height`. Measured at the 34px preview inset: the + / cube slot stands 34px from the bottom with the switch on (was 68), 16px with it off; the side buttons 38 / 20. Other safe-area uses (sheets, composers, the page's own padding) are unchanged.
+- The live cube now re-places when the switch changes (`DockCube` subscribes to `safeAreaPaddingStore`): the slot moves without resizing, which its ResizeObserver never saw. Placement is also scale-aware (`dockCubeTravel.ts`): Settings opens over a scaled home, and a placement from there had left the cube at a wrong height (99px) once the sheet closed.
+- Verified: tsc, vitest 210/210, token lint (two pre-existing offenders); real app on vite: switch on cube 34 = + slot 34, switch off through Settings cube 16 = + slot 16, no errors.
+- Assumption: "slightly larger" read as about +18px over off (34 vs 16), not the former +52.
+
+## 2026-11-05 — Opening the chat no longer raises the keyboard (direct feedback)
+- `useMobileFrame`: opening the composer does not focus its input any more (that raised the keyboard on phones); only tapping the field does. Coming back from the voice conversation still returns focus to its button.
+- Verified in Storybook (6007): opening via the cube leaves focus on "Open assistant", via the mortgage alert on the page; tapping the field focuses "Message input". tsc, vitest 210/210.
+- Specs that asserted the old behaviour now assert `not.toBeFocused()` at open (dockCube, mobileShell, monolithNavigation). Run against 6007 the three files still fail 17 tests, none on those lines: the failures are missing "Pill navigation" landmarks, timeouts and screenshot waits in specs written for other stories (several were failing before this change, per earlier entries); not triaged here.
+
+## 2026-11-05 — The promotion moves under the account cards (direct request)
+- `CalmHomePage.tsx`: the promo carousel now sits directly after the Money / Investments cards, before the attention section (alert and insights). The spacing that tied the cards to the alert moved with it, onto `.promo` (`CalmHomePage.module.css`), so the promotion-to-alert gap is unchanged in value; the cards-to-promotion gap is the root's section gap (28px).
+- Not verified visually or by test: tsc was run but its exit status was not captured; no screenshot or spec run for this change.
+- Addendum: `tsc --noEmit` on app/ exits 0 after this change.
+
+## 2026-11-05 — Promotion cards take the balance cards' shape; no dots (direct request)
+- `PromoCardFull.module.css`: the framed card (`.root`, also the hero variant) now uses the balance cards' raised surface: `--list-card-radius`, `--list-card-fill-raised`, `--card-rim`, `--card-light`, `--list-card-backdrop`. Its `panelFlat` class is dropped in `PromoCardFull.tsx`.
+- `PromoCarousel.module.css`: the `card` variant hides its dots, as `bleed` and `edge` already did. The dot markup and its observer in `PromoCarousel.tsx` are now unused by every variant; removing them is a follow-up, not done here.
+- Shared component: `AssetsHomePage` also renders `HomePromos` and takes the same change.
+- Verified: tsc exit 0, vitest 210/210, `pnpm lint:tokens` fails only on the two pre-existing offenders (PillNavigation.module.css:142, Sheet.module.css:22). No visual check was run.
+
+## 2026-11-05 — Promotion banner: square patches in the bottom corners (direct feedback)
+- Cause: the carousel's scroll track clips what overflows it, so the card's outer shadow (`--card-light`) was cut in a straight line at the card's bottom edge, leaving shadow in the rounded corners. Fix: `PromoCarousel.module.css`, `card` variant: the track gets `--carousel-shadow-room` as block padding, returned by an equal negative margin (as the `edge` variant does). Not sideways: room there shows the next slide beside the card (tried, reverted); the shadow is still cut faintly at the card's left and right edges.
+- Checked in the real app (Chromium, pastel): the banner's corners are clean, layout unchanged. Same patches did not reproduce on the Investments card in Chromium or Playwright WebKit (Storybook and app); the report was from a device/desktop capture, so that one is unresolved.

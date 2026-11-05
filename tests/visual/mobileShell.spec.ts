@@ -19,7 +19,7 @@ test('complete flow keeps the selected destination and user messages', async ({ 
   await expect(assistant(page)).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('button', { name: 'Markets', exact: true })).toHaveAttribute('aria-current', 'page');
   const input = page.getByRole('textbox', { name: 'Message input', exact: true });
-  await expect(input).toBeFocused();
+  await expect(input).not.toBeFocused();
   await input.fill('Show my holdings.');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByRole('main')).toContainText('Show my holdings.');
