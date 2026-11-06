@@ -4,6 +4,7 @@ import { CaughtUpCard } from './CaughtUpCard';
 import { PromoCarousel } from './PromoCarousel';
 import { SuggestionList } from './SuggestionList';
 import { PULSE_ITEMS } from '../../engine/attentionQueue';
+import { config } from '../../config';
 import { preloadScenarioNodes } from '../../registry/registry';
 import type { AttentionQueue } from './useAttentionQueue';
 import type { AttentionItem } from '../../engine/attentionQueue';
@@ -30,14 +31,18 @@ export function AttentionSection({ queue, onSuggestion, onScenario }: AttentionS
   useEffect(() => {
     preloadScenarioNodes().catch((error: unknown) => console.error('Preloading the scenario nodes failed.', error));
   }, []);
+  // With the warning off there is no carousel: every item is a row at the head of the insights list (config.attention.showWarning).
+  const open = (item: AttentionItem) => (item.scenario ? onScenario(item) : queue.open(item.id));
+  const cards = config.attention.showWarning ? queue.items : [];
+  const warnings = (config.attention.showWarning ? [] : queue.items).map((item) => ({ id: item.id, kind: item.kind, text: item.title, action: item.action, onSelect: () => open(item) }));
   return (
     <section className={styles.root} aria-label="Attention">
       {/* Each block is a step of the home's recede into the assistant (data-recede-step,
           AgentHomePage.module.css), counted from the bottom up. */}
-      {queue.caughtUp !== 'gone' && <AttentionBlock queue={queue} onScenario={onScenario} />}
+      {queue.caughtUp !== 'gone' && (cards.length > 0 || queue.caughtUp !== 'none') && <AttentionBlock queue={queue} cards={cards} onOpen={open} />}
       {/* Insights (2026-10-31, direct feedback): the plain list, no pane — the same rows as the assistant's landing — every row tappable. */}
       <div className={styles.pulse}>
-        <div data-recede-step="1"><SuggestionList items={PULSE_ITEMS} onSuggestion={onSuggestion} /></div>
+        <div data-recede-step="1"><SuggestionList items={PULSE_ITEMS} warnings={warnings} onSuggestion={onSuggestion} /></div>
       </div>
     </section>
   );
@@ -48,8 +53,8 @@ export function AttentionSection({ queue, onSuggestion, onScenario }: AttentionS
 // the last is resolved, "You're caught up" takes exactly its place — laid over an invisible
 // copy of the title and a card, so nothing below moves — then sinks away, and the block closes
 // so Pulse rises into its place.
-function AttentionBlock({ queue, onScenario }: Pick<AttentionSectionProps, 'queue' | 'onScenario'>) {
-  const count = queue.items.length;
+function AttentionBlock({ queue, cards, onOpen }: { queue: AttentionQueue; cards: AttentionItem[]; onOpen: (item: AttentionItem) => void }) {
+  const count = cards.length;
   const isCaughtUp = queue.caughtUp === 'showing' || queue.caughtUp === 'leaving';
   const onTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
     if (queue.caughtUp === 'leaving' && event.target === event.currentTarget) queue.finishCaughtUp();
@@ -60,9 +65,9 @@ function AttentionBlock({ queue, onScenario }: Pick<AttentionSectionProps, 'queu
         <div className={styles.queue} data-hidden={isCaughtUp ? '' : undefined} aria-hidden={isCaughtUp}>
           <div data-recede-step="3">{count === 0 ? <div className={styles.cardSpace} />
             : <PromoCarousel aria-label="Items needing attention" variant="edge">
-              {queue.items.map((item, index) => <AttentionCard key={item.id} item={item} position={index + 1} count={count}
+              {cards.map((item, index) => <AttentionCard key={item.id} item={item} position={index + 1} count={count}
                 isProcessing={queue.processing.includes(item.id)}
-                onOpen={() => (item.scenario ? onScenario(item) : queue.open(item.id))} />)}
+                onOpen={() => onOpen(item)} />)}
             </PromoCarousel>}</div>
         </div>
         {isCaughtUp && <div className={styles.caughtUp} data-recede-step="3"><CaughtUpCard isLeaving={queue.caughtUp === 'leaving'} /></div>}

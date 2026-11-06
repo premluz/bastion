@@ -1,7 +1,5 @@
 import { Card } from '@astryxdesign/core/Card';
-import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
-import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { TrendDelta } from '../nodes/TrendDelta';
 import { MoneyText } from '../trail/MoneyText';
 import { EarningBadge } from './EarningBadge';
@@ -45,7 +43,6 @@ export function BalanceCategoryCard({ label, value, changeAbs, changePercent, ea
         <Text type="supporting" color="secondary" data-eyebrow>
           {label}
         </Text>
-        <Icon icon={ChevronRightIcon} size="sm" color="secondary" />
       </div>
       <Text type="large" weight="medium" hasTabularNumbers className={styles.value}>
         <MoneyText text={isMasked ? '••••••' : `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />

@@ -40,7 +40,15 @@
   --font-inter: "Inter", system-ui, sans-serif;
   --tracking-interface: -0.03em;
   --tracking-bastion-interface: -0.008em;
-  --tracking-display: -0.03em;
+  /* Tracking by size (2026-11-06, Apple's UI-typography rule: tighten as type grows, open it up as it shrinks), after
+     Inter's own dynamic metrics: none at 12px, about -0.01em at 16px, -0.02em by 24px and no tighter than -0.022em;
+     slightly positive below 12px. In em, so each element resolves it at its own size (shell.css applies it per element). */
+  --tracking-dynamic-base: 0.48px;
+  --tracking-dynamic-slope: 0.04em;
+  --tracking-dynamic-tightest: -0.022em;
+  --tracking-dynamic-loosest: 0.01em;
+  --tracking-dynamic: clamp(var(--tracking-dynamic-tightest), calc(var(--tracking-dynamic-base) - var(--tracking-dynamic-slope)), var(--tracking-dynamic-loosest));
+  --tracking-display: var(--tracking-dynamic);
   --tracking-eyebrow: 0.04em;
   --weight-bastion-body: 500;
   --weight-bastion-emphasis: 600;

@@ -104,6 +104,11 @@ export const config = {
     maxMs: 2000,
   },
   attention: {
+    // Whether the "due" alert (the mortgage payment) stands out as a warning card above the insights (2026-11-06, direct
+    // request). Off: it is one more row at the head of the insights list, only its amber mark keeping it apart.
+    showWarning: false,
+    // The second line under a row's text ("Top up →", "See what moved"). Off (2026-11-06, direct request): the text alone.
+    rowSubtext: false,
     // How long the assistant works on a delegated item before it is done and leaves its
     // queue (the attention home, 2026-10-23).
     taskCompletesAfterMs: 4000,

@@ -449,6 +449,15 @@ html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); f
 :root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel']) :is(h1, h2) {
   letter-spacing: var(--tracking-display);
 }
+/* Tracking follows each element's own size (tokens.base.css --tracking-dynamic), so a 40px balance in a span tightens as
+   a heading would and 11px captions open up. Set per element, not inherited, because an inherited em is fixed at the
+   parent's size; zero specificity, so any component's own tracking still wins, and its contents keep what it set. */
+:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'])) * {
+  letter-spacing: var(--tracking-dynamic);
+}
+:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'])) :where([data-eyebrow]) * {
+  letter-spacing: inherit;
+}
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
 
