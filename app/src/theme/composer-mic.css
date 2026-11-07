@@ -1,0 +1,23 @@
+/* The microphone inside the chat bar (2026-11-06, direct feedback: it sat in the row below, beside the conversation button):
+   the bar is one line, its input first and the mic at the right end, in the bar's own glass. Astryx lays the bar out as a
+   column, input over a footer of buttons, and GlowDock.module.css hides that footer for the single line; this turns the
+   column into a row and shows only the footer's send side, where the mic is. Keyed on the bar that holds our mic, so a
+   bar without one (the previews') is untouched. */
+.astryx-chat-composer:has([data-dock-item='mic']) > div { flex-direction: row; align-items: center; }
+.astryx-chat-composer:has([data-dock-item='mic']) > div > :first-child { flex: 1; min-width: 0; }
+.astryx-chat-composer:has([data-dock-item='mic']) > div > :last-child:not(#\#):not(#\#) { display: flex; flex: none; }
+.astryx-chat-composer:has([data-dock-item='mic']) > div > :last-child > :first-child { display: none; }
+
+/* A bare icon, not a glass circle: no shadow or edge (the themes give ghost buttons both, which drew a pale patch inside
+   the bar), smaller than the 48px control so the bar keeps its height, its touch target kept by negative margins, and
+   tucked toward the bar's rounded end. */
+.astryx-chat-composer [data-dock-item='mic']:not(#\#):not(#\#):not(#\#) {
+  box-shadow: none;
+  background: none;
+  width: var(--space-40);
+  height: var(--space-40);
+  min-width: var(--space-40);
+  min-height: var(--space-40);
+  margin-block: calc(var(--space-4) * -1);
+  margin-inline-end: calc(var(--space-4) * -1);
+}

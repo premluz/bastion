@@ -1,6 +1,8 @@
-/* The chat sweep's band (2026-10-31, direct request with a reference). Ported from glimm 0.3.1's fragment shader
-   (src/core/shader, the sweep's band, foil hue and crest highlight), with its defaults baked in and its cosine palette
-   replaced by a cycle through three theme colours, so the colours stay in the token cascade. Licence below.
+/* The chat sweep's band (2026-10-31, direct request with a reference; reshaped 2026-11-06, direct request with glimm 0.4's
+   frames and a phone recording: "closer to glimm, with parameters to play"). Derived from glimm's fragment shader: a dome
+   rises from the bottom edge, a bright rim on its leading edge and a broad wash of colour behind it, magenta at the lead
+   through yellow and green to cyan in the wake. Every knob is a uniform read from a token (theme/chat-sweep.css), so it
+   can be tuned live (ChatSweep.stories.tsx). Licence below.
 
    MIT License
 
@@ -19,9 +21,16 @@
    COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
 
-/** The band's travel: off the bottom edge to off the top, as the home's contents leave bottom-up. */
-export const SWEEP_START = -0.2;
-export const SWEEP_END = 1.2;
+/** The dome: an ellipse centred below the travel, rx in screen widths and ry in screen heights (the tokens). The band
+ *  and the blur veil (ChatSweep.module.css) are both cut by it, at the centre this returns, so they never part. */
+export function domeCentre(progress: number, domeX: number, domeY: number): number {
+  // Start with the apex just under the bottom edge; end once the sides, lower than the apex, are past the top with the
+  // wake behind them.
+  const start = -0.1 - domeY;
+  const sideRise = domeY * Math.sqrt(Math.max(0, 1 - (0.5 / domeX) ** 2));
+  const end = 1.35 - sideRise;
+  return start + progress * (end - start);
+}
 
 export const CHAT_SWEEP_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
@@ -29,72 +38,66 @@ in vec2 v_uv;
 out vec4 outColor;
 uniform vec2 u_resolution;
 uniform float u_time;
-uniform float u_strength;
 uniform float u_progress;
-uniform vec3 u_colorA;
-uniform vec3 u_colorB;
-uniform vec3 u_colorC;
+uniform float u_centre;
+uniform float u_strength;
+uniform float u_width;
+uniform float u_wake;
+uniform float u_feather;
+uniform float u_endStrength;
+uniform float u_blob;
+uniform float u_grow;
+uniform float u_rim;
+uniform float u_wave;
+uniform float u_hueSpread;
+uniform vec2 u_dome;
+uniform vec3 u_colors[5];
 
-// glimm's defaults: band tightness 14, swell .55, ripple and speed 1. The edge's wave is Bastion's own (below).
-const float BAND_TIGHT = 14.0;
-// The crest bows like the reference (its middle leads, its sides trail) and two slow waves run along it, so the band
-// reads as liquid, not a ruler (2026-10-31, direct feedback: "shader-like waving, like the reference"). In screen heights.
-const float BOW = 0.05;
-const float WAVE = 0.022;
-const float RIPPLE_WAVE = 0.01;
-const float SWELL = 0.55;
-const float POS_START = ${SWEEP_START.toFixed(1)};
-const float POS_END = ${SWEEP_END.toFixed(1)};
-
-// The three theme colours as one loop, eased between stops so no stop reads as a seam.
-vec3 chain(float t) {
-  float s = fract(t) * 3.0;
-  float f = smoothstep(0.0, 1.0, fract(s));
-  if (s < 1.0) return mix(u_colorA, u_colorB, f);
-  if (s < 2.0) return mix(u_colorB, u_colorC, f);
-  return mix(u_colorC, u_colorA, f);
+// The palette as one smooth ramp: 0 is the leading edge, 1 the far end of the wake.
+vec3 ramp(float t) {
+  float s = clamp(t, 0.0, 1.0) * 4.0;
+  int i = int(min(floor(s), 3.0));
+  return mix(u_colors[i], u_colors[i + 1], smoothstep(0.0, 1.0, s - float(i)));
 }
 
 void main() {
-  // Bottom to top (2026-10-31, direct feedback: up, with the contents leaving bottom-up).
-  float axis = v_uv.y;
-  float cross = v_uv.x;
-  float pos = POS_START + u_progress * (POS_END - POS_START);
+  vec2 uv = v_uv;
+  // Two slow waves along the rim, so it reads as liquid, not a compass line.
+  float wave = (sin(uv.x * 5.0 - u_time * 3.0) + 0.45 * sin(uv.x * 9.0 + u_time * 2.1 + 1.3)) * u_wave;
+  // The arc is the top of the dome's ellipse, and every distance is measured straight up or down from it, so the wake
+  // trails directly below the arc at each point across the screen: no ring as the ellipse's lower half rises, and no
+  // stripes down the screen's sides (2026-11-06, both seen in frames).
+  float across = (uv.x - 0.5) / u_dome.x;
+  float arc = u_centre + u_dome.y * sqrt(max(1.0 - across * across, 0.0));
+  // Distance from the arc, positive ahead of it, in screen widths so the band keeps its thickness on a tall screen.
+  float d = (uv.y - arc - wave) * (u_resolution.y / u_resolution.x);
+  // The band widens as it travels, to u_grow times its first width at the top (2026-11-06, direct feedback: it should
+  // expand as it goes).
+  float w = u_width * mix(1.0, u_grow, u_progress);
 
-  float bow = (sin(cross * 3.14159265) - 0.5) * BOW;
-  float wave = sin(cross * 5.0 - u_time * 3.0) * WAVE + sin(cross * 9.0 + u_time * 2.1 + 1.3) * RIPPLE_WAVE;
-  // Measured in screen widths, so the band keeps the reference's thickness on a tall screen.
-  float d = ((axis - pos) - bow - wave) * (u_resolution.y / u_resolution.x);
-  float band = exp(-d * d * BAND_TIGHT);
+  // Ahead the light falls off over u_feather band widths (soft, 2026-11-06, direct feedback: the edge was too sharp);
+  // behind, the wash runs on for u_wake band widths.
+  float ahead = exp(-pow(max(d, 0.0) / (w * u_feather), 2.0));
+  float behind = exp(-pow(min(d, 0.0) / (w * u_wake), 2.0));
+  float wash = d > 0.0 ? ahead : behind;
+  // The rim is a glow along the leading edge, not a line: a third of the band wide.
+  float rim = exp(-pow(d / (w * 0.33), 2.0)) * u_rim;
 
-  // Slope of the band along its travel only, as a surface normal: the hue turns with it (the foil).
-  float slope = -2.0 * d * BAND_TIGHT * band;
-  vec3 N = normalize(vec3(-slope * 0.18, 0.0, 1.0));
+  // Slow drifting clouds across the wash (2026-11-06, direct feedback with a reference: diffuse blobs, not a stripe): two
+  // interfering sine fields, so patches thin and thicken as the band moves. u_blob 0 is a plain band.
+  float cloud = 0.5 + 0.25 * sin(uv.x * 3.1 + u_time * 0.7 + sin(uv.y * 2.3 - u_time * 0.5) * 1.7)
+    + 0.25 * sin(uv.x * 5.3 - uv.y * 1.9 - u_time * 0.4);
+  float clouds = mix(1.0, cloud, u_blob);
 
-  // A short, faint wake behind the crest; a soft halo strongest mid-travel.
-  float behind = max(-d, 0.0);
-  float trail = smoothstep(0.0, 0.08, behind) * (1.0 - smoothstep(0.12, 0.65, behind)) * 0.10;
-  float halo = exp(-d * d * 2.5) * 0.05 * 4.0 * u_progress * (1.0 - u_progress);
-  float intensity = clamp(max(band, trail) + halo * (1.0 - band), 0.0, 1.0);
+  // Hue: by depth into the wake, drifting across the dome and with the clouds, so the colours pool rather than stripe.
+  float depth = clamp(-d / (w * u_wake * 1.6), 0.0, 1.0);
+  float t = depth + (uv.x - 0.5) * u_hueSpread + (cloud - 0.5) * u_blob * 0.5 + sin(u_time * 0.6) * 0.04;
+  vec3 col = mix(ramp(t), vec3(1.0), rim);
 
-  float ripple = sin(cross * 12.0 + axis * 3.0 + u_time * 0.40) * 0.015;
-  float t = N.x * 0.12 + axis * 0.90 + cross * 0.16 + ripple + u_time * 0.04;
-  // Low-passed across neighbouring hues, so they flow instead of forming lanes.
-  vec3 col = chain(t) * 0.50 + chain(t - 0.18) * 0.25 + chain(t + 0.18) * 0.25;
-
-  // A fixed key light: a highlight that travels across the crest with the band.
-  vec3 V = vec3(0.0, 0.0, 1.0);
-  vec3 H = normalize(normalize(vec3(0.35, 0.55, 0.9)) + V);
-  float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0);
-  float spec = pow(clamp(dot(N, H), 0.0, 1.0), 80.0);
-
-  // Faint as it enters and leaves the screen, full at mid-travel, so it never pops in at strength.
-  float entry = mix(0.2, 1.0, 4.0 * u_progress * (1.0 - u_progress));
-  float bodyA = intensity * entry;
-  float highMask = band * entry * SWELL;
-  vec3 highEmit = (col * fresnel * 0.55 + vec3(spec) * 1.1) * highMask;
-  float highA = (fresnel * 0.4 + spec * 0.9) * highMask;
+  // Strong from the start, dissolving as it travels down to u_endStrength (the reference: it starts strong and fades
+  // as it goes); only the first moment ramps in, so it never pops in at strength.
+  float life = smoothstep(0.0, 0.08, u_progress) * mix(1.0, u_endStrength, smoothstep(0.0, 1.0, u_progress));
+  float alpha = clamp(max(wash, rim), 0.0, 1.0) * clouds * life * u_strength;
   // Premultiplied: WebKit composites a canvas wrongly otherwise (liquidOrbRenderer.ts).
-  // Strength scales the whole premultiplied colour: the band stays the same shape, only quieter.
-  outColor = vec4(col * bodyA + highEmit, min(bodyA + highA, 1.0)) * u_strength;
+  outColor = vec4(col * alpha, alpha);
 }`;

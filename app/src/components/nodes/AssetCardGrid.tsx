@@ -3,6 +3,7 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { AssetCardGridProps } from '../../contracts/props/asset-card-grid';
 import { AssetCardVisual } from './AssetCardVisual';
 import '../../theme/asset-card-carousel.css';
+import pressStyles from '../../theme/press.module.css';
 import styles from './AssetCardGrid.module.css';
 
 // Registry node (Phase 21, 2026-08-30) — the Scene-JSON-driven half of
@@ -56,7 +57,7 @@ export function AssetCardGrid({ data }: AssetCardGridProps) {
           label={`Open ${entity.name}`}
           variant="default"
           padding={4}
-          className="cardSurface1"
+          className={`cardSurface1 ${pressStyles.press}`}
           data-entity-id={entity.id}
         >
           <AssetCardVisual id={entity.id} name={entity.name} type={entity.type} formattedValue={entity.value} deltaPercent={entity.deltaPercent} />

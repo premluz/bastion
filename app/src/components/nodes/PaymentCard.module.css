@@ -1,9 +1,7 @@
 .root { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; color: var(--ink-primary); }
-/* The route and the captions under it share three columns: an end, the lane, an end. An end is a disc wide, so the discs
-   hug the lane; with captions (2026-10-31, an internal transfer's before → after) the two ends share the card's width,
-   so each caption centres under its disc. */
-.root { --payment-end: var(--send-avatar-size); --payment-inset: 0px; }
-.root[data-captioned] { --payment-end: minmax(0, 1fr); --payment-inset: var(--space-16); }
+/* The route and the names under it share three columns: an end, the lane, an end. Every end is named (2026-11-07, direct
+   feedback), so the two ends share the card's width and each name centres under its disc. */
+.root { --payment-end: minmax(0, 1fr); --payment-inset: var(--space-16); }
 .route, .ends { display: grid; grid-template-columns: var(--payment-end) var(--send-lane-width) var(--payment-end); justify-content: center; padding-inline: var(--payment-inset); }
 .card:global(.astryx-card) { overflow: hidden; border: var(--approval-edge-width) solid var(--approval-edge); outline: none; box-shadow: var(--card-light); border-radius: var(--approval-radius); background: var(--send-pane-wash); }
 .root[data-payment-card='sent'] .card:global(.astryx-card) { background: var(--send-pane-wash-done); }
@@ -35,13 +33,49 @@
 /* Close under the discs: the route's room below them (sized for the sending ripples) less the 8 px between. */
 .ends { margin-block-start: calc(var(--space-24) * -1); }
 .end { display: grid; gap: var(--space-2); justify-items: center; text-align: center; text-wrap: balance; }
+/* The names leave as the two discs meet in the check (2026-11-07, direct feedback): they fade over the same travel. */
+.ends { transition: opacity var(--send-converge-duration) var(--send-converge-ease); }
+.root:has(.route[data-inline][data-success]) .ends { opacity: 0; }
 .end[data-side='to'] { grid-column: 3; }
-.inlineLabel { display: flex; justify-content: center; padding: var(--space-16) var(--space-16) 0; }
+.inlineLabel { display: flex; justify-content: center; padding: var(--space-24) var(--space-16) 0; }
 .inlineLabelText { display: inline-block; background-image: linear-gradient(90deg, var(--ink-primary) 0%, var(--ink-primary) 35%, var(--payment-label-highlight, var(--accent-signal)) 50%, var(--ink-primary) 65%, var(--ink-primary) 100%); background-size: 250% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; animation: payment-label-reveal var(--duration-480) var(--ease-standard) both, payment-label-shimmer var(--duration-480) linear both; }
 .root[data-payment-card='sent'] .inlineLabelText { --payment-label-highlight: var(--accent-ok); }
 .inlineLabelText[data-pending] { animation: payment-label-reveal var(--duration-480) var(--ease-standard) both, payment-label-shimmer var(--motion-shimmer-duration) linear infinite; }
-.summary { display: grid; gap: var(--space-16); padding: var(--space-16); text-align: center; }
-.meta { display: grid; gap: var(--space-8); text-align: start; }
+/* Title, amount and the details' line one rhythm apart (2026-11-07, direct feedback), and the line as close to the
+   buttons as to the amount: the summary keeps no space of its own under it, the buttons' row brings its own. */
+.summary { display: grid; gap: var(--space-16); padding: var(--space-16) var(--space-16) 0; text-align: center;
+  transition: padding-block-end var(--duration-480) var(--ease-float); }
+/* Once the buttons have gone (confirmed, sending, sent, cancelled), the card keeps room under its last line
+   (2026-11-07, direct feedback: the details sat on the card's edge). */
+.root:is([data-payment-card='confirming'], [data-payment-card='sending'], [data-payment-card='sent'], [data-payment-card='cancelled']) .summary {
+  padding-block-end: var(--space-24);
+}
+/* The fold (PaymentTransferDetails, Astryx's Collapsible). Its line is centred, a plain label with its chevron beside it
+   at the titles' chevron gap, not a full-width filled bar (2026-11-07, direct feedback). */
+.details > button:not(#\#):not(#\#):not(#\#) {
+  justify-content: center;
+  gap: var(--heading-chevron-gap, var(--space-4));
+  width: auto;
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+  color: var(--ink-secondary);
+}
+/* Collapsible only shows or hides its content; here it opens and closes in height, so the buttons below slide down and
+   back up instead of jumping (rows 0fr → 1fr, the actions row's own technique). */
+.details > div:not(#\#):not(#\#):not(#\#) {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  visibility: hidden;
+  transition: grid-template-rows var(--duration-480) var(--ease-float), visibility 0s linear var(--duration-480);
+}
+.details > button[aria-expanded='true'] + div:not(#\#):not(#\#):not(#\#) {
+  grid-template-rows: minmax(0, 1fr);
+  visibility: visible;
+  transition: grid-template-rows var(--duration-480) var(--ease-float), visibility 0s;
+}
+.details > div > * { min-height: 0; overflow: hidden; }
+.meta { display: grid; gap: var(--space-8); padding-block-start: var(--space-16); text-align: start; }
 .metaRow { display: flex; justify-content: space-between; gap: var(--space-16); }
 /* Quiet details (2026-10-28, direct feedback): labels and values one size, the values in the secondary ink and the labels
    a step under it (Astryx reads its secondary-text variable, so the label sets it to the muted ink). */
@@ -81,6 +115,37 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ripple, .chevron, .mark, .check path, .inlineLabelText { animation: none; }
-  .party, .chevrons, .actionsViewport { transition: none; }
+  .root[data-presentation='page'] :is(.route, .ends, .detailsOpen) { animation: none; }
+  .party, .chevrons, .actionsViewport, .ends { transition: none; }
+  .details > div:not(#\#):not(#\#):not(#\#), .details > button[aria-expanded='true'] + div:not(#\#):not(#\#):not(#\#) { transition: none; }
   .inlineLabelText { clip-path: none; background-image: none; color: var(--ink-primary); }
 }
+
+/* The confirmation as a page (presentation 'page', 2026-11-07, direct feedback): no card around it — the screen is the
+   surface — the amount at the amount step's size (shell.css --amount-entry-size), and the details listed open below. */
+.root[data-presentation='page'] .card:global(.astryx-card):not(#\#):not(#\#):not(#\#) {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.pageAmount:not(#\#):not(#\#):not(#\#) { font-size: var(--amount-entry-size); line-height: 1.1; }
+/* The amount leads, at the top, where the amount step left it (2026-11-07, direct feedback: a seamless step); the two ends
+   and then the details come in under it, a stagger apart, with room around the ends. The summary's box gives way so its
+   amount and details take their own places in the order. */
+.root[data-presentation='page'] .card:global(.astryx-card):not(#\#):not(#\#):not(#\#) { display: flex; flex-direction: column; gap: var(--space-8); }
+.root[data-presentation='page'] .summary { display: contents; }
+.root[data-presentation='page'] .pageAmount { order: 0; }
+.root[data-presentation='page'] .route { order: 1; margin-block-start: var(--space-16); }
+.root[data-presentation='page'] .ends { order: 2; }
+.root[data-presentation='page'] .inlineLabel { order: 3; }
+.root[data-presentation='page'] .detailsOpen { order: 4; margin-block-start: var(--space-24); padding-inline: var(--space-16); }
+.root[data-presentation='page'] :is(.route, .ends, .detailsOpen) {
+  animation: payment-page-in var(--duration-480) var(--ease-float) backwards;
+}
+.root[data-presentation='page'] .ends { animation-delay: calc(var(--motion-table-stagger) * 2); }
+.root[data-presentation='page'] .detailsOpen { animation-delay: calc(var(--motion-table-stagger) * 4); }
+@keyframes payment-page-in { from { opacity: 0; translate: 0 var(--space-12); filter: blur(var(--blur-8)); } }
+.detailsOpen { display: grid; gap: var(--space-8); padding-block-start: var(--space-16); text-align: start; color: var(--ink-secondary); }
+.detailsOpen .meta { padding-block-start: 0; }

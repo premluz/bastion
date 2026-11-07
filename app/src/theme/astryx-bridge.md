@@ -671,3 +671,16 @@ safe-one rules on Astryx stable classes (theme.safe-one.css):
 ## 2026-10-29 — Inter and restrained grey ink
 
 All four Bastion themes now bridge `--face-ui`, `--font-family-body` and `--font-family-heading` to `--font-inter`. Primary actions use semibold Inter; body tracking is near neutral while h1/h2 keep tighter display tracking. Primary and secondary ink move to low-chroma grey in both grounds, without changing semantic orange or the monolith. The older Poppins bridge entries above document their historical state.
+
+## Toast surface (2026-11-06)
+
+`.astryx-toast { color-scheme: light; }` (shell.css). Astryx's Toast chooses white text from its JS theme mode (light, as
+the app never sets one), while `--color-background-inverted` resolves through `light-dark()` against the page's
+`color-scheme`. Under Bastion's dark themes that made the surface white as well: blank toasts, including the prototype
+notice. Pinning the toast's scheme keeps surface and text on the same side in every theme.
+
+## Liquid material (2026-11-06)
+
+`theme/material.liquid.css`, keyed on `:root[data-material='liquid']` beside Aura's `data-theme` (engine/appearance.ts
+`materialFor`). It overrides semantic tokens only (`--glass-*`, `--shell-header-backdrop`, `--emitter-*`, `--press-*`;
+the controls' layer — cards' `--card-*`/`--list-card-*` stay Aura's); no Astryx variable changes. Aura without the attribute is unchanged.

@@ -12,8 +12,9 @@
   --pill-menu-padding: var(--space-8);
   --pill-menu-inset: var(--space-12);
   /* Menu rows trimmed (2026-10-10, direct feedback: items smaller, icons too):
-     text 20 → 16px, icons 24 → 20px, rows 48 → 40px. */
-  --pill-menu-icon-size: var(--space-20);
+     text 20 → 16px, icons 24 → 20px, rows 48 → 40px. Icons 20 → 16px (2026-11-07, direct feedback: smaller icons), then
+     24px, the dock's own menu and + icons (same day, direct feedback: the same size as the main nav items). */
+  --pill-menu-icon-size: var(--space-24);
   --pill-menu-item-size: var(--space-40);
   --pill-menu-inset-end: calc((var(--pill-toggle-size) - var(--pill-menu-icon-size)) / 2 - var(--pill-menu-padding));
   /* Quick-actions panel (2026-10-01): rounder liquid-glass card whose items

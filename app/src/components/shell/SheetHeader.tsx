@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Heading } from '@astryxdesign/core/Heading';
+import { ArrowLeftIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import navStyles from '../../theme/navButton.module.css';
 import styles from './Sheet.module.css';
 
 export interface SheetHeaderProps {
@@ -35,8 +37,8 @@ export function SheetHeader({ title, leading = 'none', onLeadingClick, trailing 
     <header className={styles.header}>
       <div className={styles.headerSide}>
         {leading !== 'none' && (
-          <IconButton label={leading === 'back' ? 'Back' : 'Close'} variant="ghost"
-            icon={<Icon icon={leading === 'back' ? 'chevronLeft' : 'close'} />} {...(onLeadingClick ? { onClick: onLeadingClick } : {})} />
+          <IconButton label={leading === 'back' ? 'Back' : 'Close'} variant="secondary" className={navStyles.navButton}
+            icon={<Icon icon={leading === 'back' ? ArrowLeftIcon : XMarkIcon} size="lg" />} {...(onLeadingClick ? { onClick: onLeadingClick } : {})} />
         )}
       </div>
       {title && <Heading level={1} type="display-3" className={styles.headerTitle}>{title}</Heading>}

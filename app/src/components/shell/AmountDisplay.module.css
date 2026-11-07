@@ -1,0 +1,22 @@
+.root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 0;
+  text-align: center;
+}
+/* The one thing on the screen, at the amount steps' shared size (shell.css --amount-entry-size), which the confirmation
+   repeats. Tracking follows the size (tokens.base.css --tracking-dynamic). */
+.amount {
+  font-size: var(--amount-entry-size);
+  font-weight: var(--weight-bastion-money);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+.amount[data-empty='true'] { color: var(--ink-muted); }
+.suffix { font-size: var(--text-24); color: var(--ink-secondary); }

@@ -1,0 +1,88 @@
+{
+  "eth": {
+    "about": "Ethereum is a programmable blockchain: a shared computer that runs smart contracts, the code behind most of DeFi, stablecoins and NFTs. Ether pays for that computation and secures the network through staking.",
+    "network": "Ethereum",
+    "marketCap": "$323.6B",
+    "volume": "$350.7M",
+    "insight": "Ether held its range this week as staking inflows offset outflows from exchange-traded funds; network fees stayed near yearly lows."
+  },
+  "sol": {
+    "about": "Solana is a high-throughput blockchain built for fast, low-cost transactions. SOL pays network fees and is staked to validators who secure the chain.",
+    "network": "Solana",
+    "marketCap": "$66.1B",
+    "volume": "$212.4M",
+    "insight": "SOL climbed on record decentralised-exchange volume across the Solana network, led by new token launches."
+  },
+  "usdc": {
+    "about": "USD Coin is a dollar stablecoin issued by Circle. Each token is backed by cash and short-term US Treasuries held in reserve, and is redeemable one for one.",
+    "network": "Ethereum",
+    "marketCap": "$34.8B",
+    "volume": "$5.1B",
+    "insight": "USDC held its dollar peg; supply grew slightly as more of it moved onto lending markets."
+  },
+  "usdt": {
+    "about": "Tether is the largest dollar stablecoin by supply, issued by Tether Limited and backed by reserves that are mostly short-term US Treasuries.",
+    "network": "Tron",
+    "marketCap": "$118.2B",
+    "volume": "$41.7B",
+    "insight": "USDT stayed at its peg, with most of its daily volume settling on the Tron network."
+  },
+  "gala": {
+    "about": "GALA powers Gala Games, a network of blockchain games where players own their in-game items. The token pays for items and rewards the nodes that run the network.",
+    "network": "Ethereum",
+    "marketCap": "$812.5M",
+    "volume": "$64.3M",
+    "insight": "GALA traded flat ahead of a new game season; volume was below its monthly average."
+  },
+  "btc": {
+    "name": "Bitcoin",
+    "about": "Bitcoin is the first decentralised digital currency: peer-to-peer payments with no central authority, a fixed supply of 21 million coins, and a network secured by proof of work.",
+    "network": "Bitcoin",
+    "marketCap": "$1.25T",
+    "volume": "$549.1M",
+    "insight": "Bitcoin traded near its recent high amid mixed signals, with upcoming Federal Reserve decisions and Treasury yields steering crypto markets."
+  },
+  "ton": {
+    "name": "Toncoin",
+    "about": "Toncoin is the native token of The Open Network, a blockchain originally designed by Telegram, now built into the messenger's wallet and mini apps.",
+    "network": "TON",
+    "marketCap": "$5.2M",
+    "volume": "$3.7M",
+    "insight": "TON surged on a wave of new wallet sign-ups inside Telegram; moves this large often reverse quickly."
+  },
+  "lisk": {
+    "name": "Lisk",
+    "about": "Lisk is a layer-2 network on Ethereum focused on payments and apps in emerging markets. LSK is used for governance and to reward builders.",
+    "network": "Lisk",
+    "insight": "LSK jumped after a new exchange listing; trading is thin, so prices can swing sharply."
+  },
+  "xmr": {
+    "name": "Monero",
+    "about": "Monero is a privacy-focused cryptocurrency: amounts, senders and receivers are hidden by default on its blockchain.",
+    "network": "Monero",
+    "insight": "XMR rallied as privacy coins drew renewed interest; several exchanges still restrict it in some regions."
+  },
+  "hype": {
+    "name": "Hyperliquid",
+    "about": "HYPE is the token of Hyperliquid, a decentralised exchange for perpetual futures that runs on its own high-speed chain, HyperEVM.",
+    "network": "Hyperliquid",
+    "marketCap": "$14.1B",
+    "volume": "$154.3M",
+    "insight": "HYPE dipped as open interest cooled across perpetual markets after last week's run-up."
+  },
+  "hpe": {
+    "about": "Hewlett Packard Enterprise sells servers, storage, networking and cloud services to businesses and governments.",
+    "network": "NYSE",
+    "insight": "HPE rose after raising its outlook on demand for AI servers."
+  },
+  "dell": {
+    "about": "Dell Technologies makes personal computers, servers and storage, and is a major supplier of AI-optimised data-centre hardware.",
+    "network": "NYSE",
+    "insight": "Dell gained on strong AI-server orders reported by its peers."
+  },
+  "nflx": {
+    "about": "Netflix is a subscription streaming service with original series, films, games and live events in over 190 countries.",
+    "network": "Nasdaq",
+    "insight": "Netflix edged higher ahead of its ad-tier subscriber update."
+  }
+}

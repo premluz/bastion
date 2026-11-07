@@ -22,7 +22,7 @@ import { MoneyPage } from './MoneyPage';
 import { CardDetailPage } from './CardDetailPage';
 import { CalmHomePage } from './CalmHomePage';
 import { useAlertResolution } from './useAlertResolution';
-import { ROOT_DOCK } from './dockContext';
+import { ShellOverlays, openSearch, useAssetDock } from './ShellOverlays';
 import { WALLET_CARDS } from './cardData';
 import { ConversationModeOverlay } from './ConversationModeOverlay';
 import { ComposerModeOverlay } from './ComposerModeOverlay';
@@ -43,6 +43,7 @@ import '../../theme/page-recede.css';
 import { useShellBack } from './useShellBack';
 import { useAssistantSounds } from './useAssistantSounds';
 import { PrototypeNoticeProvider, notifyPrototypeUnavailable } from './PrototypeNotice';
+import { BellIcon } from '@heroicons/react/24/outline';
 import styles from './MobileFrame.module.css';
 
 // Bastion's mobile app shell — the counterpart to Merlin's Frame.tsx, and
@@ -74,6 +75,8 @@ export function MobileFrame(props: MobileFrameProps) {
   useShellBack(state, agent.sleep, isAgentHome);
   // The monolith takes the orb's place in voice mode (its morph is chosen in useMobileFrame).
   const isMonolithVoice = isAttentionHome && props.orbVariant === 'monolith';
+  // The recent-activity home's header (2026-11-07, direct request): the avatar on the left, notifications on the right, no greeting.
+  const isRecentHome = isMonolithVoice && props.homeContent === 'recent';
   const startConversationVoice = () => {
     state.openConversation();
     speech.start();
@@ -109,6 +112,7 @@ export function MobileFrame(props: MobileFrameProps) {
   const selectedCardData = state.selectedCard && WALLET_CARDS.find((candidate) => candidate.id === state.selectedCard!.id);
   // The monolith's dock carries an open card's way back (dockContext.ts); other docks leave it in the card's header.
   const isMonolithDock = isAttentionHome && props.orbVariant === 'monolith';
+  const dock = useAssetDock(isMonolithDock, isMonolithDock && selectedCardData && !state.isCardClosing ? { kind: 'back', label: 'Back to Money', onBack: state.requestCloseCard } : undefined);
   // Pinned to the latest content (2026-09-14, direct feedback: a settled
   // question card rendered below the fold with no way to see it besides
   // scrolling manually). justify-content: flex-end only sets the initial
@@ -117,20 +121,23 @@ export function MobileFrame(props: MobileFrameProps) {
   // A scenario item is asked in the assistant as its suggestion (2026-11-04); the others open the sheet. Done once its top-up is sent.
   useAlertResolution(state.messages, thread.topUp.flows, attention.resolve);
   const attentionSection = <AttentionSection queue={attention} onSuggestion={glow.ask}
-    onScenario={(item) => glow.askAlert(item.id)} />;
+    onScenario={(item) => glow.askAlert(item.id)} hasRecent={props.homeContent === 'recent'} onOpenTransactions={state.openMoney} />;
   const composerScrollRef = useAutoScrollBottom();
   const conversationScrollRef = useAutoScrollBottom();
   return (
     <PrototypeNoticeProvider>
     <div className={styles.stage}>
-      <div className={styles.phone} data-testid="mobile-shell" data-mode={state.mode} data-home={isAttentionHome ? 'glow' : props.homeVariant ?? 'assets'} data-headerless={isMonolithDock && !isHome ? '' : undefined}>
+      <div className={styles.phone} data-testid="mobile-shell" data-mode={state.mode} data-home={isAttentionHome ? 'glow' : props.homeVariant ?? 'assets'} data-headerless={isMonolithDock && !isHome ? '' : undefined} data-home-content={props.homeContent}>
         <AccountExperience initialView={props.initialAccountView ?? 'closed'}>{(openAccounts) => (
         <div className={styles.chrome} inert={chromeInert} aria-hidden={chromeInert}>
-          {(isHome || !isMonolithDock) && <header className={styles.header} aria-label="Asset search" data-avatar-end={isMonolithDock ? '' : undefined}>
+          {(isHome || !isMonolithDock) && <header className={styles.header} aria-label="Asset search" data-avatar-end={isMonolithDock && !isRecentHome ? '' : undefined}>
             <Button label="Open account menu" variant="ghost" icon={<Avatar {...avatarProps(USER_NAME)} size={isMonolithDock ? 40 : 'medium'} />} isIconOnly onClick={openAccounts} />
             {/* Agent home moves Explore into the dock's menu; the spacer keeps the avatar its own size. */}
-            {isMonolithVoice ? (isHome ? <HomeGreeting /> : <span aria-hidden="true" />) : isGlowHome ? <span className={styles.headerEnd}>
-              <IconButton label="Search" icon={<Icon icon="search" />} variant="ghost" onClick={notifyPrototypeUnavailable} />
+            {isRecentHome ? <span className={styles.headerEnd}>
+              <IconButton label="Notifications" icon={<Icon icon={BellIcon} size="md" />} variant="ghost" onClick={notifyPrototypeUnavailable} />
+            </span>
+              : isMonolithVoice ? (isHome ? <HomeGreeting /> : <span aria-hidden="true" />) : isGlowHome ? <span className={styles.headerEnd}>
+              <IconButton label="Search" icon={<Icon icon="search" />} variant="ghost" onClick={openSearch} />
             </span>
               : hasAgentPage ? <span aria-hidden="true" />
               : <TextInput label="Search assets" isLabelHidden startIcon="search" value="" placeholder="Search assets" isDisabled />}
@@ -145,7 +152,7 @@ export function MobileFrame(props: MobileFrameProps) {
           {isHome ? (
             <main key="home" className={styles.page} aria-label="Home" tabIndex={0}>
               {isMonolithDock ? <CalmHomePage onSelectMoney={state.openMoney} onSelectInvestments={state.openInvestments} isReceding={glow.isOpen}
-                attention={attentionSection} />
+                attention={attentionSection} variant={props.homeContent ?? 'insights'} />
                 : hasAgentPage ? <AgentHomePage onSelectMoney={state.openMoney} onSelectInvestments={state.openInvestments}
                 onSuggestion={isGlowHome ? glow.ask : agent.ask} isReceding={isAgentHome ? agent.isWorking : glow.isOpen} heroBleed={isGlowHome}
                 {...(isAttentionHome ? { attention: attentionSection } : {})} />
@@ -164,9 +171,9 @@ export function MobileFrame(props: MobileFrameProps) {
           )}
           <div className={styles.bottomFade} aria-hidden="true" />
           {isGlowHome ? <GlowDock state={state} onOpen={glow.open} onClose={glow.close} isWorking={glow.isWorking} threadRef={composerScrollRef} onSuggestion={glow.ask} orb={isAttentionHome ? 'none' : 'plasma'}
-            landingMonolith={isMonolithDock}
+            landingMonolith={isMonolithDock} menuVariant={props.menuVariant ?? 'panel'}
             monolithWorking={attention.tasks.length > 0 || glow.isWorking}
-            dockContext={isMonolithDock && selectedCardData && !state.isCardClosing ? { kind: 'back', label: 'Back to Money', onBack: state.requestCloseCard } : ROOT_DOCK}
+            dockContext={dock}
             {...(isAttentionHome ? { trailing: <OrbTrigger onOpen={glow.open} variant={props.orbVariant ?? 'plasma'} working={attention.tasks.length > 0 || glow.isWorking} />, status: <AgentWorkQueue tasks={attention.tasks} variant="status" /> } : {})}
             thread={transcript.slice(glow.threadStart)} composer={<MobileFrameComposer isActionsOutside state={state} onVoiceStart={startConversationVoice} voiceSupported={speech.supported} />}
             composerActions={<MobileFrameComposerActions state={state} onVoiceStart={startConversationVoice} voiceSupported={speech.supported} />} />
@@ -176,6 +183,7 @@ export function MobileFrame(props: MobileFrameProps) {
               : <MobileFrameDock state={state} variant={props.navigationVariant ?? 'pill'} />}
           {selectedCardData && <CardDetailPage card={selectedCardData} sourceRect={state.selectedCard!.sourceRect} isClosing={state.isCardClosing}
             onCloseRequest={state.requestCloseCard} onClose={state.closeCard} isBackInDock={isMonolithDock} />}
+          <ShellOverlays isBackInDock={isMonolithDock} />
           </div> )}</AccountExperience>
         {/* Over the whole phone, glow dock included: the chrome stops short of the bottom edge. */}
         {attention.openItem && <ResolutionSheet key={attention.openItem.id} item={attention.openItem} onClose={attention.close} onConfirm={attention.confirm} />}

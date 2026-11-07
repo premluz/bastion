@@ -1,0 +1,23 @@
+/* The actions' kinds, a scrolling tab row between the list and the field (the references' own). */
+.kinds { flex: none; padding-inline: var(--shell-inset); }
+
+/* The amount step (ActionAmountStep): the amount and when it goes, the amount at --amount-entry-top — the confirmation
+   puts its own there too, so it stays put between the two steps. */
+.amount {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding-block-start: var(--amount-entry-top);
+}
+.amount > :first-child { flex: none; }
+/* The source account, a full-width pill over the keypad (the references' own). */
+.source:not(#\#):not(#\#):not(#\#) {
+  width: 100%;
+  min-height: var(--dock-context-button-size);
+  border-radius: var(--radius-full);
+}
+
+/* The confirmation page (ActionConfirmStep): its amount where the amount step's stood, the rest coming in under it. */
+.confirm { display: grid; padding-block-start: var(--amount-entry-top); }

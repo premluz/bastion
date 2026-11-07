@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { AssetTrendGlyph, seriesIsUp } from './AssetTrendGlyph';
 import { scaleLinear } from 'd3-scale';
-import { line as d3line } from 'd3-shape';
+import { curveMonotoneX, line as d3line } from 'd3-shape';
 import { area as d3area } from 'd3-shape';
 import type { SparklineProps } from '../../contracts/props/sparkline';
 
@@ -43,10 +43,12 @@ export function Sparkline({ points, variant }: SparklineProps) {
     .range([HEIGHT - INSET, INSET]);
 
   const linePath = d3line<{ x: string; y: number }>()
+    .curve(curveMonotoneX)
     .x((_point, index) => xScale(index))
     .y((point) => yScale(point.y))(points);
 
   const areaPath = d3area<{ x: string; y: number }>()
+    .curve(curveMonotoneX)
     .x((_point, index) => xScale(index))
     .y0(HEIGHT - INSET)
     .y1((point) => yScale(point.y))(points);

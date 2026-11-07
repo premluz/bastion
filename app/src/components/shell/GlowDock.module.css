@@ -105,7 +105,7 @@
   flex-direction: column;
   justify-content: safe flex-end;
   gap: var(--shell-gap);
-  padding: var(--shell-header-height) var(--shell-inset) 0;
+  padding: var(--shell-header-height) var(--shell-inset) var(--thread-reserve, 0px);
   overflow-y: auto;
   overflow-wrap: anywhere;
   mask: var(--shell-transcript-mask);

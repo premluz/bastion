@@ -1,0 +1,56 @@
+/* The asset page's cards (2026-11-06): the balance cards' raised glass (BalanceCategoryCard.module.css, shell.css
+   --list-card-*), so a position and a market read as the same family as the home's Money and Investments. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: 0;
+  padding: var(--space-24);
+  border-radius: var(--list-card-radius);
+  border: var(--shell-edge-width) solid var(--card-rim);
+  background: var(--list-card-fill-raised);
+  backdrop-filter: var(--list-card-backdrop);
+  box-shadow: var(--card-light);
+}
+
+.headline {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+.figure { font-size: var(--text-20); }
+.return { display: flex; flex-direction: column; align-items: flex-end; gap: var(--shell-label-gap); }
+
+/* Label–value rows divided by hairlines, the reference's market table; the first sits under a hairline of its own only
+   when something precedes it in the card (the position's headline). */
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding-block: var(--space-12);
+  border-top: var(--shell-edge-width) solid var(--edge);
+}
+.card.rows { gap: 0; padding-block: var(--space-8); }
+.card.rows .row:first-child { border-top: 0; }
+.row dd { margin: 0; text-align: end; }
+
+.up { color: var(--delta-up); }
+.down { color: var(--delta-down); }
+
+/* What the asset is: four lines until asked for more. */
+.about {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.about[data-expanded='true'] { display: block; }
+/* The ghost button's text on the paragraph's own left edge; only its hover fill reaches past it. */
+.more:not(#\#):not(#\#):not(#\#) { margin-inline-start: calc(var(--space-8) * -1); margin-block-start: var(--space-4); }

@@ -1,0 +1,63 @@
+/* Above the dock and its page actions (dock-context.css --dock-context-layer): a journey is the whole screen. */
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--dock-context-layer) + 1);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-0);
+  animation: flow-in var(--shell-mode-duration) var(--ease-float) both;
+  /* Following the finger (useScreenGestures): on transform, so it composes with the entrance and exit, which move
+     translate. Let go, it springs back unless the gesture completed. Vertical pans stay the page's own scroll. */
+  transform: translate(var(--screen-drag-x, 0px), var(--screen-drag-y, 0px));
+  transition: transform var(--duration-480) var(--ease-float);
+  touch-action: pan-y;
+}
+.root[data-dragging] { transition: none; }
+.root[data-closing='true'] {
+  pointer-events: none;
+  animation: flow-out var(--detail-exit-duration) var(--motion-exit-ease) forwards;
+}
+@keyframes flow-in { from { opacity: 0; translate: 0 var(--space-32); } }
+@keyframes flow-out { to { opacity: 0; translate: 0 var(--space-32); } }
+@media (prefers-reduced-motion: reduce) {
+  .root { animation-name: fade-in; transition: none; }
+  .root[data-closing='true'] { animation-name: fade-out; }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+}
+
+/* The grabber (2026-11-07): the sign that the screen pulls down, and somewhere to pull it from; the safe area sits above it. */
+.grabber {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: calc(var(--shell-safe-area-top) + var(--space-16));
+  padding-top: var(--shell-safe-area-top);
+  touch-action: none;
+}
+.grabber::before {
+  content: '';
+  width: var(--space-40);
+  height: var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--edge);
+}
+.header { flex: none; touch-action: none; }
+/* The step's own content scrolls; the header and the footer stay. */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-8) var(--shell-inset) var(--shell-inset);
+  overflow-y: auto;
+}
+.footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--space-8), 1.6dvh, var(--space-16));
+  padding: var(--space-8) var(--shell-inset) max(var(--shell-inset), var(--shell-safe-area-bottom));
+}

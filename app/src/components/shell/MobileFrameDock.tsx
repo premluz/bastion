@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useFlowStore } from '../../engine/stores/flowStore';
 import { PillNavigation, type PillDestination, type PillDestinationSet } from './PillNavigation';
 import { TabBar, type TabDestination } from './TabBar';
 import type { useMobileFrame } from './useMobileFrame';
@@ -24,6 +25,7 @@ export interface MobileFrameDockProps {
 
 export function MobileFrameDock({ state, variant, destinationSet = 'standard', trailing }: MobileFrameDockProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
+  const openFlow = useFlowStore((state) => state.open);
   const isGlow = destinationSet === 'glow';
   const navigate = (item: PillDestination) => {
     if (item === 'assistant') state.toggleComposer();
@@ -37,7 +39,7 @@ export function MobileFrameDock({ state, variant, destinationSet = 'standard', t
     : state.mode === 'idle' ? pillDestinations[state.activeTab] : 'assistant';
   if (variant === 'pill') return <PillNavigation activeItem={active} destinationSet={destinationSet}
     onNavigate={navigate} isActionsOpen={actionsOpen} onActionsOpenChange={setActionsOpen}
-    onAction={() => undefined}
+    onAction={openFlow}
     isComposerOpen={state.mode !== 'idle'} assistantRef={state.assistantRef} {...(trailing ? { trailing } : {})} />;
   return <footer className={styles.dock}>
     <TabBar activeTab={state.activeTab} onTabChange={state.selectTab} isComposerOpen={state.mode !== 'idle'}

@@ -29,6 +29,12 @@
   --shell-gap: var(--space-24);
   --shell-label-gap: var(--space-4);
   --shell-control-size: var(--space-48);
+  /* An amount being entered, and its confirmation (2026-11-07, direct feedback: smaller than the 64 px it was; one size
+     for both). */
+  --amount-entry-size: calc(var(--text-24) * 2);
+  /* Where that amount stands under a step's header, on the amount step and its confirmation alike, so moving between the
+     two leaves it in place (2026-11-07, direct feedback: a seamless step). */
+  --amount-entry-top: var(--space-48);
   --shell-muted-mic-angle: -45deg;
   --shell-nav-height: calc(var(--space-64) + var(--space-24));
   /* Header's own rendered height (2026-09-14, live-measured: 64px at
@@ -95,6 +101,8 @@
   --dock-input-in-delay: calc(var(--dock-bar-delay) + var(--dock-morph-duration) / 2);
   --dock-nav-in-delay: calc(var(--dock-bar-delay) + var(--dock-morph-duration) / 3);
   --press-active-scale: .88;
+  /* A card under the pointer (2026-11-07, direct feedback): a slight lean in, the full press kept for the press itself. */
+  --press-card-hover-scale: .98;
   --press-in-duration: var(--duration-120);
   --press-in-ease: var(--ease-decel);
   --press-release-duration: var(--duration-550);
@@ -172,11 +180,25 @@
   --list-row-padding-inline: var(--space-8);
   --list-row-padding-block: var(--space-12);
   --list-accessory-size: calc(var(--space-32) + var(--space-12));
+  /* A merchant's logo inside that circle (2026-11-07): an icon's measure, so the mark has the circle's fill around it. */
+  --list-logo-size: var(--space-24);
   --list-accessory-ring: var(--shell-edge-width) solid var(--edge);
   /* An icon accessory is the Lisk/Flame fallback circle (--surface-2) with the same
      pale off-white icon the home suggestions use (2026-10-12, direct feedback). */
   --list-accessory-fill: var(--surface-2);
   --list-accessory-ink: var(--presence);
+  /* A light inside the glass (2026-11-06, direct request with references; softened the same day, direct feedback: too
+     strong, it coloured the whole button; then lit from below): the mark's light pooling on the glass
+     just below it, the way light falls; the glass itself reads by a bright top edge and a soft shaded foot. One input,
+     --emitter-color (SuggestionList.module.css). */
+  --emitter-color: var(--accent-alert);
+  --emitter-pool: oklch(from var(--emitter-color) l c h / .2);
+  --emitter-pool-at: 50% 62%;
+  --emitter-pool-reach: 60%;
+  --emitter-rim: oklch(1 0 0 / .9);
+  --emitter-glass: inset 0 1px 1px var(--emitter-rim), inset 0 calc(var(--space-2) * -1) var(--space-4) oklch(0 0 0 / .05),
+    0 var(--space-2) var(--space-8) oklch(0 0 0 / .05);
+  --emitter-ink-glow: drop-shadow(0 var(--space-2) var(--space-8) oklch(from var(--emitter-color) l c h / .5));
   /* Gap between side-by-side cards — tighter than --shell-gap's section
      rhythm (2026-10-05, direct feedback). */
   --shell-card-gap: var(--space-12);
@@ -483,3 +505,9 @@ html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); f
    just tapped the cube, took its clicks — an arrow cursor where the text cursor belonged). They never take the pointer. */
 .astryx-tooltip { pointer-events: none; }
 :root[data-tooltips-disabled] :is(.astryx-tooltip, .recharts-tooltip-wrapper) { display: none !important; }
+
+/* Toasts were blank in the dark themes (found 2026-11-06): Astryx's Toast picks its text for a light-mode app (white on
+   its "inverted", dark surface), but the surface resolves through light-dark() against our color-scheme: dark, so it came
+   out white too — white on white. Pinning the toast's own scheme to light makes the surface the dark one its text was
+   chosen for, in every theme. Logged in astryx-bridge.md. */
+.astryx-toast { color-scheme: light; }

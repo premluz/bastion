@@ -48,11 +48,15 @@
 .list[data-variant='list'] .item:last-child:not(#\#):not(#\#):not(#\#) { border-radius: 0 0 var(--insights-radius) var(--insights-radius); }
 .list[data-variant='list'] .icon { border: 0; background: none; }
 
-/* A due item keeps the attention card's amber mark (AttentionCard.module.css .mark) so it stands out among the rows. */
+/* A due item stands out among the rows by its light (shell.css --emitter-*): the disc is the rows' own glass given an edge,
+   the amber mark is the source, and its light pools on the glass just below it. */
 .list .icon[data-tone='due'] {
-  color: var(--accent-alert);
-  background: color-mix(in oklab, var(--accent-alert) 14%, transparent);
+  --emitter-color: var(--accent-alert);
+  color: var(--emitter-color);
+  background: radial-gradient(circle at var(--emitter-pool-at), var(--emitter-pool), transparent var(--emitter-pool-reach)), var(--list-accessory-fill);
+  box-shadow: var(--emitter-glass);
 }
+.list .icon[data-tone='due'] > * { filter: var(--emitter-ink-glow); }
 
 /* Main line to subline: the same gap as Explore's and the portfolio's rows (AssetRow, --shell-label-gap, 2026-11-03, direct
    feedback). Astryx's Item stacks its label and description with no gap; the description is its content's second span. */

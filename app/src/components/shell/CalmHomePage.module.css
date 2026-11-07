@@ -27,3 +27,47 @@
 .root [data-recede-step='5'] { --recede-index: 5; }
 .root [data-recede-step='6'] { --recede-index: 6; }
 .root [data-recede-step='7'] { --recede-index: 7; }
+
+/* The recent-transactions home (2026-11-07, direct feedback with a reference): the cards reach almost to the screen's sides
+   (--calm-card-edge, MobileFrame.module.css), and their own padding brings what is inside them back in line with the text
+   outside them: the page's inset is the card's edge plus its padding and rim. */
+.root[data-variant='recent'] {
+  --calm-inset: var(--calm-flush-inset);
+  --carousel-bleed: var(--calm-inset);
+  --carousel-gutter: var(--calm-card-edge);
+}
+/* The transaction rows are cards without a surface until hovered (2026-11-07, direct feedback): the alert card's edge,
+   corners and inset — its circle as far from the left as from the top and bottom — so each row's circle stands where the
+   alert's does. The alert is its circle and its inset (attention.css --attention-card-height), plus its rim. */
+.root[data-variant='recent'] [aria-label='Recent activity'] :global(.astryx-item):not(#\#):not(#\#):not(#\#):not(#\#) {
+  --activity-row-inset: calc((var(--attention-card-height) - var(--list-accessory-size)) / 2 + var(--shell-edge-width));
+  width: calc(100% + 2 * (var(--calm-inset) - var(--calm-card-edge)));
+  margin-inline: calc(var(--calm-card-edge) - var(--calm-inset));
+  padding: var(--activity-row-inset);
+  border-radius: var(--list-card-radius);
+}
+/* Between the two accounts, the same small step as from the screen's sides (2026-11-07, direct feedback); every other
+   gap down the page keeps the vertical rhythm. The chevrons of the titles stand closer to them. */
+.root[data-variant='recent'] {
+  --heading-chevron-gap: var(--space-4);
+}
+.root[data-variant='recent'] .accounts {
+  gap: var(--calm-card-edge);
+  margin-inline: calc(var(--calm-card-edge) - var(--calm-inset));
+}
+
+/* The total with its trend beside it (2026-11-07, direct feedback with a reference): the line runs from beside the figure
+   to the screen's edge, and a wider gap sets the total apart from the cards below. */
+.total {
+  position: relative;
+  margin-block-end: calc(var(--space-40) - var(--calm-section-gap));
+}
+.trend {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inset-inline-end: calc(-1 * var(--calm-inset));
+}
+.trend > * { inset: 0; }
+/* The trend's glow is positioned, so it would paint over the plain blocks after it; positioned too, they stay above it. */
+.root[data-variant='recent'] > :not(.total) { position: relative; }

@@ -8,6 +8,7 @@ import { GlowLight, type GlowOrbStyle } from './GlowLight';
 import { config } from '../../config';
 import { AssistantLanding } from './AssistantLanding';
 import { MobileFrameDock } from './MobileFrameDock';
+import type { MonolithMenuVariant } from './MonolithMenuIcon';
 import { MonolithNavigation } from './MonolithNavigation';
 import { ROOT_DOCK, type DockContext } from './dockContext';
 import { DockCube } from './DockCube';
@@ -16,6 +17,7 @@ import type { useMobileFrame } from './useMobileFrame';
 import { useSwipeUp } from './useSwipeUp';
 import '../../theme/agent-dock.css';
 import '../../theme/glow-dock.css';
+import '../../theme/composer-mic.css';
 import styles from './GlowDock.module.css';
 import monolithStyles from './GlowDockMonolith.module.css';
 
@@ -42,6 +44,8 @@ export interface GlowDockProps {
   status?: ReactNode;
   /** The Bastion monolith stands in for the plasma orb: it sits in the middle of the chat's bottom row. */
   landingMonolith?: boolean;
+  /** The monolith dock's menus: a glass pane, or a stack of round buttons. */
+  menuVariant?: MonolithMenuVariant;
   /** Attention work can illuminate the resting monolith before chat opens. */
   monolithWorking?: boolean;
   /** What the monolith's dock offers: its navigation, or an open page's way back (dockContext.ts). */
@@ -53,7 +57,7 @@ export interface GlowDockProps {
 // Swiping up — or the pill's assistant item — morphs the pill into the composer
 // in place (and sliding the composer back down closes it again): the page stays as it is until the first question, then gives way to
 // the thread (AgentHomePage recedes) while the composer stays at the bottom.
-export function GlowDock({ state, onOpen, onClose, composer, composerActions, thread, isWorking, threadRef, onSuggestion, orb = 'plasma', trailing, status, landingMonolith = false, monolithWorking = false, dockContext = ROOT_DOCK }: GlowDockProps) {
+export function GlowDock({ state, onOpen, onClose, composer, composerActions, thread, isWorking, threadRef, onSuggestion, orb = 'plasma', trailing, status, landingMonolith = false, monolithWorking = false, dockContext = ROOT_DOCK, menuVariant = 'panel' }: GlowDockProps) {
   const isOpen = state.mode === 'composer';
   const assembly = useChatCubeAssembly(state.messages.length, landingMonolith && config.agent.cubeAssembly);
   const swipe = useSwipeUp<HTMLDivElement>(() => {
@@ -91,7 +95,7 @@ export function GlowDock({ state, onOpen, onClose, composer, composerActions, th
       {landingMonolith
         ? <MonolithNavigation activeTab={state.activeTab} walletTab={state.walletTab} onNavigate={state.selectTab}
           onMoney={state.openMoney} onInvestments={state.openInvestments} onOpen={onOpen}
-          isComposerOpen={isOpen} working={monolithWorking || isWorking} context={dockContext} />
+          isComposerOpen={isOpen} working={monolithWorking || isWorking} context={dockContext} menuVariant={menuVariant} />
         : <MobileFrameDock state={dockState} variant="pill" destinationSet="glow" {...(trailing ? { trailing } : {})} />}
     </div>
     {isOpen && !isWorking && <button type="button" className={styles.dismiss} aria-label="Close assistant" onClick={onClose} />}

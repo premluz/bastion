@@ -11,7 +11,7 @@ const PHOTOS: Record<string, string> = {
   'Bastion demo': '/images/user.jpg',
   'Daniel Smith': '/images/smith.jpg',
   'Daniel Jones': '/images/jones.jpg',
-  Ana: '/images/ana.jpg',
+  'Ana Lim': '/images/ana.jpg',
   'Dane Twelly': '/images/dane.jpg',
   'Priya Nair': '/images/priya.jpg',
 };

@@ -1,0 +1,23 @@
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+/* Large, quiet keys: digits at the size a thumb reads, the press its only fill. */
+.key:not(#\#):not(#\#):not(#\#) {
+  /* Scales with the screen's height (2026-11-06, direct feedback: the trade panes were cut off on a shorter phone): the
+     keys give up room before the amount cards do: 56 px on a tall screen, down to 32 on a short one. */
+  height: clamp(var(--space-40), 6.5dvh, calc(var(--space-48) + var(--space-8)));
+  width: 100%;
+  border-radius: var(--radius-full);
+  font-size: var(--text-24);
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+  /* Plain ghost keys (2026-11-07, direct feedback): the themes paint inset highlight and shade lines on a ghost button
+     (MobileFrame.module.css's .headerEnd strips them the same way), which read as a border under every key. */
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (max-height: 800px) {
+  .key:not(#\#):not(#\#):not(#\#) { height: clamp(var(--space-32), 5.2dvh, calc(var(--space-48) + var(--space-8))); }
+}

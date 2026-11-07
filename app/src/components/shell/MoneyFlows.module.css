@@ -1,0 +1,24 @@
+/* What the money journeys share (2026-11-06): the one primary action, full width at the dock's button height; and a
+   row of equal preset pills ($50 / $100 / $500, 25 / 50 / 100 %). */
+.primary:not(#\#):not(#\#):not(#\#) {
+  width: 100%;
+  height: var(--dock-context-button-size);
+  border-radius: var(--radius-full);
+}
+.presets {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-8);
+}
+.presets > * { flex: 1; }
+/* A lone preset (Send's Max) stays a pill rather than stretching into a bar. */
+.presets > :only-child { flex: none; }
+.preset:not(#\#):not(#\#):not(#\#) { border-radius: var(--radius-full); }
+
+/* A choice row on the cards' glass (payment method, settings), label left and value or chevron right. */
+.choice:not(#\#):not(#\#):not(#\#) {
+  border-radius: var(--list-row-radius);
+  padding: var(--list-row-padding-block) var(--list-row-padding-inline);
+  gap: var(--space-16);
+}
+.choices { display: flex; flex-direction: column; gap: var(--space-4); padding: 0 var(--space-8) var(--shell-inset); }

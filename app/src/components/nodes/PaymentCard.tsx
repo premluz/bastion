@@ -5,8 +5,8 @@ import { Card } from '@astryxdesign/core/Card';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { ChevronRightIcon, CurrencyDollarIcon, HomeIcon, WalletIcon } from '@heroicons/react/24/outline';
-import { avatarProps, USER_NAME } from '../../avatars';
 import { RollingText } from '../trail/RollingText';
+import { PaymentTransferDetails } from './PaymentTransferDetails';
 import type { PaymentCardProps, PaymentParty } from '../../contracts/props/payment-card';
 import '../../theme/approval.css';
 import heroBalanceStyles from '../../theme/heroBalance.module.css';
@@ -19,10 +19,13 @@ import styles from './PaymentCard.module.css';
 const AVATAR_SIZE = 64;
 const ACCOUNT_ICON = { wallet: WalletIcon, house: HomeIcon, coin: CurrencyDollarIcon } as const;
 
-// A person is their avatar; one of the user's own accounts is its icon (2026-10-31, direct feedback: Prem's photo and
-// "MA" read as money going to someone else, when both ends are Prem's).
+// Where the money comes from when the scenario does not say (2026-11-07, direct feedback): the user's current account.
+const CURRENT_ACCOUNT: PaymentParty = { name: 'Current account', icon: 'wallet' };
+
+// A person is their initials, never their photo (2026-11-07, direct feedback); one of the user's own accounts is its icon
+// (2026-10-31, direct feedback: Prem's photo and "MA" read as money going to someone else, when both ends are Prem's).
 function PartyDisc({ party }: { party: PaymentParty }) {
-  if (!party.icon) return <Avatar {...avatarProps(party.name)} size={AVATAR_SIZE} />;
+  if (!party.icon) return <Avatar name={party.name} size={AVATAR_SIZE} />;
   const Icon = ACCOUNT_ICON[party.icon];
   return <Icon className={styles.accountIcon} />;
 }
@@ -60,7 +63,7 @@ function InlineStateLabel({ label, pending }: { label: string; pending: boolean 
   </div>;
 }
 
-// Each end's name and what the transfer does to it, centred under its disc. Once the transfer lands the caption rolls to
+// Each end's name, always (2026-11-07, direct feedback), and what the transfer does to it, centred under its disc. Once the transfer lands the caption rolls to
 // its outcome and stays (2026-10-31, direct feedback: the result is left on screen, not tidied away): "$3,475.45 →
 // $3,285.45" closes up to "$3,285.45", only the part that changed moving.
 function PartyCaptions({ from, to, isLanded }: { from: PaymentParty; to: PaymentParty; isLanded: boolean }) {
@@ -92,37 +95,37 @@ function PaymentActions({ mode, error }: Pick<PaymentCardProps, 'mode' | 'error'
 export function PaymentCard(props: PaymentCardProps) {
   const root = useRef<HTMLDivElement>(null);
   const inline = props.presentation === 'inline';
+  const page = props.presentation === 'page';
+  // A page plays the inline card's send: the discs meet in the check.
+  const playsInline = inline || page;
   const editing = props.mode === 'editing';
   const success = props.mode === 'sent';
   const pending = props.mode === 'sending';
   const inlineLabel = pending ? 'Sending…' : success ? 'Transfer complete.' : props.title;
-  const from = props.from ?? { name: USER_NAME };
-  const isCaptioned = Boolean(from.caption || props.to.caption);
-  return <div ref={root} className={styles.root} data-payment-card={props.mode} data-captioned={isCaptioned ? '' : undefined}>
-    <Card variant={success && !inline ? 'green' : 'default'} padding={0} className={styles.card ?? ''}>
-      {!inline && <header className={styles.header}><Text type="body" weight="medium">{props.title}</Text></header>}
+  const from = props.from ?? CURRENT_ACCOUNT;
+  const detailRows = [{ label: 'From', value: from.name }, { label: 'To', value: props.to.name }, ...props.details,
+    ...(props.purpose ? [{ label: 'Note', value: props.purpose }] : [])];
+  return <div ref={root} className={styles.root} data-payment-card={props.mode} data-presentation={props.presentation}>
+    <Card variant={success && !playsInline ? 'green' : 'default'} padding={0} className={styles.card ?? ''}>
+      {!playsInline && <header className={styles.header}><Text type="body" weight="medium">{props.title}</Text></header>}
       {editing ? <div className={styles.fields}>
         <div data-payment-field="amount"><TextInput label="Amount in USD" value={props.amount}
           onChange={(value) => root.current?.setAttribute('data-payment-amount', value)} /></div>
         <div data-payment-field="purpose"><TextInput label="Payment note" value={props.purpose}
           onChange={(value) => root.current?.setAttribute('data-payment-purpose', value)} /></div>
       </div> : <>
-        <TransferRoute from={from} to={props.to} isSuccess={success} isPending={inline && pending} inline={inline} />
-        {isCaptioned && <PartyCaptions from={from} to={props.to} isLanded={success} />}
-        {inline && <InlineStateLabel label={inlineLabel} pending={pending} />}
+        <TransferRoute from={from} to={props.to} isSuccess={success} isPending={playsInline && pending} inline={playsInline} />
+        <PartyCaptions from={from} to={props.to} isLanded={success} />
+        {/* A page's title is its header's; only the send's progress takes this line. */}
+        {(inline || (page && (pending || success))) && <InlineStateLabel label={inlineLabel} pending={pending} />}
         <div className={styles.summary}>
-          <Text type="display-1" className={heroBalanceStyles.heroAmount} hasTabularNumbers display="block">${props.amount}</Text>
-          {props.details.length > 0 && <div className={styles.meta}>
-            {props.details.map((detail) => <div key={detail.label} className={styles.metaRow}>
-              <Text type="supporting" color="secondary" className={styles.metaLabel}>{detail.label}</Text>
-              <Text type="supporting" color="secondary" hasTabularNumbers className={styles.metaValue}>{detail.value}</Text>
-            </div>)}
-          </div>}
+          <Text type="display-1" className={`${heroBalanceStyles.heroAmount}${page ? ` ${styles.pageAmount}` : ''}`} hasTabularNumbers display="block">${props.amount}</Text>
+          <PaymentTransferDetails rows={detailRows} isOpen={page} />
         </div>
       </>}
       {editing && <Text type="supporting" color="secondary">Main balance: {props.balance}</Text>}
       {props.error && <Text role="alert">{props.error}</Text>}
-      <PaymentActions mode={props.mode} error={props.error} />
+      {!page && <PaymentActions mode={props.mode} error={props.error} />}
     </Card>
     {props.note && <Text type="supporting" color="secondary">{props.note}</Text>}
   </div>;

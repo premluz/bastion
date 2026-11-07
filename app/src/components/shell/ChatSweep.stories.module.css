@@ -1,0 +1,12 @@
+/* A phone-sized page for the sweep to cross: enough rows of text that the blur ahead of the wave is visible. */
+.stage {
+  position: relative;
+  overflow: hidden;
+  width: var(--shell-frame-max-width);
+  max-width: 100%;
+  height: calc(var(--space-64) * 13);
+  background: var(--surface-0);
+  border-radius: var(--radius-24);
+}
+.page { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-48) var(--shell-inset); }
+.controls { display: flex; gap: var(--space-8); margin-block-end: var(--space-16); }

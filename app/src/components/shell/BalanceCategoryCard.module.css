@@ -37,6 +37,8 @@
   align-items: center;
   justify-content: space-between;
 }
+/* A section title in place of the label keeps the label's place: no heading margin of its own. */
+.labelRow h2 { margin: 0; }
 
 .value {
   font-variant-numeric: tabular-nums;

@@ -36,3 +36,32 @@
 /* Main line to subline: the same gap as Explore's and the portfolio's rows (AssetRow, --shell-label-gap, 2026-11-03, direct
    feedback). Astryx's Item stacks its label and description with no gap; the description is its content's second span. */
 .root > :nth-child(2) > :nth-child(2) { margin-block-start: var(--shell-label-gap); }
+/* A merchant's logo (HistoryLeading.tsx): its mark at an icon's measure in the middle of the circle, not filling it. */
+.logo { display: grid; place-items: center; width: var(--list-logo-size); height: var(--list-logo-size); }
+.logo img { width: 100%; height: 100%; object-fit: contain; }
+/* A deposit: money with a small plus on its corner (Heroicons has no such glyph), cut out of the circle's fill. */
+.deposit { position: relative; display: grid; place-items: center; }
+.depositPlus {
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--space-4));
+  inset-block-end: calc(-1 * var(--space-4));
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-full);
+  background: var(--list-accessory-fill);
+}
+/* A person's initials (HistoryLeading.tsx): a step smaller than Astryx's own, on a subtle tint of one of four tones in
+   place of the grey, the letters in the tone itself (2026-11-07, direct feedback). */
+.initials { display: grid; width: 100%; height: 100%; --initials-tone: var(--accent-info); }
+/* Astryx's avatar is 48 px (its nearest step) in a 44 px circle; filled to the circle instead, its letters sit in its
+   middle rather than 2 px down and right of it. */
+.initials [role='img']:not(#\#):not(#\#):not(#\#),
+.initials [role='img'] > div:not(#\#):not(#\#):not(#\#) { width: 100%; height: 100%; }
+.initials[data-tone='1'] { --initials-tone: var(--delta-up); }
+.initials[data-tone='2'] { --initials-tone: var(--accent-alert); }
+.initials[data-tone='3'] { --initials-tone: var(--accent-signal); }
+.initials [role='img'] > div > div:not(#\#):not(#\#):not(#\#) {
+  font-size: var(--text-14);
+  color: var(--initials-tone);
+  background: color-mix(in oklch, var(--initials-tone) calc(var(--tint-subtle) * 100%), transparent);
+}

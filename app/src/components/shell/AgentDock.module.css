@@ -97,7 +97,7 @@
   flex-direction: column;
   justify-content: safe flex-end;
   gap: var(--shell-gap);
-  padding: var(--shell-header-height) var(--shell-inset) var(--agent-dock-height);
+  padding: var(--shell-header-height) var(--shell-inset) calc(var(--agent-dock-height) + var(--thread-reserve, 0px));
   overflow-y: auto;
   overflow-wrap: anywhere;
   mask: var(--shell-transcript-mask);

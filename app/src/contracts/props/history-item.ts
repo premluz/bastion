@@ -12,6 +12,8 @@ export const HistoryCategorySchema = z.enum(['travel', 'groceries', 'shopping', 
 export const HistoryAvatarSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('initials'), name: z.string().min(1) }),
   z.object({ kind: z.literal('category'), category: HistoryCategorySchema }),
+  // A merchant's logo (2026-11-07, direct feedback): a placeholder mark from public/logos, never a real company's.
+  z.object({ kind: z.literal('logo'), name: z.string().min(1), src: z.string().min(1) }),
 ]);
 
 export const HistoryEntrySchema = z.object({

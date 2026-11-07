@@ -1,5 +1,6 @@
 import { Table, proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
+import { SubtleMoney } from '../trail/SubtleMoney';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { DataTableProps } from '../../contracts/props/data-table';
 import { Sparkline } from './Sparkline';
@@ -44,7 +45,7 @@ export function DataTable({ data }: DataTableProps) {
       }
       return (
         <Text type="body" hasTabularNumbers={column.type === 'number'}>
-          {value === null || value === undefined ? '—' : String(value)}
+          {value === null || value === undefined ? '—' : <SubtleMoney text={String(value)} />}
         </Text>
       );
     },

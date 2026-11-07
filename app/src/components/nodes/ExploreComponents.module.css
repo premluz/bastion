@@ -23,8 +23,12 @@
   border: 0;
   box-shadow: none;
 }
+.heading .headingLink:not(#\#):not(#\#):not(#\#) { gap: var(--heading-chevron-gap, var(--space-8)); }
 .heading .headingLink :is(span, svg):not(#\#):not(#\#):not(#\#) { align-self: center; }
 .heading .headingLink span:not(#\#):not(#\#):not(#\#) { text-box: trim-both cap alphabetic; }
+/* The chevron without a link of its own (SectionHeading's hasChevron): the link's label and chevron, laid out alike. */
+.headingStatic { display: inline-flex; align-items: center; gap: var(--heading-chevron-gap, var(--space-8)); }
+.headingStatic svg { flex-shrink: 0; }
 .identity, .values { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 /* The sub-descriptions ("5.2M cap · $3.7M vol", holdings, card captions) sit a step quieter than Astryx's
    secondary text (2026-10-27, direct feedback): its colour variable, set here, resolves to the muted ink. */

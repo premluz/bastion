@@ -1,0 +1,41 @@
+/* ReelText: an odometer. A reel is a window one digit tall holding a column of digits, sliding up until the figure's own
+   digit is in the window. The column sits with its last digit in the window (bottom: 0) and starts pushed down by all
+   but one of its cells (its own height less a line), so its length need not be known here. The figure's digit, in flow,
+   sizes the window and is the text read aloud; it is invisible while the column covers it. Transform only, off the main
+   thread (animate skill: CSS animation for motion that must stay smooth while the page loads). The leftmost reel starts
+   first and the next ones a beat apart, so the figure settles from the left while the last digit is still spinning. */
+.root {
+  --reel-duration: calc(var(--duration-480) + var(--duration-320));
+  --reel-ease: var(--ease-float);
+  --reel-stagger: calc(var(--duration-120) / 3);
+}
+.root [data-order='0'] { --reel-order: 0; }
+.root [data-order='1'] { --reel-order: 1; }
+.root [data-order='2'] { --reel-order: 2; }
+.root [data-order='3'] { --reel-order: 3; }
+.root [data-order='4'] { --reel-order: 4; }
+.root [data-order='5'] { --reel-order: 5; }
+.root [data-order='6'] { --reel-order: 6; }
+.root [data-order='7'] { --reel-order: 7; }
+.root [data-order='8'] { --reel-order: 8; }
+
+.reel { position: relative; display: inline-block; clip-path: inset(-.04em 0); }
+.final { opacity: 0; }
+.strip {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  animation: reel-turn var(--reel-duration) var(--reel-ease) both;
+  animation-delay: calc(var(--reel-order, 0) * var(--reel-stagger));
+}
+.cell { display: block; height: 1lh; }
+
+@keyframes reel-turn { from { translate: 0 calc(100% - 1lh); } }
+
+/* Reduced motion: MoneyText shows the figure as plain text and never mounts the reels (this is the safety net). */
+@media (prefers-reduced-motion: reduce) {
+  .strip { animation: none; }
+}

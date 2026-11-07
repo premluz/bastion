@@ -3,6 +3,8 @@ import { AttentionCard } from './AttentionCard';
 import { CaughtUpCard } from './CaughtUpCard';
 import { PromoCarousel } from './PromoCarousel';
 import { SuggestionList } from './SuggestionList';
+import { RecentTransactions } from './RecentTransactions';
+import { MONEY_HISTORY } from './moneyHistoryData';
 import { PULSE_ITEMS } from '../../engine/attentionQueue';
 import { config } from '../../config';
 import { preloadScenarioNodes } from '../../registry/registry';
@@ -17,14 +19,21 @@ import styles from './AttentionSection.module.css';
 // Pulse, below, is what the assistant noticed, in the glow home's suggestion rows on a card;
 // a row hands itself to the assistant. The assistant's own work is its status line above
 // the orb (GlowDock), not part of the page.
+/** How many of the latest transactions the recent body lists. */
+const RECENT_COUNT = 5;
+
 export interface AttentionSectionProps {
   queue: AttentionQueue;
   onSuggestion: (text: string, prompt: string) => void;
   /** An item with a scenario expands into the assistant (2026-10-31); the others open the sheet of choices. */
   onScenario: (item: AttentionItem) => void;
+  /** The recent transactions in place of the insights, with the alert banner always shown (2026-11-07, direct request). */
+  hasRecent?: boolean;
+  /** The transactions' title: the full history. */
+  onOpenTransactions?: () => void;
 }
 
-export function AttentionSection({ queue, onSuggestion, onScenario }: AttentionSectionProps) {
+export function AttentionSection({ queue, onSuggestion, onScenario, hasRecent = false, onOpenTransactions = () => {} }: AttentionSectionProps) {
   // Every card opens a sheet of choices (the question card) or a scenario in the assistant; loaded now, they are in the
   // first frame, so the sheet opens at its final height and the card travels to where the conversation really starts,
   // instead of both jumping when the code arrives (2026-10-26 and 2026-10-31, direct feedback).
@@ -33,8 +42,9 @@ export function AttentionSection({ queue, onSuggestion, onScenario }: AttentionS
   }, []);
   // With the warning off there is no carousel: every item is a row at the head of the insights list (config.attention.showWarning).
   const open = (item: AttentionItem) => (item.scenario ? onScenario(item) : queue.open(item.id));
-  const cards = config.attention.showWarning ? queue.items : [];
-  const warnings = (config.attention.showWarning ? [] : queue.items).map((item) => ({ id: item.id, kind: item.kind, text: item.title, action: item.action, onSelect: () => open(item) }));
+  const showWarning = config.attention.showWarning || hasRecent;
+  const cards = showWarning ? queue.items : [];
+  const warnings = (showWarning ? [] : queue.items).map((item) => ({ id: item.id, kind: item.kind, text: item.title, action: item.action, onSelect: () => open(item) }));
   return (
     <section className={styles.root} aria-label="Attention">
       {/* Each block is a step of the home's recede into the assistant (data-recede-step,
@@ -42,7 +52,10 @@ export function AttentionSection({ queue, onSuggestion, onScenario }: AttentionS
       {queue.caughtUp !== 'gone' && (cards.length > 0 || queue.caughtUp !== 'none') && <AttentionBlock queue={queue} cards={cards} onOpen={open} />}
       {/* Insights (2026-10-31, direct feedback): the plain list, no pane — the same rows as the assistant's landing — every row tappable. */}
       <div className={styles.pulse}>
-        <div data-recede-step="1"><SuggestionList items={PULSE_ITEMS} warnings={warnings} onSuggestion={onSuggestion} /></div>
+        <div data-recede-step="1">
+          {hasRecent ? <RecentTransactions entries={MONEY_HISTORY.slice(0, RECENT_COUNT)} onOpen={onOpenTransactions} />
+            : <SuggestionList items={PULSE_ITEMS} warnings={warnings} onSuggestion={onSuggestion} />}
+        </div>
       </div>
     </section>
   );

@@ -19,10 +19,14 @@ const units = (cents: number) => (cents / 100).toLocaleString('en-US', { maximum
 // Both ends are the user's own accounts (2026-10-31, direct feedback): drawn as their icons, not as people.
 const ACCOUNTS: Record<TopUpSource, PaymentParty> = { money: { name: 'Money', icon: 'wallet' }, usdc: { name: 'USDC', icon: 'coin' } };
 
-/** The confirmation says no more than the amount (2026-11-01, direct feedback: no before → after captions, no From / To /
- *  Arrives rows). An internal move has no network fee; paying from USDC, its conversion is the one line that matters. */
-const topUpDetails = (source: TopUpSource, amountCents: number) =>
-  source === 'usdc' ? [{ label: 'Conversion', value: `${units(amountCents)} USDC → ${usd(amountCents)} · no fee` }] : [];
+/** The confirmation shows the two ends and the amount; the rest folds under "Transfer details" (2026-11-07, direct feedback:
+ *  arrival and fee there, with more fields). A move between the user's own accounts lands at once and costs nothing;
+ *  paying from USDC adds its conversion. */
+const topUpDetails = (source: TopUpSource, amountCents: number) => [
+  { label: 'Frequency', value: 'One-time' }, { label: 'Date', value: 'Today' }, { label: 'Arrives', value: 'Instantly' },
+  { label: 'Network fee', value: 'No fee' },
+  ...(source === 'usdc' ? [{ label: 'Conversion', value: `${units(amountCents)} USDC → ${usd(amountCents)}` }] : []),
+];
 
 function findings(state: TopUpState): SceneNode {
   const node = authored('top-up-findings');

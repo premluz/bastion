@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { Heading } from '@astryxdesign/core/Heading';
 import type { MetricProps } from '../../contracts/props/metric';
 import { Sparkline } from './Sparkline';
+import { SubtleMoney } from '../trail/SubtleMoney';
 
 // trend (Phase 8E) reuses the sparkline node's own component directly —
 // same precedent as StatusTag being imported by EntityHeader: a registry
@@ -52,7 +53,7 @@ export function Metric({ label, value, unit, detail, trend, size = 'default' }: 
               transition: 'color var(--duration-480) var(--ease-decel)',
             }}
           >
-            {unit ? `${value} ${unit}` : value}
+            <SubtleMoney text={unit ? `${value} ${unit}` : String(value)} />
           </Text>
         ) : (
           // One size step down from Text's display-3 (29px) — direct
@@ -72,7 +73,7 @@ export function Metric({ label, value, unit, detail, trend, size = 'default' }: 
               transition: 'color var(--duration-480) var(--ease-decel)',
             }}
           >
-            {unit ? `${value} ${unit}` : value}
+            <SubtleMoney text={unit ? `${value} ${unit}` : String(value)} />
           </Heading>
         )}
         {trend && <Sparkline points={trend} />}

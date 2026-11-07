@@ -17,6 +17,7 @@ import './theme/theme.bastion-aura-light.css';
 import './theme/theme.bastion-pastel.css';
 import './theme/aura.css';
 import './theme/shell.css';
+import './theme/material.liquid.css';
 import { MobileFrame } from './components/shell/MobileFrame';
 import { startAppearance } from './engine/stores/appearanceStore';
 import { startTooltips } from './engine/stores/tooltipsStore';

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { scaleLinear } from 'd3-scale';
-import { line as d3line, area as d3area } from 'd3-shape';
+import { curveMonotoneX, line as d3line, area as d3area } from 'd3-shape';
 import styles from './AssetTrendGlyph.module.css';
 
 // One trend glyph for every "entity + trend" surface (2026-08-30, direct
@@ -182,7 +182,10 @@ export function AssetTrendGlyph({ isUp, variant, points, seed }: AssetTrendGlyph
     const xScale = scaleLinear().domain([0, values.length - 1]).range([0, width]);
     const yScale = scaleLinear().domain([Math.min(...values), Math.max(...values)]).range([height - Y_INSET, Y_INSET]);
 
+    // Monotone (2026-11-06, direct feedback: smoother sparklines): rounded through every point, never overshooting one,
+    // the same curve the full charts draw (TimeSeries, recharts' "monotone").
     const line = d3line<number>()
+      .curve(curveMonotoneX)
       .x((_value, index) => xScale(index))
       .y((value) => yScale(value))(values);
 
@@ -190,6 +193,7 @@ export function AssetTrendGlyph({ isUp, variant, points, seed }: AssetTrendGlyph
     // floor — the fill should reach the container's bottom edge even though
     // the stroke stops just short of it.
     const area = d3area<number>()
+      .curve(curveMonotoneX)
       .x((_value, index) => xScale(index))
       .y0(height)
       .y1((value) => yScale(value))(values);

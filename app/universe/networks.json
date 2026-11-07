@@ -1,0 +1,12 @@
+{
+  "ethereum": { "name": "Ethereum", "logo": "eth", "address": "0x7C0e4b1D9aF2c58E36a1B7d04F9e2C3b5a8DaFd3" },
+  "solana": { "name": "Solana", "logo": "sol", "address": "FP3Xq8vTzN4kRm2LwYb7HcJd9sEa6GuQp1VnKojag1" },
+  "bitcoin-taproot": { "name": "Bitcoin", "tag": "Taproot", "logo": "btc", "address": "bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxgn3zh" },
+  "bitcoin-segwit": { "name": "Bitcoin", "tag": "Native SegWit", "logo": "btc", "address": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf4p3c" },
+  "bnb": { "name": "BNB Chain", "logo": "bnb", "address": "0x7C0e4b1D9aF2c58E36a1B7d04F9e2C3b5a8DaFd3" },
+  "hyperevm": { "name": "HyperEVM", "logo": "hype", "address": "0x7C0e4b1D9aF2c58E36a1B7d04F9e2C3b5a8DaFd3" },
+  "xrp": { "name": "XRP Ledger", "logo": "xrp", "address": "rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH" },
+  "stellar": { "name": "Stellar", "logo": "xlm", "address": "GA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJVSGZ" },
+  "litecoin": { "name": "Litecoin", "logo": "ltc", "address": "ltc1qg82tylmh7d2z0kyjkwl2t6xhfqm5kss8cxv2kq" },
+  "ton": { "name": "TON", "logo": "ton", "address": "UQBvW8Z5huBkMJYdnfAEM5JqTNkuWX3diqYENkWsIL0XggGG" }
+}

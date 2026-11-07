@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PALETTES, appearanceFromMessage, appearanceFromSearch, isPalette, themeFor } from './appearance';
+import { PALETTES, appearanceFromMessage, appearanceFromSearch, isPalette, materialFor, themeFor } from './appearance';
 
 describe('appearanceFromSearch', () => {
   it('reads ?theme=light and ?theme=dark', () => {
@@ -33,6 +33,12 @@ describe('themeFor', () => {
   it('gives Pastel, a light-only theme, Aura as its dark side', () => {
     expect(themeFor('pastel', 'light')).toBe('bastion-pastel');
     expect(themeFor('pastel', 'dark')).toBe('bastion-aura');
+  });
+  it('gives Liquid Aura\'s themes and the liquid material; the others no material', () => {
+    expect(themeFor('liquid', 'dark')).toBe('bastion-aura');
+    expect(themeFor('liquid', 'light')).toBe('bastion-aura-light');
+    expect(materialFor('liquid')).toBe('liquid');
+    for (const palette of PALETTES.filter((p) => p !== 'liquid')) expect(materialFor(palette)).toBeNull();
   });
   it('accepts only the listed palettes', () => {
     for (const palette of PALETTES) expect(isPalette(palette)).toBe(true);

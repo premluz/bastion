@@ -268,3 +268,13 @@
   text-transform: uppercase;
   color: var(--ink-muted);
 }
+
+/* The lit glass's top edge on a dark page (shell.css --emitter-*): a white line bright enough for light glass reads as a
+   hard bezel here. */
+:root[data-theme='bastion'] { --emitter-rim: oklch(1 0 0 / .18); }
+
+/* The banner's photo is bright, so on a dark page the light theme's scrim only greys it and the pale copy sits on mid-grey
+   (2026-11-06, direct feedback: Aura needs its dark mode). Deeper on the copy's side, still clearing by the image's middle. */
+:root[data-theme='bastion'] {
+  --promo-hero-scrim: linear-gradient(100deg, color-mix(in oklab, var(--surface-0) 92%, transparent), color-mix(in oklab, var(--surface-0) 60%, transparent) 50%, transparent 80%);
+}

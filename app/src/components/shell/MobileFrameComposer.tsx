@@ -35,21 +35,20 @@ function conversation({ state, onVoiceStart }: ComposerProps) {
     variant="ghost" onClick={onVoiceStart} ref={state.conversationRef} data-dock-item="voice" />;
 }
 
-/** The voice buttons for a composer that does not hold them (see `isActionsOutside`): mic, and conversation mode or Send. */
+/** The button a composer that does not hold its own send slot shows below the bar (see `isActionsOutside`): conversation mode, or Send once something is typed. */
 export function MobileFrameComposerActions(props: ComposerProps): ReactNode {
   const { state } = props;
-  return <>
-    {microphone(props)}
-    {state.value.trim() === '' ? conversation(props)
-      : <IconButton label="Send" icon={<Icon icon={ArrowUpIcon} />} variant="ghost" onClick={() => state.submit(state.value)} data-dock-item="send" />}
-  </>;
+  return state.value.trim() === '' ? conversation(props)
+    : <IconButton label="Send" icon={<Icon icon={ArrowUpIcon} />} variant="ghost" onClick={() => state.submit(state.value)} data-dock-item="send" />;
 }
 
-/** `isActionsOutside`: a single-line bar only (2026-10-27, direct feedback); its buttons live in a row below it, from MobileFrameComposerActions. */
+/** `isActionsOutside`: a single-line bar (2026-10-27, direct feedback) whose conversation/Send button lives in a row below it,
+ *  from MobileFrameComposerActions. The microphone stays inside the bar, at its right end (2026-11-06, direct feedback;
+ *  theme/composer-mic.css lays the bar out as a row). */
 export function MobileFrameComposer(props: ComposerProps & { isActionsOutside?: boolean }) {
   const { state, isActionsOutside = false } = props;
   const isEmpty = state.value.trim() === '';
   return <ChatBarComposer value={state.value} onChange={state.setValue} onSubmit={state.submit}
-    placeholder="Ask anything" inputRef={state.inputRef}
-    {...(isActionsOutside ? { sendButton: <></> } : { sendActions: microphone(props), ...(isEmpty ? { sendButton: conversation(props) } : {}) })} />;
+    placeholder="Ask anything" inputRef={state.inputRef} sendActions={microphone(props)}
+    {...(isActionsOutside ? { sendButton: <></> } : isEmpty ? { sendButton: conversation(props) } : {})} />;
 }

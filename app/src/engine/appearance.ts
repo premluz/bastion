@@ -8,21 +8,31 @@ export const APPEARANCES: readonly Appearance[] = ['dark', 'light'];
 
 // The palette is the theme family a user picks in Settings (2026-11-05, direct request: a theme switcher), the appearance
 // is its dark or light side. Pastel is a light-only theme, so its dark side is Aura, its documented dark counterpart.
-export type Palette = 'bastion' | 'aura' | 'pastel';
+export type Palette = 'bastion' | 'aura' | 'liquid' | 'pastel';
 
-export const PALETTES: readonly Palette[] = ['bastion', 'aura', 'pastel'];
-export const PALETTE_LABELS: Record<Palette, string> = { bastion: 'Bastion', aura: 'Aura', pastel: 'Pastel' };
+export const PALETTES: readonly Palette[] = ['bastion', 'aura', 'liquid', 'pastel'];
+export const PALETTE_LABELS: Record<Palette, string> = { bastion: 'Bastion', aura: 'Aura', liquid: 'Liquid', pastel: 'Pastel' };
 export const DEFAULT_PALETTE: Palette = 'bastion';
 
 const THEME_FOR: Record<Palette, Record<Appearance, string>> = {
   bastion: { dark: 'bastion', light: 'bastion-light' },
   aura: { dark: 'bastion-aura', light: 'bastion-aura-light' },
+  liquid: { dark: 'bastion-aura', light: 'bastion-aura-light' },
   pastel: { dark: 'bastion-aura', light: 'bastion-pastel' },
 };
 
 /** The registered theme (the `data-theme` value) for a palette's dark or light side. */
 export function themeFor(palette: Palette, appearance: Appearance): string {
   return THEME_FOR[palette][appearance];
+}
+
+// Liquid (2026-11-06, direct request: a separate theme so Aura stays as it is) is Aura's two themes in a thicker, lit
+// glass: a material over the themes (theme/material.liquid.css), so it is a root attribute beside data-theme.
+export type Material = 'liquid';
+
+/** The `data-material` value a palette carries, or null for the plain themes. */
+export function materialFor(palette: Palette): Material | null {
+  return palette === 'liquid' ? 'liquid' : null;
 }
 
 export function isPalette(value: unknown): value is Palette {

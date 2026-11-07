@@ -1,0 +1,17 @@
+.root {
+  display: grid;
+  min-width: 0;
+}
+
+
+/* The shared list-row recipe (shell.css --list-row-*): every row rounded so its hover is its own shape. A page can move
+   the rows' edges out and their contents in (CalmHomePage.module.css). */
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.rows :global(.astryx-item):not(#\#):not(#\#):not(#\#) {
+  border-radius: var(--list-row-radius);
+  padding: var(--list-row-padding-block) var(--list-row-padding-inline);
+}
+.rows :global(.astryx-item):not(:hover):not(#\#):not(#\#):not(#\#) { background: transparent; }

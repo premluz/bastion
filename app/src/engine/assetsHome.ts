@@ -172,7 +172,7 @@ export function resolveInvestmentsPeriodDelta(period: InvestmentsPeriod, series:
 // Deterministic per-series PRNG (mulberry32) — same technique
 // AssetTrendGlyph.tsx's own seededRandom already uses for its generated
 // walk, reused here rather than re-derived.
-function seededRandom(seed: string): () => number {
+export function seededRandom(seed: string): () => number {
   let h = 1779033703 ^ seed.length;
   for (let i = 0; i < seed.length; i += 1) {
     h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
@@ -239,9 +239,13 @@ export function densifyForDisplay(series: PortfolioSeriesPoint[], seed: string, 
     const noiseScale = Math.max(Math.abs(span), Math.abs(from.price) * 0.01) * 0.35;
     const fromTime = new Date(from.t).getTime();
     const toTime = new Date(to.t).getTime();
+    // Smooth texture (2026-11-06, direct feedback: smoother lines): per segment, one swell and a smaller ripple, both zero
+    // at the two real points, instead of independent noise at every step, which drew a zigzag.
+    const swell = (random() - 0.5) * noiseScale * 2;
+    const ripple = (random() - 0.5) * noiseScale;
     for (let step = 1; step <= stepsBetween; step += 1) {
       const t = step / (stepsBetween + 1);
-      const interpolated = from.price + span * t + (random() - 0.5) * noiseScale;
+      const interpolated = from.price + span * t + swell * Math.sin(Math.PI * t) + ripple * Math.sin(2 * Math.PI * t);
       // A real, valid interpolated TIMESTAMP (not a suffixed string) —
       // TrendChart's own axis logic (formatAxisLabel, granularityForPeriod,
       // unitLabel) all parse `t` as a real date; an invalid one would

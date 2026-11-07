@@ -1,0 +1,23 @@
+/* One raised card per network (the balance cards' glass, shell.css --list-card-*), as in the references. */
+.list { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-8) var(--space-12) var(--space-16);
+  border-radius: var(--list-card-radius);
+  border: var(--shell-edge-width) solid var(--card-rim);
+  background: var(--list-card-fill-raised);
+  backdrop-filter: var(--list-card-backdrop);
+  box-shadow: var(--card-light);
+}
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--shell-label-gap); }
+.name { display: flex; align-items: center; gap: var(--space-8); }
+.tag {
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+}
+.sheetBody { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); padding: 0 var(--shell-inset) var(--shell-inset); }
+/* The whole address, broken anywhere so it never runs off the sheet, and easy to select. */
+.address { overflow-wrap: anywhere; user-select: all; font-family: var(--font-data); }

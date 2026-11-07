@@ -26,6 +26,10 @@ export interface MobileFrameProps {
   homeVariant?: 'assets' | 'agent' | 'glow' | 'attention';
   /** The attention home's assistant orb: the plasma, or the Bastion monolith (@bastion/monolith). */
   orbVariant?: 'plasma' | 'monolith';
+  /** The attention home's body under the cards: the assistant's insights, or the recent transactions (with the alert banner shown and no promotion). */
+  homeContent?: 'insights' | 'recent';
+  /** The monolith dock's menus: a glass pane (default) or a stack of round buttons with labels (2026-11-07). */
+  menuVariant?: 'panel' | 'stack';
   sendPresentation?: 'inline' | 'overlay';
   initialPurchaseQuery?: string;
   initialAccountView?: import('./accountTypes').AccountInitialView;

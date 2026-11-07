@@ -1,0 +1,92 @@
+/* The asset page (2026-11-06): a full-screen layer over the page it was opened from, as the card view is
+   (CardDetailPage.module.css), scrolling on its own. */
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-0);
+  overflow-y: auto;
+  /* Grown out of the card it was opened from (2026-11-06, direct request with a trading app's references; it slid in
+     from the right until then): anchored at that card's centre (assetLaunch.ts sets --launch-*; the screen's foot
+     when it opened from no card), it rises and scales up as one continuous movement with the card's own lift below,
+     on the shell's expo-out.
+     Background and content fade apart (direct feedback: the two pages' text clashed while the whole page faded): the
+     page's own background comes up first and fades the page under it out, then its content follows a beat later, so
+     only one page's text is ever legible. */
+  transform-origin: var(--launch-x, 50%) var(--launch-y, 100%);
+  animation:
+    asset-page-rise var(--shell-mode-duration) var(--ease-float) both,
+    asset-page-backdrop var(--duration-200) var(--ease-decel) both;
+}
+.root > * { animation: asset-page-fade var(--duration-250) var(--ease-decel) calc(var(--duration-120) / 2) both; }
+/* Back into the card the same way, quicker than it came (the shell's exit), and in the reverse order: the content
+   goes first, then the background clears to the page under it as it sinks and shrinks toward the card. */
+.root[data-closing='true'] {
+  overflow: hidden;
+  pointer-events: none;
+  /* The background clears on a steady fade so it still covers the page under it while the content is leaving. */
+  animation:
+    asset-page-out var(--detail-exit-duration) var(--motion-exit-ease) forwards,
+    asset-page-backdrop-out var(--detail-exit-duration) linear forwards;
+}
+.root[data-closing='true'] > * { animation: asset-page-content-out var(--duration-150) var(--motion-exit-ease) forwards; }
+@keyframes asset-page-rise { from { translate: 0 var(--space-32); scale: .92; } }
+@keyframes asset-page-backdrop { from { background-color: transparent; } }
+@keyframes asset-page-fade { from { opacity: 0; } }
+@keyframes asset-page-content-out { to { opacity: 0; } }
+@keyframes asset-page-out { to { translate: 0 var(--space-24); scale: .94; } }
+@keyframes asset-page-backdrop-out { to { background-color: transparent; } }
+
+/* The card the page grew from lifts a little as the page leaves it, and settles back as the page returns. */
+:global([data-asset-launch]) {
+  transition: translate var(--shell-mode-duration) var(--ease-float);
+}
+:global([data-asset-launch='up']) { translate: 0 calc(var(--space-8) * -1); }
+:global([data-asset-launch='down']) { transition-duration: var(--detail-exit-duration); }
+
+/* Reduced motion: the same background-then-content fade, nothing moves or scales. */
+@media (prefers-reduced-motion: reduce) {
+  .root { animation: asset-page-backdrop var(--duration-200) var(--ease-decel) both; }
+  .root[data-closing='true'], .root[data-closing='true'] > * { animation: none; }
+  :global([data-asset-launch='up']) { translate: none; }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(var(--shell-inset), var(--shell-safe-area-top)) var(--shell-inset) var(--space-8);
+}
+.headerActions { display: flex; gap: var(--space-8); }
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shell-gap);
+  padding: 0 var(--shell-inset) var(--shell-inset);
+  /* The chart reaches the screen's edges by cancelling this inset (theme/bleed.module.css). */
+  --pane-inset: var(--shell-inset);
+}
+/* With the dock holding the way back and the trade actions, the page ends clear of it. */
+.root[data-back-in-dock] .body {
+  padding-bottom: calc(var(--dock-context-button-size) + var(--pill-inset) * 2 + var(--shell-safe-area-bottom));
+}
+
+.hero { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.identity { display: flex; align-items: center; gap: var(--space-8); }
+.changeRow { display: flex; align-items: center; gap: var(--space-8); }
+.up { color: var(--delta-up); }
+.down { color: var(--delta-down); }
+
+/* The Investments chart's own arrangement (InvestmentsTab.module.css): the period as one small pill, right-aligned. */
+.chartBlock { display: flex; flex-direction: column; gap: var(--space-8); }
+.periodTrigger { align-self: flex-end; margin-bottom: var(--space-8); border-radius: var(--radius-full); }
+
+.insight { display: flex; flex-direction: column; gap: var(--space-8); }
+.insightSource { display: inline-flex; align-items: center; gap: var(--space-4); }
+
+/* Without the dock's room, the trade actions close the page, the dock's own row in miniature. */
+.tradeBar { display: flex; align-items: center; gap: var(--space-8); }
+.tradeBar > * { flex: 1; min-width: 0; }

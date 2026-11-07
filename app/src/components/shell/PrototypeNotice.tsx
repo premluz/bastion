@@ -11,15 +11,26 @@ export function notifyPrototypeUnavailable() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(NOTICE_EVENT));
 }
 
+// Any short confirmation through the same toast layer (2026-11-06: "Address copied", the money journeys' simulated
+// endings), so the app has one place that speaks up.
+const MESSAGE_EVENT = 'bastion:shell-message';
+export function notifyShell(body: string) {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent<string>(MESSAGE_EVENT, { detail: body }));
+}
+
 function NoticeListener({ children }: { children: ReactNode }) {
   const toast = useToast();
   const notify = useCallback(() => {
     toast({ body: PROTOTYPE_NOTICE, type: 'info', autoHideDuration: 3600, uniqueID: NOTICE_EVENT });
   }, [toast]);
   useEffect(() => {
+    const message = (event: Event) => {
+      if (event instanceof CustomEvent && typeof event.detail === 'string') toast({ body: event.detail, type: 'info', autoHideDuration: 3600 });
+    };
     window.addEventListener(NOTICE_EVENT, notify);
-    return () => window.removeEventListener(NOTICE_EVENT, notify);
-  }, [notify]);
+    window.addEventListener(MESSAGE_EVENT, message);
+    return () => { window.removeEventListener(NOTICE_EVENT, notify); window.removeEventListener(MESSAGE_EVENT, message); };
+  }, [notify, toast]);
   return <NoticeContext.Provider value={notify}>{children}</NoticeContext.Provider>;
 }
 

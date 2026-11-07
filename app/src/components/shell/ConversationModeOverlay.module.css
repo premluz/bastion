@@ -106,7 +106,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-wrap: anywhere;
-  padding: max(var(--shell-inset), var(--shell-safe-area-top)) var(--shell-inset) var(--space-32);
+  padding: max(var(--shell-inset), var(--shell-safe-area-top)) var(--shell-inset) calc(var(--space-32) + var(--thread-reserve, 0px));
   mask: var(--shell-transcript-mask);
 }
 

@@ -4,6 +4,7 @@ import { IconButton } from '@astryxdesign/core/IconButton';
 import { Text } from '@astryxdesign/core/Text';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { MoneyText } from '../trail/MoneyText';
+import { countUpStart } from '../trail/countUp';
 import heroBalanceStyles from '../../theme/heroBalance.module.css';
 import styles from './BalanceTotal.module.css';
 
@@ -20,7 +21,7 @@ export interface BalanceTotalProps {
 export const formatUsd = (value: number) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // A page's main balance (2026-11-04, direct feedback: the Money page as the home): a title, an eye to hide every figure on
-// the page, and the figure in the shared hero style with subtle cents.
+// the page, and the figure in the shared hero style with subtle cents. It counts up to itself as the page lands (MoneyText's countFrom).
 export function BalanceTotal({ label, value, isHidden, onToggleHidden, level, recedeStep }: BalanceTotalProps) {
   return (
     <section className={styles.total} aria-label={label} {...(recedeStep ? { 'data-recede-step': recedeStep } : {})}>
@@ -29,7 +30,7 @@ export function BalanceTotal({ label, value, isHidden, onToggleHidden, level, re
         <IconButton label={isHidden ? 'Show balances' : 'Hide balances'} variant="ghost" size="sm" className={styles.eye}
           icon={<Icon icon={isHidden ? EyeSlashIcon : EyeIcon} size="sm" />} aria-pressed={isHidden} onClick={onToggleHidden} />
       </div>
-      <Heading level={level} type="display-1" className={heroBalanceStyles.heroBalance}><MoneyText text={isHidden ? '••••••' : formatUsd(value)} /></Heading>
+      <Heading level={level} type="display-1" className={heroBalanceStyles.heroBalance}><MoneyText text={isHidden ? '••••••' : formatUsd(value)} {...(isHidden ? {} : { countFrom: formatUsd(countUpStart(value)) })} /></Heading>
     </section>
   );
 }

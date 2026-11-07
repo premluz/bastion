@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@astryxdesign/core/Icon';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { ROOT_DOCK, type DockContext } from './dockContext';
 import { MonolithActionMenu } from './MonolithActionMenu';
 import { MonolithNavMenu } from './MonolithNavMenu';
+import { useExitAnimation } from './useExitAnimation';
+import type { MonolithMenuVariant } from './MonolithMenuIcon';
 import type { TabDestination } from './TabBar';
 import agentStyles from './AgentDock.module.css';
 import pillStyles from './PillNavigation.module.css';
@@ -22,29 +24,51 @@ interface MonolithNavigationProps {
   working: boolean;
   /** What the dock offers: the navigation, or a page's way back (dockContext.ts). */
   context?: DockContext;
+  /** How the dock's two menus open: on a glass pane, or as a stack of round buttons (MonolithMenuIcon). */
+  menuVariant?: MonolithMenuVariant;
 }
 
 // The menu, the cube and the + (2026-10-29), or, while a page has the dock (2026-10-30), that page's way back. The way
 // back takes the menu's own place, bottom left: the button stays where it is and only its icon changes, while the cube
 // and the + leave around it (theme/dock-context.css). Both states stay mounted, so either way the swap is live motion.
-export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, onInvestments, onOpen, isComposerOpen, working, context = ROOT_DOCK }: MonolithNavigationProps) {
+export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, onInvestments, onOpen, isComposerOpen, working, context = ROOT_DOCK, menuVariant = 'panel' }: MonolithNavigationProps) {
   const [navOpen, setNavOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  // Closing plays out before the menu goes (2026-11-07, direct feedback: the scrim and the items leave as nicely as they
+  // came): the items leave in reverse and the scrim fades, and the scrim's fade settling closes the menu for real.
+  const [isClosing, setIsClosing] = useState(false);
+  const isMenuOpen = navOpen || actionsOpen;
+  const close = () => { if (isMenuOpen) setIsClosing(true); };
+  // The X tap reaches the popover as a dismissal and then a toggle back open; a menu still showing (open or leaving) is
+  // never opened again by it, or its exit restarts as an entrance.
+  const openMenu = (menu: 'nav' | 'actions') => {
+    if (menu === 'nav' ? navOpen : actionsOpen) return;
+    setIsClosing(false);
+    setNavOpen(menu === 'nav');
+    setActionsOpen(menu === 'actions');
+  };
+  const finishClose = () => { setNavOpen(false); setActionsOpen(false); setIsClosing(false); };
+  const scrim = useRef<HTMLButtonElement>(null);
+  useExitAnimation(scrim, isClosing, finishClose);
   const isRoot = context.kind === 'root';
+  // A page's actions stay drawn while they leave (the page has already handed the dock back), so they go with the arrow.
+  const [actions, setActions] = useState<ReactNode>(null);
+  const contextActions = context.kind === 'back' ? context.actions : undefined;
+  useEffect(() => { if (contextActions) setActions(contextActions); }, [contextActions]);
   useEffect(() => {
-    if (isComposerOpen || !isRoot) { setNavOpen(false); setActionsOpen(false); }
+    if (isComposerOpen || !isRoot) { setNavOpen(false); setActionsOpen(false); setIsClosing(false); }
   }, [isComposerOpen, isRoot]);
   return <>
-    {(navOpen || actionsOpen) && <button type="button" className={styles.scrim} aria-label="Close menu backdrop" tabIndex={-1}
-      data-testid="monolith-menu-scrim"
-      onClick={() => { setNavOpen(false); setActionsOpen(false); }} />}
-    <div className={`${agentStyles.dock} ${styles.dock}`} data-menu-open={navOpen || actionsOpen} data-composer-open={isComposerOpen}
+    {isMenuOpen && <button ref={scrim} type="button" className={styles.scrim} aria-label="Close menu backdrop" tabIndex={-1}
+      data-testid="monolith-menu-scrim" data-variant={menuVariant} data-closing={isClosing ? '' : undefined} onClick={close} />}
+    <div className={`${agentStyles.dock} ${styles.dock}`} data-menu-open={isMenuOpen} data-composer-open={isComposerOpen}
       data-dock-context={context.kind}>
       <div className={`${pillStyles.root} ${agentStyles.row} ${styles.row}`} data-open={actionsOpen} data-testid="monolith-navigation">
         <div className={styles.lead}>
           <span className={styles.menu} inert={!isRoot}>
             <MonolithNavMenu activeTab={activeTab} walletTab={walletTab} onNavigate={onNavigate} onMoney={onMoney} onInvestments={onInvestments} isOpen={navOpen}
-              onOpenChange={(open) => { setNavOpen(open); if (open) setActionsOpen(false); }} className={`${agentStyles.navToggle} ${styles.button}`} />
+              onOpenChange={(open) => (open ? openMenu('nav') : close())}
+              className={`${agentStyles.navToggle} ${styles.button}`} variant={menuVariant} isClosing={isClosing && navOpen} />
           </span>
           <span className={styles.back} inert={context.kind !== 'back'}>
             <IconButton label={context.kind === 'back' ? context.label : 'Back'} variant="ghost" className={styles.backButton}
@@ -55,10 +79,11 @@ export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, 
           <button type="button" className={`${agentStyles.orb} ${styles.slot}`} aria-label="Open assistant"
             data-dock-cube="" data-cube-working={working} onClick={onOpen} />
         </div>
+        <div className={styles.contextActions} inert={!contextActions}>{actions}</div>
         <span className={styles.leaves} inert={!isRoot} data-leave-order="1">
           <MonolithActionMenu isOpen={actionsOpen}
-            onOpenChange={(open) => { setActionsOpen(open); if (open) setNavOpen(false); }}
-            className={`${agentStyles.plusToggle} ${styles.button}`} />
+            onOpenChange={(open) => (open ? openMenu('actions') : close())}
+            className={`${agentStyles.plusToggle} ${styles.button}`} variant={menuVariant} isClosing={isClosing && actionsOpen} />
         </span>
       </div>
     </div>

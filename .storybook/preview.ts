@@ -19,9 +19,12 @@ import '../app/src/theme/aura.css';
 // registered theme) — loaded here rather than from a component so the shell
 // has its chrome tokens regardless of which components a story mounts.
 import '../app/src/theme/shell.css';
+import '../app/src/theme/material.liquid.css';
 import { startSafeAreaPadding } from '../app/src/engine/stores/safeAreaPaddingStore';
 
 startSafeAreaPadding();
+
+const LIQUID_THEMES: Partial<Record<string, string>> = { liquid: 'bastion-aura', 'liquid-light': 'bastion-aura-light' };
 
 const preview: Preview = {
   parameters: {
@@ -44,6 +47,8 @@ const preview: Preview = {
           { value: 'bastion-aura', title: 'bastion-aura' },
           { value: 'bastion-aura-light', title: 'bastion-aura-light' },
           { value: 'bastion-pastel', title: 'bastion-pastel' },
+          { value: 'liquid', title: 'liquid' },
+          { value: 'liquid-light', title: 'liquid-light' },
         ],
         dynamicTitle: true,
       },
@@ -80,8 +85,13 @@ const preview: Preview = {
   },
   decorators: [
     (Story, context) => {
-      const theme = String(context.globals.theme ?? 'default');
+      const choice = String(context.globals.theme ?? 'default');
+      // Liquid is a material over Aura's two themes (engine/appearance.ts materialFor), not a theme file of its own.
+      const liquid = LIQUID_THEMES[choice];
+      const theme = liquid ?? choice;
       document.documentElement.setAttribute('data-theme', theme);
+      if (liquid) document.documentElement.setAttribute('data-material', 'liquid');
+      else document.documentElement.removeAttribute('data-material');
       document.documentElement.setAttribute('data-astryx-theme', String(context.globals.astryxTheme ?? 'neutral'));
       // ops-dark/glass/glass-light are scheme-locked in their own CSS
       // (dark, dark, and light respectively) —

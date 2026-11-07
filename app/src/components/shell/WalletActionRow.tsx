@@ -61,8 +61,15 @@ const CARD_ACTIONS = [
   { id: 'manage-card', label: 'Manage card', icon: CreditCardIcon },
 ] as const;
 
+// An owned asset's own row (2026-11-06, the asset page): moving the asset itself; buying and selling are the dock's.
+const ASSET_ACTIONS = [
+  { id: 'send', label: 'Send', icon: ArrowUpTrayIcon },
+  { id: 'receive', label: 'Receive', icon: ArrowDownTrayIcon },
+  { id: 'swap', label: 'Swap', icon: ArrowsRightLeftIcon },
+] as const;
+
 export interface WalletActionRowProps {
-  variant?: 'wallet' | 'money' | 'card';
+  variant?: 'wallet' | 'money' | 'card' | 'asset';
   // Two complete, independently choosable shapes (2026-09-16, direct
   // feedback: "2 variants that can be configured per instance, not each
   // instance has different like now") — roundedSquare and circle are the
@@ -75,10 +82,13 @@ export interface WalletActionRowProps {
   // where actions are a secondary row, not the page's own focal point
   // the way Money's/Home's full-size row is. Default unchanged.
   size?: 'default' | 'compact';
+  /** Handles the row's actions by id (2026-11-06, the asset page's Send / Receive / Swap); without it, each says it isn't in
+   *  the prototype yet. */
+  onAction?: (id: string) => void;
 }
 
-export function WalletActionRow({ variant = 'wallet', shape = 'roundedSquare', size = 'default' }: WalletActionRowProps) {
-  const actions = variant === 'money' ? MONEY_ACTIONS : variant === 'card' ? CARD_ACTIONS : WALLET_ACTIONS;
+export function WalletActionRow({ variant = 'wallet', shape = 'roundedSquare', size = 'default', onAction }: WalletActionRowProps) {
+  const actions = variant === 'money' ? MONEY_ACTIONS : variant === 'card' ? CARD_ACTIONS : variant === 'asset' ? ASSET_ACTIONS : WALLET_ACTIONS;
   return (
     <div className={styles.row} data-variant={variant} data-size={size} {...(variant === 'money' ? { 'data-money-actions': '' } : {})}>
       {actions.map(({ id, label, icon }) => (
@@ -96,7 +106,7 @@ export function WalletActionRow({ variant = 'wallet', shape = 'roundedSquare', s
               tile (icon + label) its own panel and hover. ghost strips
               that panel; the shape/fill/color this component already
               applied to the icon now lives directly on the real button. */}
-          <IconButton label={label} onClick={notifyPrototypeUnavailable}
+          <IconButton label={label} onClick={onAction ? () => onAction(id) : notifyPrototypeUnavailable}
             icon={<Icon icon={icon} size={size === 'compact' ? 'sm' : 'md'} />} variant="ghost"
             className={styles.iconShape} data-shape={shape} data-size={size} />
           <Text type="supporting" color="secondary" className={styles.caption}>

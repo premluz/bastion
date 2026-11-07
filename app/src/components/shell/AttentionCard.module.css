@@ -1,6 +1,13 @@
-/* The magic border's wrapper (theme/magicBorder.module.css) is the carousel slide: the card fills it,
-   and the border follows the card's corners. */
+/* The carousel slide: the magic border's wrapper (theme/magicBorder.module.css) inside it, the card filling that, and
+   the border following the card's corners. */
 .frame { display: grid; --magic-border-radius: var(--list-card-radius); }
+/* The press (theme/press.module.css) lives on its own wrapper (2026-11-07, direct feedback: the alert snapped where Money
+   and Investments spring): the magic border's own transition, on its wrapper, replaced the scale's. The rim goes with it. */
+.press { display: grid; }
+/* ClickableCard paints its hover and press wash on ::after, the same layer as the card's glow (theme/glow.module.css):
+   it turned the glow into a grey patch under the pointer (2026-11-07, direct feedback: a rough hover beside the Money
+   and Investments cards, which have no wash). The glow keeps its colour; the press itself is the feedback. */
+.root:is(:hover, :active):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#)::after { background-color: var(--glow-color); }
 
 /* The balance tiles' raised glass card (shell.css --list-card-*, theme --card-light), so the
    queue reads as the same family of surfaces as the hero above it. */

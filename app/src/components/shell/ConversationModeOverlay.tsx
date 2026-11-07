@@ -10,6 +10,7 @@ import { useUserSpeaking } from './useUserSpeaking';
 import { GlowLight } from './GlowLight';
 import { VoiceGlow } from './VoiceGlow';
 import '../../theme/agent-dock.css';
+import navStyles from '../../theme/navButton.module.css';
 import styles from './ConversationModeOverlay.module.css';
 
 export interface ConversationModeOverlayProps {
@@ -61,8 +62,8 @@ export function ConversationModeOverlay({ isOpen, onClose, speech, audioError, c
           <IconButton label={!speech.supported ? 'Speech recognition unavailable in this browser'
             : speech.isSuspended ? 'Microphone paused during voice response'
               : speech.isListening ? 'Stop voice recognition' : 'Start voice recognition'}
-            icon={<span className={styles.micIcon} data-muted={!speech.isListening ? '' : undefined}><Icon icon="microphone" /></span>}
-            variant="ghost" size="lg" isDisabled={!speech.supported || speech.isSuspended}
+            icon={<span className={styles.micIcon} data-muted={!speech.isListening ? '' : undefined}><Icon icon="microphone" size="lg" /></span>}
+            variant="secondary" className={navStyles.navButton} isDisabled={!speech.supported || speech.isSuspended}
             aria-pressed={speech.isListening} onClick={speech.isListening ? speech.stop : speech.start} />
           <div className={styles.indicator}>
             {sharedOrb || orbVariant === 'unbounded' ? <span className={styles.orbSpace}>{monolith && <span className={styles.monolithMark}><MonolithOrb working={assistantSpeaking} /></span>}</span>
@@ -74,8 +75,8 @@ export function ConversationModeOverlay({ isOpen, onClose, speech, audioError, c
                 : speech.isListening ? 'Listening to your voice' : activity === 'thinking' ? 'Thinking preview' : 'Microphone is off'}
             </span>
           </div>
-          <IconButton label="Close conversation" tooltip="Close conversation" icon={<Icon icon="close" />}
-            variant="ghost" size="lg" onClick={onClose} data-autofocus="true" />
+          <IconButton label="Close conversation" tooltip="Close conversation" icon={<Icon icon="close" size="lg" />}
+            variant="secondary" className={navStyles.navButton} onClick={onClose} data-autofocus="true" />
         </div>
       </div>
     </Dialog>

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  DEFAULT_PALETTE, appearanceFromMessage, appearanceFromSearch, themeFor, type Appearance, type Palette,
+  DEFAULT_PALETTE, appearanceFromMessage, appearanceFromSearch, materialFor, themeFor, type Appearance, type Palette,
 } from '../appearance';
 
 interface AppearanceState {
@@ -21,8 +21,13 @@ export const useAppearanceStore = create<AppearanceState>()(persist((set) => ({
   setPalette: (palette) => set({ palette }),
 }), { name: 'bastion-appearance' }));
 
-const apply = ({ appearance, palette }: { appearance: Appearance; palette: Palette }) =>
-  document.documentElement.setAttribute('data-theme', themeFor(palette, appearance));
+const apply = ({ appearance, palette }: { appearance: Appearance; palette: Palette }) => {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', themeFor(palette, appearance));
+  const material = materialFor(palette);
+  if (material) root.setAttribute('data-material', material);
+  else root.removeAttribute('data-material');
+};
 
 /** Applies the appearance and keeps it in step with the store, the URL and host messages. Call once, before render. */
 export function startAppearance() {

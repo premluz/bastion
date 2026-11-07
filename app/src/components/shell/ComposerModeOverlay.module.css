@@ -69,7 +69,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-wrap: anywhere;
-  padding: 0 var(--shell-inset);
+  padding: 0 var(--shell-inset) var(--thread-reserve, 0px);
   mask: var(--shell-transcript-mask);
 }
 

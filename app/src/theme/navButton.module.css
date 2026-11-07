@@ -1,0 +1,28 @@
+/* The app's one navigation button (2026-11-06, direct feedback: back, close and a header's icon buttons are the dock's own
+   menu and + buttons — "the size and style universal for nav items"): the dock's button size, fully round, the same
+   clear glass as PillNavigation's .toggle (its fill, edge, shadow and blur), primary ink, and the same press. Applied by
+   class wherever a screen draws its own way back, way out, or header action. */
+.navButton:not(#\#):not(#\#):not(#\#) {
+  width: var(--dock-context-button-size);
+  height: var(--dock-context-button-size);
+  min-width: var(--dock-context-button-size);
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: var(--shell-edge-width) solid transparent;
+  background: var(--glass-sheen) padding-box, linear-gradient(var(--glass-fill-clear), var(--glass-fill-clear)) padding-box, var(--glass-edge) border-box;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--shell-header-backdrop);
+  color: var(--ink-primary);
+  transition: scale var(--press-release-duration) var(--press-release-ease);
+}
+@media (hover: hover) {
+  .navButton:not(#\#):not(#\#):not(#\#):hover { scale: var(--press-hover-scale); }
+}
+.navButton:not(#\#):not(#\#):not(#\#):active {
+  scale: var(--press-active-scale);
+  transition-duration: var(--press-in-duration);
+  transition-timing-function: var(--press-in-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .navButton:not(#\#):not(#\#):not(#\#) { transition: none; }
+}

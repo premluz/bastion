@@ -1,0 +1,118 @@
+/* Liquid (2026-11-06, direct request with references: Apple's liquid glass, Prem's portfolio's glass material and
+   liquid-dom's WebGPU glass): Aura's themes with a thicker, lit glass. A material, not a palette: it is the Aura dark
+   and light themes plus data-material='liquid' on the root (engine/appearance.ts), so Aura itself is untouched and
+   every component still reads only the semantic tokens below.
+
+   What is borrowed, as CSS that runs in the iOS wrapper's WebKit (liquid-dom's refraction needs WebGPU and
+   Chrome's HTML-in-Canvas, so it is approximated, not run):
+   - liquid-dom's light model: one light from the top-left (lightDirection −π/4), a specular hairline on the lit
+     edge and a fainter one on the opposite edge (oppositeSpecularStrength), a bezel that brightens inward
+     (bezelWidth 14), a white tint over the backdrop (tint a .12–.15), a soft drop (offset 10, blur 24, a .12).
+   - the portfolio's glass-button edge: rims light on top and bottom, darker at the sides, an inner glow at both
+     ends, so a pill reads as a thick rounded lens rather than a flat pane.
+   - both sources' press: a lens gives way less than a button (liquid-dom .94, the portfolio .92), and a hover
+     swells it (liquid-dom 1.08) instead of shrinking it. */
+
+:root[data-material='liquid'] {
+  --liquid-light-rim: oklch(1 0 0 / .95);
+  --liquid-far-rim: oklch(1 0 0 / .55);
+  --liquid-side-rim: oklch(.24 .04 305 / .08);
+  --liquid-bezel: oklch(1 0 0 / .5);
+  --liquid-caustic: oklch(1 0 0 / .15);
+  --liquid-foot: oklch(.3 .02 270 / .1);
+  --liquid-drop: oklch(.3 .02 270 / .12);
+  --liquid-tint: oklch(1 0 0 / .14);
+
+  /* The lens (2026-11-06, refined on direct feedback): a crisp hairline specular on the lit (top-left) edge and a
+     fainter one opposite, sides a touch darker, a narrow bezel (~6px, was 12–16 and read as embossed plastic), a
+     faint caustic on the far side, and a contact shade inside the foot, which is where the references' depth comes
+     from. */
+  --liquid-lens:
+    inset 1px 1px 0 -.5px var(--liquid-light-rim),
+    inset -1px -1px 0 -.5px var(--liquid-far-rim),
+    inset 1px 0 1px var(--liquid-side-rim),
+    inset -1px 0 1px var(--liquid-side-rim),
+    inset var(--space-2) var(--space-2) var(--space-4) calc(var(--space-2) * -1) var(--liquid-bezel),
+    inset calc(var(--space-4) * -1) calc(var(--space-4) * -1) var(--space-8) calc(var(--space-4) * -1) var(--liquid-caustic),
+    inset 0 -1px 1px var(--liquid-foot);
+
+  /* Glass is the controls' layer only (apple-design §12; the references' tab bar and chips over calm content): the
+     dock, nav buttons, pills and switches read the --glass-* tokens below; cards keep Aura's --card-* and
+     --list-card-* untouched, so content does not compete with the controls floating over it. */
+  --glass-fill-clear: var(--liquid-tint);
+  --glass-sheen: linear-gradient(135deg, oklch(1 0 0 / .22), transparent 42%, transparent 70%, oklch(1 0 0 / .12));
+  --glass-edge: linear-gradient(135deg, oklch(1 0 0 / .9), oklch(1 0 0 / .18) 38%, oklch(1 0 0 / .12) 62%, oklch(1 0 0 / .6));
+  --glass-shadow: var(--liquid-lens), 0 10px 24px var(--liquid-drop);
+
+  /* Thinner frost than Aura's: the lens shows more of what is behind it, saturated the way glass concentrates
+     colour, a touch brighter for the white tint. */
+  --shell-header-backdrop: blur(var(--blur-16)) saturate(1.8) brightness(1.05);
+
+  /* A light inside the glass spills further through a lens than through Aura's frost (the reference's green glow
+     under the meter). */
+  --emitter-pool: oklch(from var(--emitter-color) l c h / .32);
+  --emitter-pool-reach: 78%;
+  --emitter-glass: var(--liquid-lens), 0 var(--space-2) var(--space-12) oklch(from var(--emitter-color) l c h / .28);
+  --emitter-ink-glow: drop-shadow(0 0 var(--space-8) oklch(from var(--emitter-color) l c h / .7));
+
+  --press-hover-scale: 1.04;
+  --press-active-scale: .94;
+  --press-in-duration: var(--duration-120);
+  --press-release-duration: var(--duration-550);
+  --press-release-ease: var(--ease-spring-pop);
+}
+
+/* How a menu opens (2026-11-06, direct request: the Liquid animation on Aura too), shared by the Liquid material and
+   Aura's two themes; the rules are in components/shell/MonolithNavMenu.module.css, keyed on the same selector. From the
+   portfolio's liquid popover and liquid-dom's menu demo: the glass stretches out of the trigger like a drop while the
+   panel drifts up on a spring that overshoots a little (liquid-dom's menu: stiffness 144, damping 14), the text is
+   revealed in place by a growing clip rather than scaled, and the items follow from the trigger outward, blurring into
+   focus. */
+:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light']) {
+  --liquid-pop-duration: var(--duration-550);
+  --liquid-pop-grow-ease: var(--ease-spring-soft);
+  --liquid-pop-drift: var(--space-16);
+  --liquid-pop-drift-ease: var(--ease-spring-pop);
+  --liquid-pop-fade-duration: var(--duration-150);
+  /* The glass's first frame, as a fraction of the panel: about the trigger's size. Height leads on a spring that
+     overshoots (liquid-dom's menu), width follows on a softer one. */
+  --liquid-pane-from-x: .2;
+  --liquid-pane-from-y: .18;
+  --liquid-pane-height-ease: var(--ease-spring-pop);
+  --liquid-pane-width-ease: var(--ease-spring-soft);
+  --liquid-pop-item-delay: var(--duration-120);
+  --liquid-pop-item-stagger: var(--pill-menu-item-stagger);
+}
+
+/* Dark: the same lens, its lights dimmed so they read as edges of glass at night rather than chrome; the tint
+   turns from white to smoke, and the drop deepens because a dark page needs more to lift off. */
+:root[data-material='liquid'][data-theme='bastion-aura'] {
+  --liquid-light-rim: oklch(1 0 0 / .42);
+  --liquid-far-rim: oklch(1 0 0 / .16);
+  --liquid-side-rim: oklch(0 0 0 / .25);
+  --liquid-bezel: oklch(1 0 0 / .1);
+  --liquid-caustic: oklch(1 0 0 / .04);
+  --liquid-foot: oklch(0 0 0 / .3);
+  --liquid-drop: oklch(0 0 0 / .45);
+  /* Smoke at .12, not .22 (direct feedback: the dark glass read grey and milky). */
+  --liquid-tint: oklch(.3 .005 268 / .12);
+  --glass-sheen: linear-gradient(135deg, oklch(1 0 0 / .08), transparent 42%, transparent 70%, oklch(1 0 0 / .04));
+  --glass-edge: linear-gradient(135deg, oklch(1 0 0 / .4), oklch(1 0 0 / .06) 38%, oklch(1 0 0 / .04) 62%, oklch(1 0 0 / .2));
+  --shell-header-backdrop: blur(var(--blur-16)) saturate(1.6) brightness(.95);
+  --emitter-pool: oklch(from var(--emitter-color) l c h / .26);
+}
+
+/* Reduced transparency (apple-design §14): the lens goes frosted and near-solid; reduced motion keeps the press
+   as a plain scale with no swell on hover. */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-material='liquid'] {
+    --liquid-tint: oklch(1 0 0 / .85);
+    --shell-header-backdrop: blur(var(--blur-40));
+  }
+  :root[data-material='liquid'][data-theme='bastion-aura'] {
+    --liquid-tint: oklch(.24 .005 268 / .9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-material='liquid'] { --press-hover-scale: 1; }
+}

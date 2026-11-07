@@ -8,16 +8,19 @@ export const PaymentPartySchema = z.object({
   /** What the caption settles to once the transfer lands, e.g. "$3,285.45": the result stays on screen. */
   outcome: z.string().optional(),
 });
-/** A row under the amount. Only what matters for this transfer (2026-10-31): an internal move has no network fee. */
+/** A row of the transfer's details (PaymentTransferDetails), after From and To: frequency, date, arrival, fee. */
 export const PaymentDetailSchema = z.object({ label: z.string().min(1), value: z.string().min(1) });
 export const PaymentCardPropsSchema = z.object({
   title: z.string().min(1),
-  /** Omitted: the user. */
+  /** Omitted: the user's current account. */
   from: PaymentPartySchema.optional(), to: PaymentPartySchema,
   amount: z.string(), purpose: z.string(), details: z.array(PaymentDetailSchema).default([]),
   balance: z.string(), note: z.string().default(''), error: z.string().default(''),
-  presentation: z.enum(['overlay', 'inline']).default('overlay'),
+  /** 'page' (2026-11-07): the confirmation as a screen of its own, not a card — no chrome, no buttons of its own (the
+   *  screen has its Confirm), the details listed open. */
+  presentation: z.enum(['overlay', 'inline', 'page']).default('overlay'),
   mode: z.enum(['review', 'editing', 'funding', 'confirming', 'sending', 'sent', 'cancelled']).default('review'),
 });
 export type PaymentParty = z.infer<typeof PaymentPartySchema>;
+export type PaymentDetail = z.infer<typeof PaymentDetailSchema>;
 export type PaymentCardProps = z.infer<typeof PaymentCardPropsSchema>;

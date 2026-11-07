@@ -7,3 +7,25 @@
   pointer-events: none;
   view-transition-name: chat-sweep;
 }
+
+/* What the wave has not reached yet is blurred (and dimmed, by --chat-sweep-dim) and sharpens as the dome passes over it
+   (glimm "combined with blur"). The veil is cut by the same ellipse as the band, at the centre the renderer sets each
+   frame (--chat-sweep-centre, in the shader's bottom-up units, hence 1 −); until the first frame it sits far below, so
+   the whole veil fades in over the screen. Under the band, which follows it in the DOM. */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: var(--chat-sweep-layer);
+  pointer-events: none;
+  backdrop-filter: blur(var(--chat-sweep-blur));
+  background: color-mix(in oklab, var(--surface-0) calc(var(--chat-sweep-dim) * 100%), transparent);
+  /* The dome's cap, intersected with everything above its centre (the shader's cap on a column): below the centre the
+     wave has passed, so the veil never returns at the bottom as the dome's lower half rises off the screen. */
+  mask-image:
+    radial-gradient(ellipse calc(var(--chat-sweep-dome-x) * 100%) calc(var(--chat-sweep-dome-y) * 100%)
+      at 50% calc((1 - var(--chat-sweep-centre, -2)) * 100%), transparent calc(100% - var(--chat-sweep-veil-soft)), black 100%),
+    linear-gradient(to top, transparent calc(var(--chat-sweep-centre, -2) * 100%), black calc(var(--chat-sweep-centre, -2) * 100%));
+  mask-composite: intersect;
+  animation: chat-sweep-veil-in var(--chat-sweep-fade) var(--ease-decel) both;
+}
+@keyframes chat-sweep-veil-in { from { opacity: 0; } }

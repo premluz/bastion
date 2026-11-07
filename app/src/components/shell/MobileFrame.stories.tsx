@@ -30,6 +30,10 @@ export const GlowHome: Story = { args: { homeVariant: 'glow' } };
 export const AttentionHome: Story = { args: { homeVariant: 'attention' } };
 // The same home with the Bastion monolith in the bottom-right slot instead of the plasma orb.
 export const AttentionHomeMonolith: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith' } };
+// The monolith home with the alert banner shown, the recent transactions in place of the insights, and no promotion.
+export const AttentionHomeMonolithRecent: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith', homeContent: 'recent' } };
+// The same home with the dock's menus as a stack of round buttons and labels, no pane (2026-11-07, direct feedback).
+export const AttentionHomeMonolithRecentStackMenu: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith', homeContent: 'recent', menuVariant: 'stack' } };
 export const ClassicNavigation: Story = { args: { navigationVariant: 'classic' } };
 export const BuyEth: Story = { args: { initialPurchaseQuery: 'I want to buy ETH for $800.' } };
 export const AccountMenu: Story = { args: { initialAccountView: 'menu' } };

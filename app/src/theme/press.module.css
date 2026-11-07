@@ -1,0 +1,22 @@
+/* The app's one press for anything tapped as a whole — cards, rows, the alert (2026-11-07, direct feedback: actions, asset
+   cards and transactions press "in the same pattern as the mortgage banner"). The menu button's press (navButton.module.css):
+   a press dips it fast under the finger and release springs back; hover only leans in a little (--press-card-hover-scale),
+   a card being so much larger than a button. Raised past Astryx's own rules, which would otherwise replace the transition. */
+.press:not(#\#):not(#\#):not(#\#) {
+  cursor: pointer;
+  transition: scale var(--press-release-duration) var(--press-release-ease), background-color var(--duration-150) var(--ease-standard);
+}
+@media (hover: hover) {
+  .press:hover:not(#\#):not(#\#):not(#\#) { scale: var(--press-card-hover-scale); }
+}
+.press:active:not(#\#):not(#\#):not(#\#) {
+  scale: var(--press-active-scale);
+  transition-duration: var(--press-in-duration);
+  transition-timing-function: var(--press-in-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .press:not(#\#):not(#\#):not(#\#), .press:hover:not(#\#):not(#\#):not(#\#), .press:active:not(#\#):not(#\#):not(#\#) {
+    transition: none;
+    scale: none;
+  }
+}

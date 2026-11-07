@@ -360,3 +360,13 @@
 
 /* No header off the home (2026-11-01, direct feedback): content starts at the safe area. */
 .phone[data-headerless] { --page-top-inset: max(var(--shell-inset), var(--shell-safe-area-top)); }
+
+/* The recent-transactions home (2026-11-07): its cards stand one small step from the screen's sides, and everything outside
+   them, the greeting included, starts where their contents do (CalmHomePage.module.css). The greeting has 4 px of its own. */
+.phone[data-home-content='recent'] {
+  --calm-card-edge: var(--space-8);
+  --calm-flush-inset: calc(var(--calm-card-edge) + var(--shell-pane-inset) + var(--shell-edge-width));
+}
+.phone[data-home-content='recent'] .header { padding-inline: calc(var(--calm-flush-inset) - var(--space-4)); }
+/* The bell's glyph, not its 48 px button, ends on the content's line, as the avatar's circle begins on it. */
+.phone[data-home-content='recent'] .header { padding-inline-end: calc(var(--calm-flush-inset) - (var(--shell-control-size) - var(--space-20)) / 2); }

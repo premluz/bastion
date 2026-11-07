@@ -8,16 +8,64 @@
 @property --chat-sweep-duration { syntax: '<time>'; inherits: true; initial-value: 0s; }
 
 :root {
-  /* As long as the recede itself (AgentHomePage.module.css): its lowest block starts at once, its highest (index 7) one
-     stride per index later, each fading over the recede's duration. The scenario's quicker stride (scenario-expand.css)
-     shortens it in step. */
-  --chat-sweep-duration: calc(var(--agent-recede-duration) + var(--agent-recede-stagger) * 7);
-  /* Even travel, as the recede's stride is even: the crest stays on the block that is leaving. */
-  --chat-sweep-ease: linear;
+  /* Its own pace, no longer the recede's even stride (2026-11-06, direct feedback: "feels linear"; animate skill: never
+     linear). A spring was tried first (awwwards-motion) and spent its second half nearly still, at 85% of the way by a
+     third of the time; then ease-in-out, until it proved to trail the recede (below). Longer than the recede, so the
+     home's own stagger plays out under it. */
+  /* 1.6s (same day, direct feedback: too fast), so the dissolve is watched, not glimpsed. */
+  --chat-sweep-duration: var(--duration-1600);
+  /* Decelerating, not ease-in-out (2026-11-07, direct feedback: the wash came after the hero had already gone, when it was
+     meant to move with it). The home recedes bottom-up over its stagger (agent-dock.css: the hero's blur runs from about
+     360 to 680 ms); --ease-swell's slow start had the wash only 30% up by then. Decelerating, it is at once on its way —
+     past halfway as the hero starts to go and about 80% up as it finishes — then glides off the top for the rest. */
+  --chat-sweep-ease: var(--ease-decel);
   --chat-sweep-fade: var(--duration-200);
   --chat-sweep-fade-ease: ease-in-out;
-  /* A fifth of the band's full colour: a breath of light, not a curtain. */
-  --chat-sweep-strength: .2;
+
+  /* The knobs (2026-11-06, direct request: "closer to glimm, with parameters to play"; tune them live in Storybook,
+     Shell/ChatSweep). Defaults are glimm 0.4's look: a strong candy wash behind a bright rim, on a dome.
+     Strength was a fifth (2026-10-31, "a breath of light"); glimm's frames are near full colour. */
+  --chat-sweep-strength: .7;
+  /* The band's thickness, in screen widths; the wash behind it runs on for --chat-sweep-wake band widths, and ahead it
+     fades over --chat-sweep-feather band widths (2026-11-06, direct feedback: the edge was too sharp, a larger, softer
+     surface). */
+  --chat-sweep-width: .34;
+  --chat-sweep-wake: 1.4;
+  /* Very soft ahead (same day, direct feedback with a reference: further blurred, no edge to read). */
+  --chat-sweep-feather: 2.2;
+  /* How much wider the band is by the end of its travel than at the start: it expands as it goes. */
+  --chat-sweep-grow: 2;
+  /* What is left of the strength by the end of the travel: it starts strong and dissolves as it goes (0 gone, 1 none). */
+  --chat-sweep-end-strength: 0;
+  /* Drifting clouds across the wash (0 a plain band, 1 patchy): the reference's diffuse blobs. */
+  --chat-sweep-blob: .6;
+  /* The white glow along the leading edge (0 none, 1 full), and the waves along it (screen heights). */
+  --chat-sweep-rim: .08;
+  --chat-sweep-wave: .006;
+  /* The dome: an ellipse rx screen widths across and ry screen heights tall; only its top crosses the screen. Stretched
+     wide (same day, direct feedback: less of a U, a softer rounding): on a phone its top curves on a radius of about
+     520px, the sides some 40px below the middle. A larger ry peaks it into a U (rx .72, ry .36 is the phone
+     recording's near-circle); a very large rx flattens it toward glimm's straight band. */
+  --chat-sweep-dome-x: 1.1;
+  --chat-sweep-dome-y: .42;
+  /* The palette from the leading edge (1) to the far end of the wake (5): glimm's candy default, magenta to cyan, with its
+     pinks (1, 2) replaced by the app's accent mixed most of the way into the page colour (2026-11-07, direct feedback): a
+     warm tint just off the background at the leading edge, fainter behind it. Mixed in oklab: oklch would swing the hue from
+     the accent's orange through magenta to a dark page's blue-grey. */
+  --chat-sweep-color-1: color-mix(in oklab, var(--accent-signal) 45%, var(--surface-0));
+  --chat-sweep-color-2: color-mix(in oklab, var(--accent-signal) 25%, var(--surface-0));
+  --chat-sweep-color-3: oklch(.93 .17 100);
+  --chat-sweep-color-4: oklch(.87 .19 145);
+  --chat-sweep-color-5: oklch(.86 .12 205);
+  /* How much the hue drifts across the dome, so one side of the rim is green and the other pink. */
+  --chat-sweep-hue-spread: .5;
+  /* What is still ahead of the wave: blurred by this much, dimmed toward the page colour by this fraction (the phone
+     recording darkens; glimm's frames do not), the veil's edge softened over this much of the dome. Both off by default
+     (2026-11-06, direct feedback: the home should stagger out as it always did, not behind a blur); with both at 0 the
+     veil is not drawn. */
+  --chat-sweep-blur: 0px;
+  --chat-sweep-dim: 0;
+  --chat-sweep-veil-soft: 12%;
   /* Above everything in the phone, the dock's contextual way back (11) included: the band crosses the whole screen. */
   --chat-sweep-layer: calc(var(--dock-context-layer) + 1);
 }

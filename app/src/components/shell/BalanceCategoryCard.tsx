@@ -1,9 +1,13 @@
 import { Card } from '@astryxdesign/core/Card';
 import { Text } from '@astryxdesign/core/Text';
 import { TrendDelta } from '../nodes/TrendDelta';
+import { SectionHeading } from '../nodes/SectionHeading';
 import { MoneyText } from '../trail/MoneyText';
+import { countUpStart } from '../trail/countUp';
+import { formatUsd } from './BalanceTotal';
 import { EarningBadge } from './EarningBadge';
 import glowStyles from '../../theme/glow.module.css';
+import pressStyles from '../../theme/press.module.css';
 import styles from './BalanceCategoryCard.module.css';
 
 interface BalanceCategoryCardProps {
@@ -18,6 +22,8 @@ interface BalanceCategoryCardProps {
   glow?: boolean;
   /** Balances hidden (the home's eye toggle): the figure reads as dots. */
   isMasked?: boolean;
+  /** The label as a section title with a chevron (SectionHeading), the whole card being its link (2026-11-07, direct feedback). */
+  hasChevron?: boolean;
   onClick?: () => void;
 }
 
@@ -32,25 +38,26 @@ interface BalanceCategoryCardProps {
 // className/padding/onClick actually apply as a real interactive
 // surface (confirmed earlier this session Card spreads ...props,
 // unlike RadioList).
-export function BalanceCategoryCard({ label, value, changeAbs, changePercent, earningRate, glow = false, isMasked = false, onClick }: BalanceCategoryCardProps) {
+export function BalanceCategoryCard({ label, value, changeAbs, changePercent, earningRate, glow = false, isMasked = false, hasChevron = false, onClick }: BalanceCategoryCardProps) {
   const isUp = changeAbs >= 0;
+  // The balance counts up to itself as the home lands (MoneyText's countFrom), like the total above it.
+  const text = formatUsd(value);
   return (
-    <Card className={glow ? `${styles.root} ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped} ${isUp ? styles.glowUp : styles.glowDown}` : `${styles.root}`} padding={6} {...(onClick ? { onClick } : {})}>
+    <Card className={`${styles.root}${onClick ? ` ${pressStyles.press}` : ''}${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped} ${isUp ? styles.glowUp : styles.glowDown}` : ''}`} padding={6} {...(onClick ? { onClick } : {})}>
       <div className={styles.labelRow}>
         {/* supporting, not label (2026-09-13 follow-up, direct feedback:
             "crypto and money labels in balances smaller") — one step down
             on the type ramp. */}
-        <Text type="supporting" color="secondary" data-eyebrow>
+        {hasChevron ? <SectionHeading title={label} hasChevron /> : <Text type="supporting" color="secondary" data-eyebrow>
           {label}
-        </Text>
+        </Text>}
       </div>
       <Text type="large" weight="medium" hasTabularNumbers className={styles.value}>
-        <MoneyText text={isMasked ? '••••••' : `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
+        <MoneyText text={isMasked ? '••••••' : text} {...(isMasked ? {} : { countFrom: formatUsd(countUpStart(value)) })} />
       </Text>
       {earningRate !== undefined ? <EarningBadge rate={earningRate} /> : <div className={styles.changeRow}>
         <Text type="supporting" hasTabularNumbers className={isUp ? styles.deltaUp : styles.deltaDown}>
-          {isUp ? '+' : ''}
-          {changeAbs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          <MoneyText text={`${isUp ? '+' : ''}${changeAbs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
         </Text>
         <TrendDelta value={changePercent} />
       </div>}

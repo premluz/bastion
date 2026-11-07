@@ -19,6 +19,9 @@ import {
   INVESTMENTS_PERIODS,
   type InvestmentsPeriod,
 } from '../../engine/assetsHome';
+import { MoneyText } from '../trail/MoneyText';
+import { countUpStart } from '../trail/countUp';
+import { formatUsd } from './BalanceTotal';
 import heroBalanceStyles from '../../theme/heroBalance.module.css';
 import styles from './InvestmentsTab.module.css';
 
@@ -113,14 +116,14 @@ export function InvestmentsTab() {
   return (
     <>
       <div className={styles.balanceBlock}>
+        {/* The headline counts up to itself as the page lands, with the shared subtle cents (2026-11-06, direct request). */}
         <Heading level={1} type="display-1" className={heroBalanceStyles.heroBalance}>
-          ${summary.totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          <MoneyText text={formatUsd(summary.totalValue)} countFrom={formatUsd(countUpStart(summary.totalValue))} />
         </Heading>
         {periodDelta ? (
           <div className={styles.changeRow}>
             <Text type="supporting" hasTabularNumbers className={isUp ? styles.deltaUp : styles.deltaDown}>
-              {isUp ? '+' : ''}
-              {periodDelta.changeAbs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              <MoneyText text={`${isUp ? '+' : ''}${periodDelta.changeAbs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
             </Text>
             <TrendDelta value={periodDelta.changePercent} />
           </div>

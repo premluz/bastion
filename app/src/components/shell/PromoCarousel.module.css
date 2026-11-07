@@ -81,13 +81,15 @@
 /* Edge to edge (2026-10-23, direct feedback: the attention cards slide across the full
    width): the track breaks out to the screen edges; each card keeps the page's width and
    rests at the page's inset, the next one waiting just past the screen edge. */
-.root[data-variant='edge'] { margin-inline: calc(-1 * var(--shell-inset)); }
+/* --carousel-bleed (how far the track breaks out) and --carousel-gutter (where each card rests from the screen's edge) can
+   be set by the page around it (CalmHomePage); both default to the shell's inset. */
+.root[data-variant='edge'] { margin-inline: calc(-1 * var(--carousel-bleed, var(--shell-inset))); }
 /* No dots (2026-10-23, direct feedback): the next card peeking in is the cue. */
 .root[data-variant='edge'] .dots { display: none; }
 .root[data-variant='edge'] .track {
-  gap: var(--shell-inset);
-  padding-inline: var(--shell-inset);
-  scroll-padding-inline: var(--shell-inset);
+  gap: var(--carousel-gutter, var(--shell-inset));
+  padding-inline: var(--carousel-gutter, var(--shell-inset));
+  scroll-padding-inline: var(--carousel-gutter, var(--shell-inset));
   /* Room for the cards' outer shadow, which the scroll track would otherwise cut in a straight line; the
      negative margin gives the same room back, so the layout does not move. 0 unless a theme's cards cast one. */
   padding-block: var(--carousel-shadow-room);

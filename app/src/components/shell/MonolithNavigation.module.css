@@ -12,6 +12,38 @@
   animation: scrim-in var(--duration-200) var(--motion-enter-ease) both;
 }
 @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+/* Closing: the scrim fades over the items' own way out (MonolithNavMenu.module.css), and its end closes the menu. */
+.scrim[data-closing] {
+  pointer-events: none;
+  animation: scrim-out calc(var(--duration-200) + var(--pill-menu-item-stagger) * 4) var(--motion-exit-ease) forwards;
+}
+@keyframes scrim-out { from { opacity: 1; } to { opacity: 0; } }
+/* The stack's scrim (2026-11-07, direct feedback): darker, since its labels stand on the page with no pane behind them.
+   The dim covers the whole page, palest at the top and deepest at the dock (follow-up, same day: across the whole height,
+   still visible at the top); the blur comes in two layers that deepen toward the dock, their masks fading so the steps
+   blend into one gradient and the top of the page stays sharp. */
+.scrim[data-variant='stack'] {
+  transform: none;
+  /* The lower half, where the stack's labels stand, is close to the page's own colour (follow-up, same day: the activity
+     beneath clashed with them); above it the plain scrim, thinning to the top. */
+  background: linear-gradient(to top, color-mix(in oklab, var(--surface-0) 85%, transparent) 45%, var(--scrim) 65%,
+    color-mix(in oklab, var(--scrim) 35%, transparent));
+}
+.scrim[data-variant='stack']::before,
+.scrim[data-variant='stack']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scrim[data-variant='stack']::before {
+  backdrop-filter: blur(var(--blur-8));
+  mask-image: linear-gradient(to top, black 55%, transparent 85%);
+}
+.scrim[data-variant='stack']::after {
+  backdrop-filter: blur(var(--blur-24));
+  mask-image: linear-gradient(to top, black 45%, transparent 65%);
+}
 .slot {
   width: var(--dock-cube-size);
   height: var(--dock-cube-size);
@@ -28,6 +60,8 @@
 @media (prefers-reduced-motion: reduce) {
   .dock .row { transition: none; }
   .scrim { animation: none; }
+  /* Still a fade, briefly: its end is what closes the menu. */
+  .scrim[data-closing] { animation: scrim-out var(--duration-120) linear forwards; }
 }
 
 /* One scale larger (2026-10-30, direct feedback): the menu and + buttons, 56 → 64 px; the cube's column between them is
@@ -89,10 +123,39 @@
 }
 .dock[data-dock-context='back'] .leaves[data-leave-order='2'] { transition-delay: var(--dock-context-stagger); }
 .dock[data-dock-context='back'] .menu svg { transition-delay: calc(var(--dock-context-stagger) * 2); }
+/* A page's own actions (dockContext.ts) in the space the cube and the + leave: they arrive as the way back does, a beat
+   after those have gone, and leave with them. Grid-placed over the same row, so nothing else moves. */
+.contextActions {
+  grid-row: 1;
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding-inline-start: var(--space-8);
+  pointer-events: none;
+  transition: opacity var(--dock-context-in-duration) var(--motion-enter-ease) var(--dock-context-in-delay),
+    scale var(--dock-context-in-duration) var(--ease-spring-soft) var(--dock-context-in-delay),
+    filter var(--dock-context-in-duration) var(--motion-enter-ease) var(--dock-context-in-delay);
+}
+.contextActions:not([inert]) { pointer-events: auto; }
+.contextActions[inert] {
+  opacity: 0;
+  scale: var(--dock-item-scale);
+  filter: blur(var(--dock-morph-blur));
+  transition-duration: var(--dock-context-out-duration);
+  transition-timing-function: var(--motion-exit-ease);
+  transition-delay: 0s;
+}
+.contextActions > * { flex: 1; min-width: 0; }
+/* Every item pinned to the one row: an explicitly placed item is placed first, which would push the rest to a second row. */
+.lead { grid-row: 1; grid-column: 1; }
+.leaves[data-leave-order='2'] { grid-row: 1; grid-column: 2; }
+.leaves[data-leave-order='1'] { grid-row: 1; grid-column: 3; }
 /* The arrow comes in moving the way it points. */
 .dock[data-dock-context='root'] .back svg { translate: var(--dock-context-arrive-shift) 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .leaves, .menu svg, .back svg { transition-property: opacity; }
+  .leaves, .menu svg, .back svg, .contextActions { transition-property: opacity; }
+  .contextActions[inert] { scale: none; filter: none; }
   .dock[data-dock-context] :is(.leaves, .menu svg, .back svg) { scale: none; translate: none; filter: none; }
 }

@@ -60,3 +60,18 @@ export function resolveExploreScene(category = 'all', perpFilter = 'stocks', rou
   ];
   return { ...all, layout: { ...all.layout, children: children.map((group) => withPerps(group, perpFilter)) } };
 }
+
+/** Every Explore node showing an asset (its row, its card), for the asset's own page (engine/assetDetail.ts). */
+export function exploreAssetProps(id: string): Record<string, unknown>[] {
+  return assets.filter((node) => node.props?.entityId === id).map((node) => node.props ?? {});
+}
+
+/** Every asset Explore lists, once each, in the order it lists them (search's index). */
+export function exploreAssetIds(): string[] {
+  return [...new Set(assets.map((node) => String(node.props?.entityId ?? '')).filter(Boolean))];
+}
+
+/** Explore's trending assets (search's landing). */
+export function trendingAssetIds(): string[] {
+  return (requireGroup('trending').children ?? []).map((node) => String(node.props?.entityId ?? '')).filter(Boolean);
+}

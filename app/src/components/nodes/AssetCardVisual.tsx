@@ -1,3 +1,4 @@
+import { SubtleMoney } from '../trail/SubtleMoney';
 import { Card } from '@astryxdesign/core/Card';
 import { Text } from '@astryxdesign/core/Text';
 import { AssetTrendGlyph } from './AssetTrendGlyph';
@@ -54,7 +55,7 @@ export function AssetCardVisual({ id, name, type, formattedValue, deltaPercent }
       <Card variant="default" padding={0} className={styles.chartPane ?? ''}>
         <div className={styles.priceInset}>
           <Text type="large" weight="semibold" hasTabularNumbers display="block">
-            {formattedValue}
+            <SubtleMoney text={formattedValue} />
           </Text>
           <TrendDelta value={deltaPercent} />
         </div>

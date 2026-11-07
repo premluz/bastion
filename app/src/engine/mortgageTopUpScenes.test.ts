@@ -10,16 +10,17 @@ function confirmation(source: TopUpSource) {
 }
 
 describe('mortgage top-up confirmation', () => {
-  it('is a move between two of the user’s own accounts: icons, the amount, no captions, rows or network fee', () => {
+  it('is a move between two of the user’s own accounts: icons, the amount, and details that arrive at once for free', () => {
     const props = confirmation('money');
     expect(props.from).toEqual({ name: 'Money', icon: 'wallet' });
     expect(props.to).toEqual({ name: 'Mortgage', icon: 'house' });
     expect(props.amount).toBe('190.00');
-    expect(props.details).toEqual([]);
+    expect(props.details).toEqual([{ label: 'Frequency', value: 'One-time' }, { label: 'Date', value: 'Today' },
+      { label: 'Arrives', value: 'Instantly' }, { label: 'Network fee', value: 'No fee' }]);
   });
-  it('from USDC, the conversion line carries the fee', () => {
+  it('from USDC, the details add the conversion', () => {
     const props = confirmation('usdc');
     expect(props.from).toEqual({ name: 'USDC', icon: 'coin' });
-    expect(props.details).toEqual([{ label: 'Conversion', value: '190 USDC → $190.00 · no fee' }]);
+    expect(props.details.at(-1)).toEqual({ label: 'Conversion', value: '190 USDC → $190.00' });
   });
 });

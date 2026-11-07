@@ -13,6 +13,13 @@
   transform-origin: 0 100%;
 }
 :global(div):has(> .popoverEnd:global(.astryx-popover)):not(#\#):not(#\#):not(#\#) { transform-origin: 100% 100%; }
+/* The pane, not its items, moves so each icon stands on the trigger's centre line (2026-11-07, direct feedback: keep the
+   items' padding): it overhangs the trigger by its padding and the item's, plus half the icon, less half the trigger. */
+:global(div):has(> .popover:global(.astryx-popover)) {
+  --menu-icon-overhang: calc(var(--space-8) + var(--space-16) + var(--pill-menu-icon-size) / 2 - var(--dock-context-button-size) / 2);
+  margin-left: calc(-1 * var(--menu-icon-overhang));
+}
+:global(div):has(> .popoverEnd:global(.astryx-popover)) { margin-left: 0; margin-right: calc(-1 * var(--menu-icon-overhang)); }
 .menu { display: flex; flex-direction: column; gap: var(--space-4); }
 .menu .item {
   width: 100%;
@@ -27,4 +34,127 @@
 }
 .menu .item[aria-current='page'] { background: var(--surface-selected); }
 .menu .item svg:not(#\#):not(#\#):not(#\#) { width: var(--pill-menu-icon-size); height: var(--pill-menu-icon-size); }
+/* Astryx's fixed icon slot takes the icon's size, or the larger icon overflows it off the trigger's centre line. */
+.menu .item span:has(> svg):not(.circle):not(#\#):not(#\#):not(#\#) { width: var(--pill-menu-icon-size); height: var(--pill-menu-icon-size); }
 .menu .item span { font-size: var(--pill-menu-label-size); }
+/* The + menu, at the right, mirrors it: icon at the right edge over its trigger, the labels right-aligned beside it. */
+.popoverEnd .menu .item { flex-direction: row-reverse; text-align: end; }
+
+/* The trigger the pane is anchored to keeps its size while its pane is open: its hover and press scale moved the pane
+   with it (2026-11-07, direct feedback: hovering an item made the menu shift). */
+.anchor[aria-expanded='true']:not(#\#):not(#\#):not(#\#) { scale: none; }
+
+/* The stack (MonolithMenuIcon's 'stack', 2026-11-07, direct feedback): no pane — each item is a round glass button, the
+   trigger's own (the app's nav button), its label beside it, the column standing over the trigger on its centre line. */
+.circle:not(#\#):not(#\#):not(#\#) { display: grid; place-items: center; flex: none; }
+.stack:global(.astryx-popover):not(#\#):not(#\#):not(#\#) { padding: 0; }
+/* Its circles need no overhang; the first stands as far above the trigger as they stand apart (2026-11-07, direct feedback). */
+:global(div):has(> .stack:global(.astryx-popover)):not(#\#) { margin-inline: 0; margin-bottom: var(--space-8); }
+.stack .menu { gap: var(--space-12); }
+.stack .menu .item:not(#\#):not(#\#):not(#\#) { height: auto; min-height: 0; padding: 0; background: none; }
+/* Astryx's button holds its icon in a fixed icon-sized slot; here the slot takes the round button's size. */
+.stack .menu .item span:has(> .circle):not(#\#):not(#\#):not(#\#) { width: auto; height: auto; }
+.stack .menu .item[aria-current='page'] .circle:not(#\#):not(#\#):not(#\#) { background: var(--surface-selected); }
+
+/* Liquid (2026-11-06, direct request, from the portfolio's liquid popover and liquid-dom's menu; tokens in
+   theme/material.liquid.css), on the Liquid material and on Aura's themes (direct request, same day). The pane comes out of the trigger as liquid would: its glass is a layer of its own (::before)
+   that stretches out of the trigger's corner, height leading on a spring that overshoots and width following on a softer
+   one, so it rises like a drop and its corners squish while it moves (direct feedback: the pane itself should appear the
+   liquid way). The text is never stretched: a clip growing from the same corner reveals it in place, and the items blur
+   into focus from the trigger outward. The panel as a whole drifts up a little. Start menus grow from the left corner,
+   end menus from the right. The glass leaves the panel's own box for the layer, so the panel itself has no fill, edge or
+   blur to animate. */
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#) {
+  isolation: isolate;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: liquid-drift var(--liquid-pop-duration) var(--liquid-pop-drift-ease) both;
+}
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover))::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--shell-edge-width) * -1);
+  z-index: -1;
+  border: var(--shell-edge-width) solid var(--card-rim);
+  border-radius: var(--list-card-radius);
+  background: var(--list-card-fill-raised);
+  box-shadow: var(--card-light);
+  backdrop-filter: var(--list-card-backdrop);
+  transform-origin: 0 100%;
+  pointer-events: none;
+  animation:
+    liquid-pane-width var(--liquid-pop-duration) var(--liquid-pane-width-ease) both,
+    liquid-pane-height var(--liquid-pop-duration) var(--liquid-pane-height-ease) both,
+    liquid-fade var(--liquid-pop-fade-duration) var(--ease-decel) both;
+}
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popoverEnd:global(.astryx-popover))::before { transform-origin: 100% 100%; }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .popover:global(.astryx-popover) {
+  animation: liquid-reveal-start var(--liquid-pop-duration) var(--liquid-pop-grow-ease) both;
+}
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .popoverEnd:global(.astryx-popover) { animation-name: liquid-reveal-end; }
+/* Width and height on two properties (scale and transform compose), so each axis has its own spring (apple-design §3). */
+@keyframes liquid-pane-width { from { scale: var(--liquid-pane-from-x) 1; } }
+@keyframes liquid-pane-height { from { transform: scaleY(var(--liquid-pane-from-y)); } }
+@keyframes liquid-reveal-start {
+  from { clip-path: inset(calc(100% - var(--pill-toggle-size)) calc(100% - var(--pill-toggle-size)) 0 0 round calc(var(--pill-toggle-size) / 2)); }
+  to { clip-path: inset(0 round var(--list-card-radius)); }
+}
+@keyframes liquid-reveal-end {
+  from { clip-path: inset(calc(100% - var(--pill-toggle-size)) 0 0 calc(100% - var(--pill-toggle-size)) round calc(var(--pill-toggle-size) / 2)); }
+  to { clip-path: inset(0 round var(--list-card-radius)); }
+}
+@keyframes liquid-drift { from { translate: 0 var(--liquid-pop-drift); } }
+@keyframes liquid-fade { from { opacity: 0; } }
+
+/* The items come from the trigger outward (the last row, nearest it, first), each blurring into focus. */
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item {
+  animation: liquid-item-in var(--duration-200) var(--motion-enter-ease) both;
+  animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 4);
+}
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(1) { animation-delay: var(--liquid-pop-item-delay); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(2) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger)); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(3) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 2); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(4) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 3); }
+@keyframes liquid-item-in { from { opacity: 0; translate: 0 var(--space-8); filter: blur(var(--blur-8)); } }
+
+/* Reduced motion: the pane fades in, nothing stretches, drifts, clips or blurs. */
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#),
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .popover:global(.astryx-popover),
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item { animation: none; }
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover))::before { animation: liquid-fade var(--liquid-pop-fade-duration) var(--ease-decel) both; }
+}
+
+/* Held (useLongPress), the button shows no callout or text selection. */
+.longPress { -webkit-touch-callout: none; user-select: none; }
+
+/* The stack has no pane: no glass on the panel, and on the liquid themes no glass layer to stretch out of the trigger. */
+:global(div):has(> .stack:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+:global(div):has(> .stack:global(.astryx-popover)):not(#\#):not(#\#):not(#\#)::before { content: none; }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .stack:global(.astryx-popover) { animation: none; }
+
+/* Closing (MonolithNavigation, 2026-11-07, direct feedback): the reverse of the way in — the item farthest from the
+   trigger leaves first, each sinking and blurring away, and the pane fades with them while the scrim does. */
+.menu[data-closing] .item:not(#\#):not(#\#):not(#\#) {
+  animation: menu-item-out var(--duration-200) var(--motion-exit-ease) forwards;
+  pointer-events: none;
+}
+.menu[data-closing] .item:nth-child(2):not(#\#):not(#\#):not(#\#) { animation-delay: var(--pill-menu-item-stagger); }
+.menu[data-closing] .item:nth-child(3):not(#\#):not(#\#):not(#\#) { animation-delay: calc(var(--pill-menu-item-stagger) * 2); }
+.menu[data-closing] .item:nth-child(4):not(#\#):not(#\#):not(#\#) { animation-delay: calc(var(--pill-menu-item-stagger) * 3); }
+.menu[data-closing] .item:nth-child(5):not(#\#):not(#\#):not(#\#) { animation-delay: calc(var(--pill-menu-item-stagger) * 4); }
+@keyframes menu-item-out { to { opacity: 0; translate: 0 var(--space-8); filter: blur(var(--blur-8)); } }
+:global(div):has(> .popover:global(.astryx-popover) .menu[data-closing]):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#):not(#\#) {
+  animation: menu-pane-out calc(var(--duration-200) + var(--pill-menu-item-stagger) * 4) var(--motion-exit-ease) forwards;
+}
+@keyframes menu-pane-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .menu[data-closing] .item:not(#\#):not(#\#):not(#\#) { animation: menu-pane-out var(--duration-120) linear forwards; }
+}
