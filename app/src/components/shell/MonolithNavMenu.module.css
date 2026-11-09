@@ -32,7 +32,7 @@
   box-shadow: none;
   color: var(--ink-primary);
 }
-.menu .item[aria-current='page'] { background: var(--surface-selected); }
+.menu .item[aria-current='page'] { background: var(--pill-menu-active-fill); }
 .menu .item svg:not(#\#):not(#\#):not(#\#) { width: var(--pill-menu-icon-size); height: var(--pill-menu-icon-size); }
 /* Astryx's fixed icon slot takes the icon's size, or the larger icon overflows it off the trigger's centre line. */
 .menu .item span:has(> svg):not(.circle):not(#\#):not(#\#):not(#\#) { width: var(--pill-menu-icon-size); height: var(--pill-menu-icon-size); }
@@ -54,7 +54,13 @@
 .stack .menu .item:not(#\#):not(#\#):not(#\#) { height: auto; min-height: 0; padding: 0; background: none; }
 /* Astryx's button holds its icon in a fixed icon-sized slot; here the slot takes the round button's size. */
 .stack .menu .item span:has(> .circle):not(#\#):not(#\#):not(#\#) { width: auto; height: auto; }
-.stack .menu .item[aria-current='page'] .circle:not(#\#):not(#\#):not(#\#) { background: var(--surface-selected); }
+/* The current page reads like the cube: dark glass lit at its edge, not a fill tinted toward brown (2026-11-09, direct
+   feedback: the selected colour was off-brand). Same treatment as a focused field. */
+.stack .menu .item[aria-current='page'] .circle:not(#\#):not(#\#):not(#\#) {
+  background: var(--glass-sheen) padding-box, linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box, var(--glass-edge-accent, var(--glass-edge)) border-box;
+  box-shadow: var(--glass-shadow), 0 0 0 var(--shell-edge-width) oklch(from var(--accent-signal) l c h / .45);
+  color: var(--color-icon-accent, var(--accent-signal));
+}
 
 /* Liquid (2026-11-06, direct request, from the portfolio's liquid popover and liquid-dom's menu; tokens in
    theme/material.liquid.css), on the Liquid material and on Aura's themes (direct request, same day). The pane comes out of the trigger as liquid would: its glass is a layer of its own (::before)

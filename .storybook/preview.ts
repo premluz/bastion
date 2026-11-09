@@ -29,6 +29,9 @@ const LIQUID_THEMES: Partial<Record<string, string>> = { liquid: 'bastion-aura',
 const preview: Preview = {
   parameters: {
     controls: { expanded: true },
+    // Storybook opens on the first story in the sidebar order: Shell, then MobileFrame, whose stories file leads with the
+    // story that is the default (2026-11-07, direct request). Everything else keeps its default order.
+    options: { storySort: { order: ['Shell', ['MobileFrame']] } },
   },
   globalTypes: {
     theme: {

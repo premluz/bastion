@@ -29,12 +29,12 @@ test('visible checks, internal consolidation, then explicit transfer approval', 
   await expect(flow(page).locator('[data-approval-card="send-recipient"] .astryx-radio').first()).toBeHidden();
   await consolidate(page);
   const card = flow(page).locator('[data-payment-card="review"]');
-  await expect(card).toContainText('Transfer to Daniel Smith');
+  await expect(card).toContainText('Send money');
   await expect(card).toContainText('$50.00');
   await expect(card).toContainText('$0.08');
   await expect(card).toHaveScreenshot('send-paul-review.png');
   await card.getByRole('button', { name: 'Confirm', exact: true }).click();
-  await expect(flow(page).locator('[data-payment-card="sent"]').getByRole('status')).toHaveText('Transfer complete.');
+  await expect(flow(page).locator('[data-payment-card="sent"]').getByRole('status')).toHaveText('Transfer complete');
   const reply = flow(page).getByText('$50 was sent to Daniel Smith. Anything else, Prem?', { exact: true });
   await expect(reply).toBeVisible();
   const replyFace = await reply.evaluate((element) => getComputedStyle(element).fontFamily);
@@ -61,7 +61,7 @@ test('typed request stays inline and mode switching retains the same review', as
   await page.getByRole('button', { name: 'Start conversation mode', exact: true }).click();
   const active = page.getByRole('dialog', { name: 'Assistant conversation' }).getByRole('region', { name: 'Send money conversation' });
   await expect(active).toHaveCount(1);
-  await expect(active).toContainText('Transfer to Daniel Smith');
+  await expect(active.locator('[data-payment-card]')).toContainText('Send money');
   await active.getByRole('button', { name: 'Not now', exact: true }).click();
   await expect(active).toContainText('Transfer cancelled. Consolidated funds remain in Main.');
 });
@@ -73,7 +73,7 @@ test('alternate card funding is reviewed separately from sending', async ({ page
   await expect(flow(page).locator('[data-payment-card="funding"]')).toContainText('Buy USDT with your card');
   await flow(page).getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(flow(page).locator('[data-payment-card="review"]')).toBeVisible();
-  await expect(flow(page)).toContainText('Transfer to Daniel Smith');
+  await expect(flow(page).locator('[data-payment-card="review"]')).toContainText('Send money');
   await expect(flow(page)).toHaveAttribute('data-send-stage', 'review');
   await expect(flow(page).getByText('Payment simulated.', { exact: false })).toHaveCount(0);
 });

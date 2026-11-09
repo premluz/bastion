@@ -6,7 +6,7 @@
    adds --shell-header-height above this on every tab alike (2026-09-16,
    direct feedback: "padding top on discover... is larger than
    portfolio and is jump between pages"). */
-.page { padding: var(--space-8) var(--space-16) var(--space-32); }
+.page { padding: var(--space-8) var(--page-inset) var(--space-32); }
 .stack { display: flex; flex-direction: column; gap: var(--space-24); min-width: 0; }
 .group { min-width: 0; }
 .rows { display: flex; flex-direction: column; gap: var(--space-8); }
@@ -40,7 +40,12 @@
 .badge { font-size: var(--text-12); color: var(--ink-secondary); background: var(--surface-3); border-radius: var(--radius-8); padding: var(--space-2) var(--space-4); white-space: nowrap; }
 .row { width: 100%; min-width: 0; }
 /* Hover takes the shape of the Money and Investments recent-activity rows (ActivityGroups.module.css). */
-.row:not(#\#):not(#\#):not(#\#) { border-radius: var(--list-row-radius); }
+.row:not(#\#):not(#\#):not(#\#) {
+  border-radius: var(--list-row-radius);
+  width: calc(100% + 2 * var(--list-row-hover-outset));
+  margin-inline: calc(-1 * var(--list-row-hover-outset));
+  padding: var(--list-row-padding-block) var(--list-row-hover-outset);
+}
 /* The shared list accessory size (shell.css --list-accessory-*, 2026-10-12). */
 .accessory { display: grid; width: var(--list-accessory-size); height: var(--list-accessory-size); flex-shrink: 0; }
 .accessory > * { width: 100%; height: 100%; }
@@ -48,12 +53,13 @@
    too get some transparency and background blur). */
 .prominent.prominent { overflow: hidden; width: var(--explore-card-width); background: var(--list-card-fill-raised); backdrop-filter: var(--list-card-backdrop); border-radius: var(--list-card-radius); box-shadow: var(--card-light); border: 0; }
 .cardContent { --pane-inset: var(--space-16); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); min-height: var(--explore-card-min-height); }
-.cardContent > :first-child { width: calc(var(--space-32) + var(--space-8)); height: calc(var(--space-32) + var(--space-8)); }
+/* The logo is the rows' circle (2026-11-08, direct feedback). */
+.cardContent > :first-child { width: var(--list-accessory-size); height: var(--list-accessory-size); }
 /* Price over change at the same gap as the rows' .values, not the card's own 12px rhythm. */
 .figures { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
 .chart { composes: inline blockEnd from '../../theme/bleed.module.css'; align-self: stretch; margin-top: auto; }
 .chart svg { display: block; width: 100%; }
-.tabs, .chips { display: flex; gap: var(--space-8); }
+.tabs, .chips { display: flex; gap: var(--space-8); --chip-padding-inline: var(--space-16); }
 /* Full-bleed scroll track, not inset like the rest of the page's content
    (2026-09-16, direct feedback: "the pill tabs on discover and
    investments the ones that are scrollable should be full page width
@@ -68,8 +74,9 @@
 .tabs {
   overflow-x: auto;
   scrollbar-width: none;
-  margin-inline: calc(-1 * var(--space-16));
-  padding-inline-start: var(--space-16);
+  margin-inline: calc(-1 * var(--page-inset, var(--space-16)));
+  /* The chips' labels, not their pills, on the text line (2026-11-08, Home's rule). */
+  padding-inline-start: calc(var(--page-inset, var(--space-16)) - var(--chip-padding-inline));
 }
 .chips { flex-wrap: wrap; }
 /* Matched to Portfolio's own tab size, then both bumped one scale up
@@ -84,7 +91,7 @@
 .chip.chip {
   flex-shrink: 0;
   height: var(--space-40);
-  padding-inline: var(--space-16);
+  padding-inline: var(--chip-padding-inline, var(--space-16));
   /* Body size, like the Folio tabs and the attention cards' titles (2026-10-27, direct feedback; 16px before). */
   font-size: var(--text-14);
   border-radius: var(--radius-full);
@@ -111,11 +118,14 @@
    screen edges and its track restores the inset at the start, so the first card still lines up with the content and
    the shadow has room beside the cards too. */
 .cards:not(#\#):not(#\#):not(#\#) {
-  width: calc(100% + 2 * var(--space-16));
+  --cards-inset: var(--page-inset, var(--space-16));
+  /* The cards' contents, not their edges, on the text line (2026-11-08, Home's rule): ClickableCard's padding={4}. */
+  --cards-track-inset: calc(var(--cards-inset) - var(--space-16));
+  width: calc(100% + 2 * var(--cards-inset));
   max-width: none;
-  margin: calc(-1 * var(--carousel-shadow-room)) calc(-1 * var(--space-16));
+  margin: calc(-1 * var(--carousel-shadow-room)) calc(-1 * var(--cards-inset));
 }
 .cards > :first-child:not(#\#):not(#\#):not(#\#) {
-  padding: var(--carousel-shadow-room) var(--space-16);
-  scroll-padding-inline: var(--space-16);
+  padding: var(--carousel-shadow-room) var(--cards-track-inset);
+  scroll-padding-inline: var(--cards-track-inset);
 }

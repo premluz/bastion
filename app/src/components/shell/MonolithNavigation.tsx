@@ -55,6 +55,9 @@ export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, 
   const [actions, setActions] = useState<ReactNode>(null);
   const contextActions = context.kind === 'back' ? context.actions : undefined;
   useEffect(() => { if (contextActions) setActions(contextActions); }, [contextActions]);
+  // Once they have left they go for real, so the last page's actions do not linger, inert, for the rest of the session.
+  const actionsRef = useRef<HTMLDivElement>(null);
+  useExitAnimation(actionsRef, !contextActions && actions !== null, () => setActions(null));
   useEffect(() => {
     if (isComposerOpen || !isRoot) { setNavOpen(false); setActionsOpen(false); setIsClosing(false); }
   }, [isComposerOpen, isRoot]);
@@ -79,7 +82,7 @@ export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, 
           <button type="button" className={`${agentStyles.orb} ${styles.slot}`} aria-label="Open assistant"
             data-dock-cube="" data-cube-working={working} onClick={onOpen} />
         </div>
-        <div className={styles.contextActions} inert={!contextActions}>{actions}</div>
+        <div ref={actionsRef} className={styles.contextActions} inert={!contextActions}>{actions}</div>
         <span className={styles.leaves} inert={!isRoot} data-leave-order="1">
           <MonolithActionMenu isOpen={actionsOpen}
             onOpenChange={(open) => (open ? openMenu('actions') : close())}

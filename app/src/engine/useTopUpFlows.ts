@@ -8,6 +8,8 @@ const topUpKind: ScenarioKind<TopUpRequest, TopUpState, TopUpAction> = {
   apply: applyTopUpAction,
   tick: (state, now) => tickTopUp(state, now, topUpStepDurations),
   deadline: (state) => isTopUpWaiting(state) ? state.dueAt : null,
+  // Only a top-up paid from the Money balance takes from it; one paid in USDC leaves it as it was.
+  outflowCents: (state) => state.stage === 'sent' && state.source === 'money' ? state.amountCents : null,
 };
 
 type TopUpMessage = { id: number; topUpRequest?: TopUpRequest };

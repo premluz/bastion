@@ -18,7 +18,7 @@ export function useAssetDock(isBackInDock: boolean, otherwise: DockContext | und
   const requestClose = useAssetDetailStore((state) => state.requestClose);
   if (!isBackInDock || !detail || isClosing) return otherwise ?? ROOT_DOCK;
   return { kind: 'back', label: 'Back', onBack: requestClose,
-    actions: <AssetTradeActions assetId={detail.id} isOwned={Boolean(detail.position)} symbol={detail.symbol} volume={detail.volume} /> };
+    actions: <AssetTradeActions assetId={detail.id} isOwned={Boolean(detail.position)} symbol={detail.symbol} /> };
 }
 
 // The asset page over whatever page opened it (2026-11-06), from the store any asset list writes to. An id nothing can

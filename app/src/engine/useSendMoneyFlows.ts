@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { createSendState, applySendAction, type SendAction, type SendRequest, type SendState } from './sendMoneyState';
+import { createSendState, applySendAction, SEND_DEMO, type SendAction, type SendRequest, type SendState } from './sendMoneyState';
 import { sendOptions, sendReview, tickSend } from './sendMoneyScenes';
 import { useFlowRunner, type ScenarioKind } from './useFlowRunner';
 
@@ -8,6 +8,7 @@ const sendKind: ScenarioKind<SendRequest, SendState, SendAction> = {
   apply: (state, action, now) => applySendAction(state, action, now, sendReview.thinking[0]!.durationMs),
   tick: tickSend,
   deadline: (state) => state.stage === 'checking' || state.stage === 'moving' || state.stage === 'sending' ? state.dueAt : null,
+  outflowCents: (state) => state.stage === 'sent' ? state.amountCents + SEND_DEMO.feeCents : null,
 };
 
 type SendMessage = { id: number; sendRequest?: SendRequest };

@@ -1,12 +1,14 @@
 /* RollingText: a changed character rolls up out of its place as the new one rolls up into it; one only in the new text
    opens its room as it arrives, one only in the old closes its room as it leaves. Translate and fade, no clip: a clip
    would give the inline boxes a new baseline. The shift is a fraction of the text's own size, so it reads the same on a
-   caption and on a hero figure. */
+   caption and on a hero figure. Each digit also blurs as it leaves and comes into focus as it arrives (2026-11-09, direct
+   feedback: the same soft focus as the streamed text), by a fraction of its own size for the same reason. */
 .root {
   --roll-duration: var(--duration-320);
   --roll-ease: var(--ease-float);
   --roll-stagger: calc(var(--duration-120) / 4);
   --roll-shift: .6em;
+  --roll-blur: .12em;
 }
 .root [data-order='1'] { --roll-order: 1; }
 .root [data-order='2'] { --roll-order: 2; }
@@ -26,10 +28,10 @@
 .enter { grid-template-columns: minmax(0, 1fr); animation-name: roll-open; }
 .leave { grid-template-columns: minmax(0, 0fr); opacity: 0; animation-name: roll-close; }
 
-@keyframes roll-in { from { opacity: 0; translate: 0 var(--roll-shift); } }
-@keyframes roll-out { to { opacity: 0; translate: 0 calc(var(--roll-shift) * -1); } }
-@keyframes roll-open { from { grid-template-columns: minmax(0, 0fr); opacity: 0; translate: 0 var(--roll-shift); } }
+@keyframes roll-in { from { opacity: 0; translate: 0 var(--roll-shift); filter: blur(var(--roll-blur)); } }
+@keyframes roll-out { to { opacity: 0; translate: 0 calc(var(--roll-shift) * -1); filter: blur(var(--roll-blur)); } }
+@keyframes roll-open { from { grid-template-columns: minmax(0, 0fr); opacity: 0; translate: 0 var(--roll-shift); filter: blur(var(--roll-blur)); } }
 @keyframes roll-close {
   from { grid-template-columns: minmax(0, 1fr); opacity: 1; }
-  to { translate: 0 calc(var(--roll-shift) * -1); }
+  to { translate: 0 calc(var(--roll-shift) * -1); filter: blur(var(--roll-blur)); }
 }

@@ -179,6 +179,9 @@
      circle, ringed by a hairline. */
   --list-row-padding-inline: var(--space-8);
   --list-row-padding-block: var(--space-12);
+  /* A row is not a card (2026-11-08, direct feedback): its contents stay on the text line and its hover is a layer that
+     reaches past them by the row's top padding on every side, so it never moves the row. */
+  --list-row-hover-outset: var(--list-row-padding-block);
   --list-accessory-size: calc(var(--space-32) + var(--space-12));
   /* A merchant's logo inside that circle (2026-11-07): an icon's measure, so the mark has the circle's fill around it. */
   --list-logo-size: var(--space-24);
@@ -206,6 +209,10 @@
      breathing"): one inner inset for content panes — balance tiles, promo,
      stablecoin tiles, asset/activity rows — and a 24px section rhythm. */
   --shell-pane-inset: var(--space-24);
+  /* Home's two lines, on every page (2026-11-08, direct feedback: a universal rule): a pane stands one small step from
+     the screen's sides, and everything outside panes starts where a pane's contents do — its edge, inset and rim. */
+  --page-pane-edge: var(--space-8);
+  --page-inset: calc(var(--page-pane-edge) + var(--shell-pane-inset) + var(--shell-edge-width));
   /* Home's top texture (AssetsHomeHeader .root::before), served from
      app/public/images. */
   --home-texture: url('/images/bg-texture.jpg');

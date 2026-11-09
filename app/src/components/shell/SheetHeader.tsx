@@ -8,6 +8,8 @@ import styles from './Sheet.module.css';
 
 export interface SheetHeaderProps {
   title?: string;
+  /** The title as a state in progress: 'busy' shimmers until it changes, 'done' settles once, in the success colour. */
+  titleState?: 'busy' | 'done';
   // Left affordance — a modern sheet is either a drill-in (back arrow,
   // returns to a previous step within the same flow) or a standalone
   // presentation (close/X, dismisses the whole sheet). Never both: this
@@ -32,7 +34,7 @@ export interface SheetHeaderProps {
 // in a separate LayoutFooter) confirmed via Merlin research to have no
 // mobile/CTA-in-header precedent. This is Sheet's own header, built for
 // the mobile-native "leading control / title / trailing CTA" row.
-export function SheetHeader({ title, leading = 'none', onLeadingClick, trailing }: SheetHeaderProps) {
+export function SheetHeader({ title, titleState, leading = 'none', onLeadingClick, trailing }: SheetHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.headerSide}>
@@ -41,7 +43,8 @@ export function SheetHeader({ title, leading = 'none', onLeadingClick, trailing 
             icon={<Icon icon={leading === 'back' ? ArrowLeftIcon : XMarkIcon} size="lg" />} {...(onLeadingClick ? { onClick: onLeadingClick } : {})} />
         )}
       </div>
-      {title && <Heading level={1} type="display-3" className={styles.headerTitle}>{title}</Heading>}
+      {title && <Heading key={title} level={1} type="display-3" className={styles.headerTitle}
+        {...(titleState ? { 'data-title-state': titleState, 'aria-live': 'polite' as const } : {})}>{title}</Heading>}
       <div className={styles.headerSide} data-align="end">{trailing}</div>
     </header>
   );

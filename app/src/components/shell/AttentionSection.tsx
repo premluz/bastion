@@ -30,10 +30,10 @@ export interface AttentionSectionProps {
   /** The recent transactions in place of the insights, with the alert banner always shown (2026-11-07, direct request). */
   hasRecent?: boolean;
   /** The transactions' title: the full history. */
-  onOpenTransactions?: () => void;
+  onOpenTransactions: () => void;
 }
 
-export function AttentionSection({ queue, onSuggestion, onScenario, hasRecent = false, onOpenTransactions = () => {} }: AttentionSectionProps) {
+export function AttentionSection({ queue, onSuggestion, onScenario, hasRecent = false, onOpenTransactions }: AttentionSectionProps) {
   // Every card opens a sheet of choices (the question card) or a scenario in the assistant; loaded now, they are in the
   // first frame, so the sheet opens at its final height and the card travels to where the conversation really starts,
   // instead of both jumping when the code arrives (2026-10-26 and 2026-10-31, direct feedback).

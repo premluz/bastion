@@ -70,14 +70,6 @@
           "purpose": "Lumen Studio · INV-2041",
           "details": [
             {
-              "label": "Frequency",
-              "value": "One-time"
-            },
-            {
-              "label": "Date",
-              "value": "Today"
-            },
-            {
               "label": "Arrives",
               "value": "Today"
             },

@@ -31,6 +31,7 @@
      14px label (2026-09-13, direct feedback: "make nav item labels in this
      menu larger, 2 scales up") — 14 -> 16 -> 20. */
   --pill-menu-label-size: var(--text-16);
+  --pill-menu-active-fill: color-mix(in oklab, var(--accent-signal) 18%, var(--surface-selected));
   --pill-duration: var(--duration-200);
   --pill-ease: var(--motion-enter-ease);
   --pill-slide-duration: var(--duration-480);

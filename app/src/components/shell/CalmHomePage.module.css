@@ -1,3 +1,4 @@
+@import '../../theme/home-landing.css';
 /* The calm home (CalmHomePage.tsx; 2026-10-30, direct feedback): more air — 20 px side margins, 16 px between cards and
    between sections (2026-11-05, direct feedback: the vertical rhythm is the gap between Money and Investments) — and one weight for numbers (semibold), regular or medium for everything else. */
 .root {
@@ -36,16 +37,6 @@
   --carousel-bleed: var(--calm-inset);
   --carousel-gutter: var(--calm-card-edge);
 }
-/* The transaction rows are cards without a surface until hovered (2026-11-07, direct feedback): the alert card's edge,
-   corners and inset — its circle as far from the left as from the top and bottom — so each row's circle stands where the
-   alert's does. The alert is its circle and its inset (attention.css --attention-card-height), plus its rim. */
-.root[data-variant='recent'] [aria-label='Recent activity'] :global(.astryx-item):not(#\#):not(#\#):not(#\#):not(#\#) {
-  --activity-row-inset: calc((var(--attention-card-height) - var(--list-accessory-size)) / 2 + var(--shell-edge-width));
-  width: calc(100% + 2 * (var(--calm-inset) - var(--calm-card-edge)));
-  margin-inline: calc(var(--calm-card-edge) - var(--calm-inset));
-  padding: var(--activity-row-inset);
-  border-radius: var(--list-card-radius);
-}
 /* Between the two accounts, the same small step as from the screen's sides (2026-11-07, direct feedback); every other
    gap down the page keeps the vertical rhythm. The chevrons of the titles stand closer to them. */
 .root[data-variant='recent'] {
@@ -71,3 +62,36 @@
 .trend > * { inset: 0; }
 /* The trend's glow is positioned, so it would paint over the plain blocks after it; positioned too, they stay above it. */
 .root[data-variant='recent'] > :not(.total) { position: relative; }
+
+/* The landing (2026-11-09, direct feedback: a stagger in, the chart drawing; theme/home-landing.css): finer than the page's
+   own section rise (MobileFrame.module.css), which it replaces here — the figure, its trend drawing out from beside it,
+   each account, the alert, the title, then each row. Replays on every arrival, as every page's landing does. */
+@media (prefers-reduced-motion: no-preference) {
+  .root[data-variant='recent'] > :not(#\#) { animation: none; }
+  .root[data-variant='recent'] :is(.total > :first-child, .accounts > *, [aria-label='Attention'] [data-recede-step='3'] > *,
+    [aria-label='Recent activity'] > :first-child, [aria-label='Recent activity'] > :last-child > *) {
+    animation: home-landing-rise var(--home-landing-duration) var(--home-landing-ease) backwards;
+    animation-delay: calc(var(--home-landing-index, 0) * var(--home-landing-step));
+  }
+  .root[data-variant='recent'] :is(.accounts > *, [aria-label='Attention'] [data-recede-step='3'] > *) {
+    animation-name: home-landing-card;
+    animation-duration: var(--home-landing-card-duration);
+    animation-timing-function: var(--home-landing-card-ease);
+  }
+}
+.root[data-variant='recent'] .trend { --trend-draw-delay: var(--home-landing-step); }
+.root[data-variant='recent'] .accounts > :nth-child(1) { --home-landing-index: 2; }
+.root[data-variant='recent'] .accounts > :nth-child(2) { --home-landing-index: 3; }
+.root[data-variant='recent'] [aria-label='Attention'] [data-recede-step='3'] > * { --home-landing-index: 4; }
+.root[data-variant='recent'] [aria-label='Recent activity'] > :first-child { --home-landing-index: 5; }
+.root[data-variant='recent'] [aria-label='Recent activity'] > :last-child > :nth-child(1) { --home-landing-index: 6; }
+.root[data-variant='recent'] [aria-label='Recent activity'] > :last-child > :nth-child(2) { --home-landing-index: 7; }
+.root[data-variant='recent'] [aria-label='Recent activity'] > :last-child > :nth-child(3) { --home-landing-index: 8; }
+.root[data-variant='recent'] [aria-label='Recent activity'] > :last-child > :nth-child(4) { --home-landing-index: 9; }
+.root[data-variant='recent'] [aria-label='Recent activity'] > :last-child > :nth-child(n + 5) { --home-landing-index: 10; }
+@keyframes home-landing-rise {
+  from { opacity: 0; translate: 0 var(--home-landing-rise); filter: blur(var(--home-landing-blur)); }
+}
+@keyframes home-landing-card {
+  from { opacity: 0; translate: 0 var(--home-landing-rise); scale: var(--home-landing-card-scale); }
+}

@@ -1,5 +1,6 @@
 import { ShaderChunk } from 'three';
 import type { MaterialFamily } from '../../scene/materialFamilies';
+import { INNER_WALL_LIGHT } from './innerWallLight';
 
 /** Enabled, scattering distance, scattering gain, thickness contrast (model-space approximation). */
 export const REFERENCE_OPTICS: Record<MaterialFamily, readonly [number, number, number, number]> = {
@@ -25,6 +26,10 @@ export const REFERENCE_EMISSION = /* glsl */ `
 #ifdef BS_WALL
   const float bsWallRadiance = 0.62;
   totalEmissiveRadiance += uWall * bsWallRadiance * bsSource * bsWallBeam(vMonoPos);
+  // Every family fills its cut faces with the same steady inner glow as Current, not just the travelling edge.
+  float bsDeep = smoothstep(0.0, 0.22, bsDistance);
+  float bsClosed = mix(1.0, 0.6, uOpen);
+${INNER_WALL_LIGHT}
 #else
   const float bsDiffusionRange = 0.8;
   const float bsBodyGain = 0.4;

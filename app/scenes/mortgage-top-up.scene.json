@@ -93,7 +93,7 @@
         "id": "top-up-payment",
         "type": "payment-card",
         "props": {
-          "title": "Top up Mortgage account",
+          "title": "Top up account",
           "from": {
             "name": "Money",
             "icon": "wallet"

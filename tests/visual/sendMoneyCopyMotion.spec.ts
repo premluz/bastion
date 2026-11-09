@@ -31,12 +31,17 @@ test('funding choices have concise copy and custom funding stays unapproved', as
   await expect(flow).toHaveAttribute('data-send-stage', 'options');
 });
 
-test('inline sending ripples fit inside their route', async ({ page }) => {
+test('confirmation ripples release from the checkmark and fit inside their route', async ({ page }) => {
   await page.goto('/iframe.html?id=nodes-paymentcard--inline-pending&globals=theme:safe-one');
-  const fits = await page.locator('[data-payment-card="sending"]').evaluate((card) => {
-    const route = card.querySelector('[data-pending]');
+  const pendingRipples = await page.locator('[data-payment-card="sending"] [data-pending] > span').count();
+  // Pending route renders only the two party discs and the chevrons container (no ripples).
+  expect(pendingRipples).toBe(3);
+
+  await page.goto('/iframe.html?id=nodes-paymentcard--inline-result&globals=theme:safe-one');
+  const fits = await page.locator('[data-payment-card="sent"]').evaluate((card) => {
+    const route = card.querySelector('[aria-hidden="true"][data-success]');
     const ripple = route?.querySelector('span');
-    if (!(route instanceof HTMLElement) || !(ripple instanceof HTMLElement)) throw new Error('Pending route unavailable');
+    if (!(route instanceof HTMLElement) || !(ripple instanceof HTMLElement)) throw new Error('Success route unavailable');
     return ripple.offsetHeight <= route.clientHeight && ripple.offsetWidth <= route.clientWidth;
   });
   expect(fits).toBe(true);
@@ -70,7 +75,7 @@ test('transfer card shrinks smoothly into sending and stays settled on completio
   if (first === undefined || last === undefined) throw new Error('Payment card heights unavailable');
   expect(first).toBeGreaterThan(last);
   expect(heights.some((height) => height < first && height > last)).toBe(true);
-  await expect(flow.getByText('Transfer complete.', { exact: true })).toBeVisible();
+  await expect(flow.getByText('Transfer complete', { exact: true })).toBeVisible();
   const completed = flow.locator('[data-payment-card="sent"]');
   await expect(completed).toBeVisible();
   expect(await completed.evaluate((element, settledHeight) => Math.abs(element.getBoundingClientRect().height - settledHeight), last)).toBeLessThan(1);

@@ -20,6 +20,10 @@ const meta: Meta<typeof MobileFrame> = {
 export default meta;
 type Story = StoryObj<typeof MobileFrame>;
 
+// First in the file, so Storybook opens on it (2026-11-07, direct request: the default for dev and for the build); the
+// stories of one component keep their file order.
+// The same home with the dock's menus as a stack of round buttons and labels, no pane (2026-11-07, direct feedback).
+export const AttentionHomeMonolithRecentStackMenu: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith', homeContent: 'recent', menuVariant: 'stack' } };
 export const Default: Story = {};
 // Agent-first home (2026-10-09): assistant suggestions instead of the coin
 // list, and a sleeping orb dock that wakes in place.
@@ -32,8 +36,6 @@ export const AttentionHome: Story = { args: { homeVariant: 'attention' } };
 export const AttentionHomeMonolith: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith' } };
 // The monolith home with the alert banner shown, the recent transactions in place of the insights, and no promotion.
 export const AttentionHomeMonolithRecent: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith', homeContent: 'recent' } };
-// The same home with the dock's menus as a stack of round buttons and labels, no pane (2026-11-07, direct feedback).
-export const AttentionHomeMonolithRecentStackMenu: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith', homeContent: 'recent', menuVariant: 'stack' } };
 export const ClassicNavigation: Story = { args: { navigationVariant: 'classic' } };
 export const BuyEth: Story = { args: { initialPurchaseQuery: 'I want to buy ETH for $800.' } };
 export const AccountMenu: Story = { args: { initialAccountView: 'menu' } };

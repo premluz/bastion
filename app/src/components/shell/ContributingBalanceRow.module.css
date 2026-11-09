@@ -5,9 +5,11 @@
   display: flex;
   gap: var(--shell-card-gap);
   overflow-x: auto;
-  /* Reaches the screen's edges, the first card still on the content's edge (2026-11-04, direct feedback: not cut off). */
-  padding-inline: var(--pane-inset, 0px);
-  scroll-padding-inline: var(--pane-inset, 0px);
+  /* Reaches the screen's edges, the first card's contents on the text line (2026-11-04, direct feedback: not cut off;
+     2026-11-08: Home's rule). */
+  --balance-card-padding: var(--space-16);
+  padding-inline: calc(var(--pane-inset, 0px) - var(--balance-card-padding) - var(--shell-edge-width));
+  scroll-padding-inline: calc(var(--pane-inset, 0px) - var(--balance-card-padding) - var(--shell-edge-width));
   /* Room for the cards' outer shadow, which the scroll track would cut in a straight line; the negative margin
      gives it back, so the layout does not move. 0 unless a theme's cards cast one (shell.css, aura.css). */
   padding-block: var(--carousel-shadow-room);
@@ -30,7 +32,7 @@
   width: var(--explore-card-width);
   /* An Explore card's own height, which its logo and two text lines make (128); this one has less text, so it is set. */
   min-height: calc(var(--explore-card-min-height) + var(--space-32));
-  padding: var(--space-16);
+  padding: var(--balance-card-padding);
   /* Raised glass with a rim (shell.css --list-card-*, 2026-10-12). */
   border-radius: var(--list-card-radius);
   border: var(--shell-edge-width) solid;
@@ -43,8 +45,8 @@
 .logo {
   display: grid;
   place-items: center;
-  width: calc(var(--space-32) + var(--space-8));
-  height: calc(var(--space-32) + var(--space-8));
+  width: var(--list-accessory-size);
+  height: var(--list-accessory-size);
   flex-shrink: 0;
   font-size: var(--text-16);
 }

@@ -7,6 +7,7 @@
   display: flex;
   flex-direction: column;
   background: var(--surface-0);
+  overflow-x: hidden;
   overflow-y: auto;
   /* Grown out of the card it was opened from (2026-11-06, direct request with a trading app's references; it slid in
      from the right until then): anchored at that card's centre (assetLaunch.ts sets --launch-*; the screen's foot
@@ -33,11 +34,16 @@
 }
 .root[data-closing='true'] > * { animation: asset-page-content-out var(--duration-150) var(--motion-exit-ease) forwards; }
 @keyframes asset-page-rise { from { translate: 0 var(--space-32); scale: .92; } }
-@keyframes asset-page-backdrop { from { background-color: transparent; } }
+/* The background arrives and leaves by the page's own opacity, not its background-color (2026-11-09, direct feedback: on
+   the first open the text of the two pages mixed): colour animates on the main thread, which the first mount keeps busy,
+   while the content's opacity runs on the compositor, so the text came in over a background still stuck at clear. Both on
+   the compositor, they keep their order; the content's own fade still follows a beat behind, so the page under it is
+   covered before any text appears. */
+@keyframes asset-page-backdrop { from { opacity: 0; } }
 @keyframes asset-page-fade { from { opacity: 0; } }
 @keyframes asset-page-content-out { to { opacity: 0; } }
 @keyframes asset-page-out { to { translate: 0 var(--space-24); scale: .94; } }
-@keyframes asset-page-backdrop-out { to { background-color: transparent; } }
+@keyframes asset-page-backdrop-out { to { opacity: 0; } }
 
 /* The card the page grew from lifts a little as the page leaves it, and settles back as the page returns. */
 :global([data-asset-launch]) {
@@ -69,6 +75,8 @@
   /* The chart reaches the screen's edges by cancelling this inset (theme/bleed.module.css). */
   --pane-inset: var(--shell-inset);
 }
+/* The chart's central glow is positioned, so plain blocks after it are positioned too to stay above it. */
+.body > :not(.chartBlock) { position: relative; z-index: 1; }
 /* With the dock holding the way back and the trade actions, the page ends clear of it. */
 .root[data-back-in-dock] .body {
   padding-bottom: calc(var(--dock-context-button-size) + var(--pill-inset) * 2 + var(--shell-safe-area-bottom));
@@ -80,12 +88,83 @@
 .up { color: var(--delta-up); }
 .down { color: var(--delta-down); }
 
-/* The Investments chart's own arrangement (InvestmentsTab.module.css): the period as one small pill, right-aligned. */
-.chartBlock { display: flex; flex-direction: column; gap: var(--space-8); }
+/* The chart and its timeline switcher beneath it (2026-11-09, direct request with a trading app's reference). */
+.chartBlock { position: relative; display: flex; flex-direction: column; gap: var(--space-12); }
+.chartBlock > :not(.chartGlow) { position: relative; z-index: 1; }
 .periodTrigger { align-self: flex-end; margin-bottom: var(--space-8); border-radius: var(--radius-full); }
 
-.insight { display: flex; flex-direction: column; gap: var(--space-8); }
-.insightSource { display: inline-flex; align-items: center; gap: var(--space-4); }
+/* Central ambient haze illuminating the chart area in the trend's colour, after Home's top-right glow (TotalTrend.module.css),
+   layered behind the chart's own bottom gradient. It is light cast by the line itself, so it stays dark until the chart
+   mounts and rises from the left as the line draws across. */
+.chartGlow {
+  --trend-glow: var(--gain-glow);
+  position: absolute;
+  inset: -40% -25% -30%;
+  background: radial-gradient(closest-side at 50% 48%, var(--trend-glow), transparent);
+  opacity: calc(var(--tint-subtle) / 2);
+  filter: blur(var(--blur-64));
+  pointer-events: none;
+  transform-origin: 0% 50%;
+}
+.chartGlow[data-trend='down'] { --trend-glow: var(--delta-down); }
+@media (prefers-reduced-motion: no-preference) {
+  .chartGlow {
+    animation: asset-chart-glow var(--motion-chart-reveal-duration) var(--ease-float) var(--duration-200) backwards;
+  }
+}
+@keyframes asset-chart-glow {
+  from {
+    opacity: 0;
+    scale: .6 .85;
+  }
+}
+
+.timeline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.timelineItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: var(--space-32);
+  padding-inline: var(--space-12);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--face-ui);
+  font-size: var(--text-12);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-enter-duration) var(--motion-enter-ease),
+    color var(--motion-enter-duration) var(--motion-enter-ease),
+    scale var(--press-release-duration) var(--press-release-ease);
+}
+.timelineItem[aria-selected='true'] {
+  background: var(--surface-3);
+  color: var(--ink-primary);
+}
+@media (hover: hover) {
+  .timelineItem:not([aria-selected='true']):hover {
+    color: var(--tab-hover-ink);
+    scale: var(--press-hover-scale);
+  }
+}
+.liveDot {
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.insight { display: flex; flex-direction: column; gap: var(--space-8); margin-block-start: var(--space-16); }
+.insightSource { --color-text-secondary: var(--ink-muted); display: inline-flex; align-items: center; gap: var(--space-4); }
 
 /* Without the dock's room, the trade actions close the page, the dock's own row in miniature. */
 .tradeBar { display: flex; align-items: center; gap: var(--space-8); }

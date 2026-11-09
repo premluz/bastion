@@ -1,6 +1,13 @@
 /* The actions' kinds, a scrolling tab row between the list and the field (the references' own). */
 .kinds { flex: none; padding-inline: var(--shell-inset); }
 
+/* An action's circle (ActionLauncher): the icon in a tone on the same subtle tint as a person's initials
+   (HistoryItem.module.css .initials), in place of the grey. */
+.mark { --mark-tone: var(--accent-info); color: var(--mark-tone); background: color-mix(in oklch, var(--mark-tone) calc(var(--tint-subtle) * 100%), transparent); }
+.mark[data-tone='up'] { --mark-tone: var(--delta-up); }
+.mark[data-tone='alert'] { --mark-tone: var(--accent-alert); }
+.mark[data-tone='signal'] { --mark-tone: var(--accent-signal); }
+
 /* The amount step (ActionAmountStep): the amount and when it goes, the amount at --amount-entry-top — the confirmation
    puts its own there too, so it stays put between the two steps. */
 .amount {
@@ -17,6 +24,13 @@
   width: 100%;
   min-height: var(--dock-context-button-size);
   border-radius: var(--radius-full);
+}
+
+/* Its choices at a thumb's size (2026-11-08, direct feedback: the mobile pattern, not a desktop menu's rows). */
+.sourceItem:not(#\#):not(#\#):not(#\#) {
+  min-height: var(--dock-context-button-size);
+  padding-inline: var(--space-16);
+  align-items: center;
 }
 
 /* The confirmation page (ActionConfirmStep): its amount where the amount step's stood, the rest coming in under it. */

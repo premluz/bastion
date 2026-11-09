@@ -1,0 +1,28 @@
+/* The streaming edge (StreamingText.tsx; premlab's streaming-text, feather). Every run keeps its real text and only stops
+   PAINTING it via -webkit-text-fill-color (not color: transparent), so currentColor inside the edge's gradient still
+   resolves to the label's own ink, in every theme, and a selection still covers the whole sentence. */
+.root { white-space: pre-wrap; }
+
+/* Read by screen readers once, while the visible copy animates. */
+.assistive {
+  position: absolute;
+  width: var(--space-2);
+  height: var(--space-2);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.edge {
+  background-image: linear-gradient(to right, currentColor, transparent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* Tinted (the parameter): the newest glyphs take the tint on the way from ink to clear. The only variable meant to be
+   set from outside is --streaming-text-tint. */
+.edge[data-tint] {
+  background-image: linear-gradient(to right, currentColor, var(--streaming-text-tint, var(--accent-signal)) 55%, transparent);
+}
+
+.pending { -webkit-text-fill-color: transparent; }

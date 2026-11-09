@@ -26,6 +26,8 @@
     radial-gradient(130% 100% at 15% 0%, color-mix(in oklab, var(--accent-ok) 18%, transparent), transparent 70%),
     var(--approval-pane);
   --send-glow-done: radial-gradient(closest-side, color-mix(in oklab, var(--accent-ok) 22%, transparent), color-mix(in oklab, var(--accent-ok) 7%, transparent) 55%, transparent);
+  /* The card's momentary light on confirmation (PaymentCard): wide enough to wash the whole card from the check. */
+  --send-surface-glow-size: calc(var(--send-ripple-size) * 2);
   --send-color-duration: var(--duration-480);
   --send-chevron-period: calc(var(--duration-480) * 3);
   --send-chevron-step: var(--duration-200);
@@ -37,6 +39,8 @@
   --send-mark-size: calc(var(--space-64) + var(--space-16));
   --send-mark-from-scale: .4;
   --send-mark-glow: 0 0 var(--space-48) var(--send-ripple-color-done);
+  /* The check's halo at its brightest as the rings release, then back to --send-mark-glow. */
+  --send-mark-glow-flare: 0 0 var(--space-64) var(--space-16) var(--send-ripple-color-done);
   --send-check-size: 55%;
   --send-mark-delay: var(--duration-200);
   --send-mark-duration: var(--duration-550);
@@ -44,6 +48,7 @@
   --send-check-delay: var(--duration-480);
   --send-check-duration: var(--duration-320);
   --send-check-width: var(--space-2);
+  --send-ripple-delay: calc(var(--send-check-delay) + var(--send-check-duration));
   /* The page behind recedes less than the account menu's push, and
      straight back rather than off to the side. */
   --send-recede-scale: var(--shell-recede-scale);

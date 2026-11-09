@@ -29,6 +29,10 @@
   gap: var(--overlay-gap);
 }
 
+.fileInput {
+  display: none;
+}
+
 .wordmark {
   letter-spacing: var(--wordmark-tracking);
   padding-inline: var(--overlay-gap);

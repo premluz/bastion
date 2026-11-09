@@ -232,20 +232,21 @@ export function densifyForDisplay(series: PortfolioSeriesPoint[], seed: string, 
     const to = series[i + 1]!;
     result.push(from);
     const span = to.price - from.price;
-    // Noise scaled to this segment's own real move (never a fixed
-    // absolute wiggle) — a $5 week-over-week change gets proportionally
-    // small texture, a $500 one gets proportionally larger, rather than
-    // one magic-number amplitude misrepresenting either.
+    // Noise scaled to this segment's own real move, never a fixed absolute wiggle.
     const noiseScale = Math.max(Math.abs(span), Math.abs(from.price) * 0.01) * 0.35;
     const fromTime = new Date(from.t).getTime();
     const toTime = new Date(to.t).getTime();
-    // Smooth texture (2026-11-06, direct feedback: smoother lines): per segment, one swell and a smaller ripple, both zero
-    // at the two real points, instead of independent noise at every step, which drew a zigzag.
-    const swell = (random() - 0.5) * noiseScale * 2;
-    const ripple = (random() - 0.5) * noiseScale;
+    // A spline through the real points (2026-11-08, direct feedback with a reference: softer changes, not sharp): each
+    // segment leaves along its neighbours' slope (Catmull-Rom), so a turn rounds off instead of breaking at the real point,
+    // as a straight line plus per-segment ripples did (2026-11-06). One faint swell per segment keeps it from looking drawn.
+    const slopeFrom = (to.price - (series[i - 1] ?? from).price) / 2;
+    const slopeTo = ((series[i + 2] ?? to).price - from.price) / 2;
+    const swell = (random() - 0.5) * noiseScale * 0.5;
     for (let step = 1; step <= stepsBetween; step += 1) {
       const t = step / (stepsBetween + 1);
-      const interpolated = from.price + span * t + swell * Math.sin(Math.PI * t) + ripple * Math.sin(2 * Math.PI * t);
+      const hermite = (2 * t ** 3 - 3 * t ** 2 + 1) * from.price + (t ** 3 - 2 * t ** 2 + t) * slopeFrom
+        + (-2 * t ** 3 + 3 * t ** 2) * to.price + (t ** 3 - t ** 2) * slopeTo;
+      const interpolated = hermite + swell * Math.sin(Math.PI * t);
       // A real, valid interpolated TIMESTAMP (not a suffixed string) —
       // TrendChart's own axis logic (formatAxisLabel, granularityForPeriod,
       // unitLabel) all parse `t` as a real date; an invalid one would

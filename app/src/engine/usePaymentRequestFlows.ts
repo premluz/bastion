@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { applyPaymentRequestAction, createPaymentRequestState, isPaymentRequestWaiting, tickPaymentRequest,
+import { PAYMENT_REQUEST_DEMO, applyPaymentRequestAction, createPaymentRequestState, isPaymentRequestWaiting, tickPaymentRequest,
   type PaymentRequest, type PaymentRequestAction, type PaymentRequestState } from './paymentRequestState';
 import { paymentRequestStepDurations } from './paymentRequestScenes';
 import { useFlowRunner, type ScenarioKind } from './useFlowRunner';
@@ -9,6 +9,7 @@ const paymentRequestKind: ScenarioKind<PaymentRequest, PaymentRequestState, Paym
   apply: applyPaymentRequestAction,
   tick: (state, now) => tickPaymentRequest(state, now, paymentRequestStepDurations),
   deadline: (state) => isPaymentRequestWaiting(state) ? state.dueAt : null,
+  outflowCents: (state) => state.stage === 'sent' ? PAYMENT_REQUEST_DEMO.amountCents : null,
 };
 
 type PaymentRequestMessage = { id: number; paymentRequest?: PaymentRequest };

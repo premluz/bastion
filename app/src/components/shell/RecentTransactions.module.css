@@ -4,14 +4,17 @@
 }
 
 
-/* The shared list-row recipe (shell.css --list-row-*): every row rounded so its hover is its own shape. A page can move
-   the rows' edges out and their contents in (CalmHomePage.module.css). */
+/* The shared list-row recipe (shell.css --list-row-*): every row rounded so its hover is its own shape, the same rows and
+   spacing as Money's activity and Explore's assets (2026-11-08, direct feedback). */
 .rows {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
 }
 .rows :global(.astryx-item):not(#\#):not(#\#):not(#\#) {
   border-radius: var(--list-row-radius);
-  padding: var(--list-row-padding-block) var(--list-row-padding-inline);
+  width: calc(100% + 2 * var(--list-row-hover-outset));
+  margin-inline: calc(-1 * var(--list-row-hover-outset));
+  padding: var(--list-row-padding-block) var(--list-row-hover-outset);
 }
 .rows :global(.astryx-item):not(:hover):not(#\#):not(#\#):not(#\#) { background: transparent; }

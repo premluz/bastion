@@ -99,14 +99,6 @@
           "purpose": "Coffee",
           "details": [
             {
-              "label": "Frequency",
-              "value": "One-time"
-            },
-            {
-              "label": "Date",
-              "value": "Today"
-            },
-            {
               "label": "Arrives",
               "value": "Instantly"
             },

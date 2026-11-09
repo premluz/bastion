@@ -44,7 +44,7 @@ export function buildPaymentScene(state: SendState, presentation: PaymentCardPro
   const amount = funding ? dollars(state.amountCents + SEND_DEMO.feeCents - state.balanceCents)
     : state.stage === 'editing' ? state.draftAmount : dollars(state.amountCents);
   const title = funding ? state.funding === 'swap' ? 'Swap ETH to USDT' : 'Buy USDT with your card'
-    : state.stage === 'cancelled' ? 'Transfer cancelled' : `Transfer to ${name}`;
+    : state.stage === 'cancelled' ? 'Transfer cancelled' : 'Send money';
   const payment = sendReview.layout.children?.find((node) => node.id === 'payment');
   if (!payment) throw new Error('Send review scene is missing its payment card');
   return { ...sendReview, layout: { ...payment, props: { ...payment.props,

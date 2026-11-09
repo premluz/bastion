@@ -1,0 +1,19 @@
+/* The home's landing (2026-11-09, direct feedback: a stagger in, the chart drawing). CalmHomePage.module.css sets the
+   order; these are its pace. Overlapping arrivals rather than a queue: each part starts one step after the one above it
+   and is still settling when the next begins. The figure lands first, its trend draws out from beside it, the two
+   accounts follow on a soft spring (a slight overshoot, as a card with weight), then what needs the user, then the rows. */
+:root {
+  --home-landing-step: calc(var(--motion-assembly-stagger) * 1.5);
+  --home-landing-duration: var(--shell-page-enter-duration);
+  --home-landing-ease: var(--shell-page-enter-ease);
+  --home-landing-rise: var(--shell-page-enter-rise);
+  --home-landing-blur: var(--shell-page-enter-blur);
+  --home-landing-card-duration: var(--duration-550);
+  --home-landing-card-ease: var(--ease-spring-soft);
+  --home-landing-card-scale: .96;
+  /* The line is the payoff: slower than everything around it, and drawn at a pace the eye can follow — an even run with
+     soft ends (2026-11-09, direct feedback: on the expo-out --ease-float most of it appeared in the first tenth, under
+     the line's left fade, so it read as a fade rather than a draw). */
+  --home-landing-draw-duration: var(--duration-1600);
+  --home-landing-draw-ease: var(--ease-swell);
+}

@@ -23,7 +23,7 @@ const ACCOUNTS: Record<TopUpSource, PaymentParty> = { money: { name: 'Money', ic
  *  arrival and fee there, with more fields). A move between the user's own accounts lands at once and costs nothing;
  *  paying from USDC adds its conversion. */
 const topUpDetails = (source: TopUpSource, amountCents: number) => [
-  { label: 'Frequency', value: 'One-time' }, { label: 'Date', value: 'Today' }, { label: 'Arrives', value: 'Instantly' },
+  { label: 'Arrives', value: 'Instantly' },
   { label: 'Network fee', value: 'No fee' },
   ...(source === 'usdc' ? [{ label: 'Conversion', value: `${units(amountCents)} USDC → ${usd(amountCents)}` }] : []),
 ];

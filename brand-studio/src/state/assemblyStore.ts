@@ -14,6 +14,7 @@ interface AssemblyState {
   readonly replay: () => void;
   readonly scrub: (progress: number) => void;
   readonly setDuration: (seconds: number) => void;
+  readonly set: (patch: Partial<Pick<AssemblyState, 'progress' | 'playing' | 'direction' | 'duration'>>) => void;
   readonly advance: (deltaSeconds: number) => void;
 }
 
@@ -32,6 +33,10 @@ export const useAssembly = create<AssemblyState>((set, get) => ({
   replay: () => set({ progress: 0, direction: 1, playing: true }),
   scrub: (progress) => set({ progress: clamp01(progress), playing: false }),
   setDuration: (duration) => set({ duration }),
+  set: (patch) => set((s) => ({
+    ...patch,
+    progress: patch.progress !== undefined ? clamp01(patch.progress) : s.progress,
+  })),
   advance: (deltaSeconds) => {
     const { progress, direction, duration, playing } = get();
     if (!playing) return;

@@ -15,8 +15,7 @@ describe('mortgage top-up confirmation', () => {
     expect(props.from).toEqual({ name: 'Money', icon: 'wallet' });
     expect(props.to).toEqual({ name: 'Mortgage', icon: 'house' });
     expect(props.amount).toBe('190.00');
-    expect(props.details).toEqual([{ label: 'Frequency', value: 'One-time' }, { label: 'Date', value: 'Today' },
-      { label: 'Arrives', value: 'Instantly' }, { label: 'Network fee', value: 'No fee' }]);
+    expect(props.details).toEqual([{ label: 'Arrives', value: 'Instantly' }, { label: 'Network fee', value: 'No fee' }]);
   });
   it('from USDC, the details add the conversion', () => {
     const props = confirmation('usdc');

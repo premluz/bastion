@@ -2,10 +2,12 @@ import { useRef } from 'react';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { ChevronRightIcon, CurrencyDollarIcon, HomeIcon, WalletIcon } from '@heroicons/react/24/outline';
 import { RollingText } from '../trail/RollingText';
+import { StreamingText } from '../trail/StreamingText';
 import { PaymentTransferDetails } from './PaymentTransferDetails';
 import type { PaymentCardProps, PaymentParty } from '../../contracts/props/payment-card';
 import '../../theme/approval.css';
@@ -35,11 +37,6 @@ function TransferRoute({ from, to, isSuccess, isPending, inline }: {
 }) {
   return <div className={styles.route} data-success={isSuccess ? '' : undefined}
     data-pending={isPending ? '' : undefined} data-inline={inline ? '' : undefined} aria-hidden="true">
-    {isPending && <>
-      <span className={styles.ripple} />
-      <span className={styles.ripple} />
-      <span className={styles.ripple} />
-    </>}
     {(!isSuccess || inline) && <>
       <span className={styles.party} data-side="from"><span className={styles.disc}><PartyDisc party={from} /></span></span>
       <span className={styles.chevrons}>
@@ -49,18 +46,31 @@ function TransferRoute({ from, to, isSuccess, isPending, inline }: {
       </span>
       <span className={styles.party} data-side="to"><span className={styles.disc}><PartyDisc party={to} /></span></span>
     </>}
-    {isSuccess && <span className={styles.mark}>
-      <svg viewBox="0 0 24 24" className={styles.check}><path d="M6.5 12.5l3.5 3.5 7.5-8" pathLength={1} /></svg>
-    </span>}
+    {isSuccess && <>
+      <span className={styles.ripple} />
+      <span className={styles.ripple} />
+      <span className={styles.ripple} />
+      <span className={styles.mark}>
+        <svg viewBox="0 0 24 24" className={styles.check}><path d="M6.5 12.5l3.5 3.5 7.5-8" pathLength={1} /></svg>
+      </span>
+    </>}
   </div>;
 }
 
+// The action's name leads the card, a section's heading rather than a page's (2026-11-08, direct feedback), and becomes the send's progress (2026-11-08, direct feedback:
+// title, amount, the two ends, the details — the confirmation page's order).
+// The title and the result stream in on the composer's soft edge, tinted (2026-11-09, direct request: the rough mask it had
+// was not the same stream); "Sending…" keeps its shimmer, which a streamed edge would hide.
 function InlineStateLabel({ label, pending }: { label: string; pending: boolean }) {
-  return <div className={styles.inlineLabel}>
-    <Text key={label} type="body" weight="medium" role="status" className={styles.inlineLabelText} data-pending={pending ? '' : undefined}>
-      {label}
-    </Text>
+  return <div className={styles.inlineLabel} role="status">
+    {pending
+      ? <Heading key={label} level={3} className={styles.inlineLabelText} data-pending="">{label}</Heading>
+      : <Heading key={label} level={3} className={styles.inlineLabelStream}><StreamingText text={label} tinted /></Heading>}
   </div>;
+}
+
+function Amount({ amount, page }: { amount: string; page: boolean }) {
+  return <Text type="display-1" className={`${heroBalanceStyles.heroAmount}${page ? ` ${styles.pageAmount}` : ''}`} hasTabularNumbers display="block">${amount}</Text>;
 }
 
 // Each end's name, always (2026-11-07, direct feedback), and what the transfer does to it, centred under its disc. Once the transfer lands the caption rolls to
@@ -101,7 +111,7 @@ export function PaymentCard(props: PaymentCardProps) {
   const editing = props.mode === 'editing';
   const success = props.mode === 'sent';
   const pending = props.mode === 'sending';
-  const inlineLabel = pending ? 'Sending…' : success ? 'Transfer complete.' : props.title;
+  const inlineLabel = pending ? 'Sending…' : success ? 'Transfer complete' : props.title;
   const from = props.from ?? CURRENT_ACCOUNT;
   const detailRows = [{ label: 'From', value: from.name }, { label: 'To', value: props.to.name }, ...props.details,
     ...(props.purpose ? [{ label: 'Note', value: props.purpose }] : [])];
@@ -113,13 +123,18 @@ export function PaymentCard(props: PaymentCardProps) {
           onChange={(value) => root.current?.setAttribute('data-payment-amount', value)} /></div>
         <div data-payment-field="purpose"><TextInput label="Payment note" value={props.purpose}
           onChange={(value) => root.current?.setAttribute('data-payment-purpose', value)} /></div>
-      </div> : <>
+      </div> : inline ? <>
+        <InlineStateLabel label={inlineLabel} pending={pending} />
+        <div className={styles.inlineAmount}><Amount amount={props.amount} page={false} /></div>
+        <TransferRoute from={from} to={props.to} isSuccess={success} isPending={pending} inline />
+        <PartyCaptions from={from} to={props.to} isLanded={success} />
+        <div className={styles.summary}><PaymentTransferDetails rows={detailRows} isOpen={false} /></div>
+      </> : <>
         <TransferRoute from={from} to={props.to} isSuccess={success} isPending={playsInline && pending} inline={playsInline} />
         <PartyCaptions from={from} to={props.to} isLanded={success} />
-        {/* A page's title is its header's; only the send's progress takes this line. */}
-        {(inline || (page && (pending || success))) && <InlineStateLabel label={inlineLabel} pending={pending} />}
+        {/* A page's title and its send's progress are its header's (ActionConfirmStep). */}
         <div className={styles.summary}>
-          <Text type="display-1" className={`${heroBalanceStyles.heroAmount}${page ? ` ${styles.pageAmount}` : ''}`} hasTabularNumbers display="block">${props.amount}</Text>
+          <Amount amount={props.amount} page={page} />
           <PaymentTransferDetails rows={detailRows} isOpen={page} />
         </div>
       </>}

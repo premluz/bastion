@@ -31,7 +31,7 @@ export interface AgentTask {
 // The attention home's queue (2026-10-23, direct feedback with a mock): what needs the
 // user, most pressing first. Simulated, like every balance in this prototype.
 export const ATTENTION_ITEMS: AttentionItem[] = [
-  { id: 'mortgage', kind: 'due', eyebrow: 'Due today', title: 'Mortgage due today: $190 short', action: 'Top up →',
+  { id: 'mortgage', kind: 'due', eyebrow: 'Due today', title: 'Mortgage due today: $190 short', action: 'Top up',
     detail: '$190 needed for today’s repayment.', question: 'How would you like to cover this?', task: 'Topping up mortgage account', scenario: 'mortgage-top-up',
     options: [{ value: 'money', label: 'Transfer from Money' }, { value: 'investments', label: 'Transfer from investments' },
       { value: 'external', label: 'Use external account' }] },

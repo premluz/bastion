@@ -8,5 +8,7 @@
 .list section > div { gap: 0; }
 .list :global(.astryx-item):not(#\#):not(#\#):not(#\#) {
   border-radius: var(--list-row-radius);
-  padding: var(--list-row-padding-block) var(--list-row-padding-inline);
+  width: calc(100% + 2 * var(--list-row-hover-outset));
+  margin-inline: calc(-1 * var(--list-row-hover-outset));
+  padding: var(--list-row-padding-block) var(--list-row-hover-outset);
 }

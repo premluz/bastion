@@ -33,6 +33,7 @@ export function IntelligenceSection() {
   const intel = useStudio((s) => s.intelligence);
   const setIntel = useStudio((s) => s.setIntelligence);
   const resetLight = useStudio((s) => s.resetLight);
+  const setMode = useStudio((s) => s.setMode);
 
   return (
     <Collapsible trigger={<SectionTitle title="Internal intelligence" />} defaultIsOpen>
@@ -43,7 +44,7 @@ export function IntelligenceSection() {
           layout="fill"
           value={intel.mode}
           onChange={(value) => {
-            if (isMode(value)) setIntel({ mode: value });
+            if (isMode(value)) setMode(value);
           }}
         >
           {MODES.map((mode) => (

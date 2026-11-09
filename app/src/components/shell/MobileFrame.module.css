@@ -58,7 +58,7 @@
 
 .headerEnd { display: flex; justify-content: flex-end; }
 /* A ghost button has no edge of its own — Astryx paints inset highlight/shade lines on it. */
-.headerEnd button:not(#\#):not(#\#):not(#\#) { box-shadow: none; border: 0; }
+.headerEnd button:global(.ghost):not(#\#):not(#\#):not(#\#) { box-shadow: none; border: 0; }
 .header > :last-child {
   flex: 1;
   min-width: 0;
@@ -364,9 +364,7 @@
 /* The recent-transactions home (2026-11-07): its cards stand one small step from the screen's sides, and everything outside
    them, the greeting included, starts where their contents do (CalmHomePage.module.css). The greeting has 4 px of its own. */
 .phone[data-home-content='recent'] {
-  --calm-card-edge: var(--space-8);
-  --calm-flush-inset: calc(var(--calm-card-edge) + var(--shell-pane-inset) + var(--shell-edge-width));
+  --calm-card-edge: var(--page-pane-edge);
+  --calm-flush-inset: var(--page-inset);
 }
-.phone[data-home-content='recent'] .header { padding-inline: calc(var(--calm-flush-inset) - var(--space-4)); }
-/* The bell's glyph, not its 48 px button, ends on the content's line, as the avatar's circle begins on it. */
-.phone[data-home-content='recent'] .header { padding-inline-end: calc(var(--calm-flush-inset) - (var(--shell-control-size) - var(--space-20)) / 2); }
+.phone[data-home-content='recent'] .header { padding-inline: calc(var(--calm-flush-inset) - var(--space-4)) var(--calm-flush-inset); }

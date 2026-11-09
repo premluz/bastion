@@ -48,14 +48,11 @@
 .ripple {
   width: var(--send-ripple-size);
   height: var(--send-ripple-size);
-  border: var(--shell-edge-width) solid var(--send-ripple-color);
+  border: var(--shell-edge-width) solid var(--send-ripple-color-done);
   border-radius: var(--radius-full);
   opacity: 0;
-  animation: send-ripple var(--send-ripple-period) var(--ease-decel) infinite;
-  transition: border-color var(--send-color-duration) var(--motion-enter-ease);
+  animation: none;
 }
-.ripple + .ripple { animation-delay: calc(var(--send-ripple-period) / -3); }
-.ripple + .ripple + .ripple { animation-delay: calc(var(--send-ripple-period) / -1.5); }
 
 .lane { display: flex; align-items: center; }
 
@@ -94,6 +91,8 @@
 .chevron + .chevron + .chevron { animation-delay: calc(var(--send-chevron-step) * 2); }
 
 .mark {
+  position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: var(--send-mark-size);
@@ -125,7 +124,15 @@
    name where they start, so reduced motion simply lands on the result. */
 .layout[data-phase='success'] .glow { opacity: 0; }
 .layout[data-phase='success'] .glowDone { opacity: 1; }
-.layout[data-phase='success'] .ripple { opacity: 0; animation: none; }
+.layout[data-phase='success'] .ripple {
+  animation: send-ripple var(--send-ripple-period) var(--ease-decel) var(--send-ripple-delay) infinite;
+}
+.layout[data-phase='success'] .ripple + .ripple {
+  animation-delay: calc(var(--send-ripple-delay) + var(--send-ripple-period) / 3);
+}
+.layout[data-phase='success'] .ripple + .ripple + .ripple {
+  animation-delay: calc(var(--send-ripple-delay) + var(--send-ripple-period) * 2 / 3);
+}
 .layout[data-phase='success'] .chevrons { opacity: 0; }
 .layout[data-phase='success'] .party { scale: var(--send-mark-from-scale); opacity: 0; }
 .layout[data-phase='success'] .party[data-side='from'] { translate: calc((var(--send-lane-width) + var(--send-avatar-size)) / 2) 0; }
@@ -153,7 +160,7 @@
 @keyframes send-check-draw { from { stroke-dashoffset: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ripple, .chevron, .layout[data-phase='success'] .mark, .layout[data-phase='success'] .check path { animation: none; }
-  .ripple { opacity: var(--send-chevron-rest); scale: var(--send-ripple-rest-scale); }
+  .ripple, .chevron, .layout[data-phase='success'] .ripple, .layout[data-phase='success'] .mark, .layout[data-phase='success'] .check path { animation: none; }
+  .layout[data-phase='success'] .ripple { opacity: var(--send-chevron-rest); scale: var(--send-ripple-rest-scale); }
   .party, .chevrons, .glow, .glowDone { transition: none; }
 }

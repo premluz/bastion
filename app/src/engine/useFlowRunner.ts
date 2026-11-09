@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useBalanceStore } from './stores/balanceStore';
 
 // One scenario's behaviour, as pure functions (2026-10-09): the runner below
 // owns the per-message state, the timers and dispatch for any scenario.
@@ -8,6 +9,9 @@ export interface ScenarioKind<R, S, A> {
   tick: (state: S, now: number) => S;
   /** When the state next changes on its own, or null while it waits on the user. */
   deadline: (state: S) => number | null;
+  /** What the flow has taken out of the Money balance once it has landed, in cents, or null while it has not (or never
+   *  will). Recorded once per flow, so the home can roll its figures down by it (stores/balanceStore.ts). */
+  outflowCents?: (state: S) => number | null;
 }
 
 // Runs every message's flow of one scenario kind side by side, so one thread
@@ -31,6 +35,17 @@ export function useFlowRunner<R, S, A>(requests: readonly { id: number; request?
     )), Math.max(0, Math.min(...deadlines) - Date.now()));
     return () => clearTimeout(timer);
   }, [flows, kind]);
+  const recorded = useRef(new Set<number>());
+  const recordOutflow = useBalanceStore((state) => state.recordOutflow);
+  useEffect(() => {
+    if (!kind.outflowCents) return;
+    for (const [id, state] of Object.entries(flows)) {
+      const cents = kind.outflowCents(state);
+      if (cents === null || recorded.current.has(Number(id))) continue;
+      recorded.current.add(Number(id));
+      recordOutflow(cents);
+    }
+  }, [flows, kind, recordOutflow]);
   const dispatch = (id: number, action: A) => setFlows((current) => {
     const state = current[id];
     return state === undefined ? current : { ...current, [id]: kind.apply(state, action, Date.now()) };

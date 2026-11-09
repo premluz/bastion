@@ -55,8 +55,10 @@
   --chat-sweep-color-1: color-mix(in oklab, var(--accent-signal) 45%, var(--surface-0));
   --chat-sweep-color-2: color-mix(in oklab, var(--accent-signal) 25%, var(--surface-0));
   --chat-sweep-color-3: oklch(.93 .17 100);
-  --chat-sweep-color-4: oklch(.87 .19 145);
-  --chat-sweep-color-5: oklch(.86 .12 205);
+  /* The wake's far end is the accent again, with a touch of violet between (2026-11-09, direct feedback: no green at the
+     bottom, accent instead, perhaps some purple); the yellow in the middle stays. */
+  --chat-sweep-color-4: color-mix(in oklab, var(--prism-violet) 55%, var(--accent-signal));
+  --chat-sweep-color-5: color-mix(in oklab, var(--accent-signal) 70%, var(--surface-0));
   /* How much the hue drifts across the dome, so one side of the rim is green and the other pink. */
   --chat-sweep-hue-spread: .5;
   /* What is still ahead of the wave: blurred by this much, dimmed toward the page colour by this fraction (the phone

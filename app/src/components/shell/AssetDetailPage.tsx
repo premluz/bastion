@@ -72,15 +72,15 @@ export function AssetDetailPage({ detail, isClosing, onCloseRequest, onClose, is
             id === 'swap' ? { assetId: detail.id, side: 'pay' } : { assetId: detail.id })} />
         </>}
         {detail.insight && <section className={styles.insight} aria-label="Assistant's take">
-          <Text type="body">{detail.insight}</Text>
+          <Text type="body" color="secondary">{detail.insight}</Text>
           <Text type="supporting" color="secondary" className={styles.insightSource}>
-            <Icon icon={SparklesIcon} size="sm" /> From market insights · simulated
+            <Icon icon={SparklesIcon} size="sm" /> Market insight
           </Text>
         </section>}
         <AssetMarketCard stats={detail.stats} about={detail.about} />
         {history.length > 0 && <section aria-label="History"><SectionHeading title="History" /><ActivityGroups entries={history} /></section>}
         {!isBackInDock && <div className={styles.tradeBar}>
-          <AssetTradeActions assetId={detail.id} isOwned={Boolean(detail.position)} symbol={detail.symbol} volume={detail.volume} />
+          <AssetTradeActions assetId={detail.id} isOwned={Boolean(detail.position)} symbol={detail.symbol} />
         </div>}
       </div>
     </div>

@@ -13,6 +13,8 @@ const FRAMING = 0.6;
 export interface MonolithOrbProps {
   /** The assistant is working: the light inside turns up and moves across the body. */
   working?: boolean;
+  /** Chat is open but the assistant is not acting: the waking state. `working` takes precedence. */
+  waking?: boolean;
   assembly?: AssemblyClock;
   className?: string;
 }
@@ -21,7 +23,8 @@ export interface MonolithOrbProps {
 // direct request: "bottom right AI orb so we'll have our monument there", then "there wouldn't be
 // anything underneath it": no disc or oval, the monolith sits straight on the page). It fills its
 // parent and the parent sets the size, like ContainedOrb.
-export function MonolithOrb({ working = false, className, assembly }: MonolithOrbProps) {
+export function MonolithOrb({ working = false, waking = false, className, assembly }: MonolithOrbProps) {
+  const mood: MonolithOrbMood = working ? 'working' : waking ? 'landing' : 'rest';
   const host = useRef<HTMLSpanElement>(null);
   const appearance = useMonolithAppearance(host);
   const animation = assembly === undefined ? {} : { assembly, cubeAssembly: true };
@@ -30,7 +33,7 @@ export function MonolithOrb({ working = false, className, assembly }: MonolithOr
       {appearance !== null && (
         <span className={styles.bleed}>
           <Suspense fallback={null}>
-            <MonolithCanvas mood={working ? 'working' : 'rest'} appearance={appearance} framing={FRAMING} turnWithDock {...animation} />
+            <MonolithCanvas mood={mood} appearance={appearance} framing={FRAMING} turnWithDock {...animation} />
           </Suspense>
         </span>
       )}

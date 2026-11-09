@@ -15,7 +15,12 @@ const isDigit = (char: string | undefined): char is string => char !== undefined
 
 /** Where a count up to `value` starts, in cents. */
 export function countUpStart(value: number): number {
-  return Math.round(value * (1 - COUNT_SPAN) * 100) / 100;
+  return Math.round(countUpFrom(value) * 100) / 100;
+}
+
+/** Where a count up to `value` starts, unrounded: a price below a dollar carries its digits past the cents. */
+export function countUpFrom(value: number): number {
+  return value * (1 - COUNT_SPAN);
 }
 
 /** The reels that turn `from` into `to`, or null when the two do not line up digit for digit (a different length or a

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
-import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
+import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu';
 import { amountText, amountValue, pressKey } from '../../engine/amountInput';
 import type { Account } from '../../engine/actions';
 import { CURRENT_ACCOUNT, sourceAccounts, type ActionDraft } from '../../engine/actionDrafts';
@@ -30,13 +30,14 @@ export function ActionAmountStep({ draft, initial, onReview, onBack }: {
   return <FlowStep header={{ title: draft.title, leading: 'back', onLeadingClick: onBack }}
     footer={<>
       {!draft.from && <DropdownMenu button={{ label: `From ${from.name} · ${usd(from.balance)}`, variant: 'secondary', className: styles.source }}
-        items={sourceAccounts().map((account) => ({ label: `${account.name} · ${usd(account.balance)}`, onClick: () => setFrom(account) }))} />}
+        >{sourceAccounts().map((account) => <DropdownMenuItem key={account.name} className={styles.sourceItem ?? ''}
+          label={`${account.name} · ${usd(account.balance)}`} onClick={() => setFrom(account)} />)}</DropdownMenu>}
       <AmountKeypad onKey={(key) => setAmount((current) => pressKey(current, key, CENTS))} />
       <Button label="Review" variant="primary" className={moneyStyles.primary} isDisabled={value <= 0 || isOver} onClick={() => onReview(value, from)} />
     </>}>
     <div className={styles.amount}>
       <AmountDisplay amount={amount} prefix="$" caption={isOver ? `More than ${source}’s ${usd(limit)}` : `Available: ${usd(limit)}`} />
-      <Badge label="Today · One-time" variant="neutral" />
+      <Badge label="Today" variant="neutral" />
     </div>
   </FlowStep>;
 }

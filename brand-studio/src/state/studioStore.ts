@@ -1,27 +1,25 @@
-import { DEFAULT_SETTINGS, MONOLITH_ORB_STATES, WEB_LIGHT_DEFAULT, type Appearance, type IntelligenceSettings, type MaterialParams, type VariantId } from '@bastion/monolith';
+import { WEB_LIGHT_DEFAULT, monolithOrbStateForMode, type IntelligenceMode, type Appearance, type IntelligenceSettings, type MaterialParams, type VariantId } from '@bastion/monolith';
 import { create } from 'zustand';
 
-const STUDIO_CUT_LIGHT = 0.82;
-const STUDIO_BODY_LIGHT = 0.52;
-const STUDIO_MATERIAL = { ...DEFAULT_SETTINGS.material, cornerRadius: 0, cutLight: STUDIO_CUT_LIGHT, bodyLight: STUDIO_BODY_LIGHT };
-
 export type StudioPreset = 'light' | 'dark' | 'web-light' | 'web-dark';
+
+export type StudioSettingsPatch = Partial<{
+  readonly preset: StudioPreset;
+  readonly variant: VariantId;
+  readonly appearance: Appearance;
+  readonly material: MaterialParams;
+  readonly intelligence: IntelligenceSettings;
+  readonly autoRotate: boolean;
+  readonly rotationSpeed: number;
+}>;
 
 function profileSettings(preset: StudioPreset): {
   appearance: Appearance;
   material: MaterialParams;
   intelligence: IntelligenceSettings;
 } {
-  if (preset === 'light' || preset === 'dark') {
-    return { appearance: preset, material: STUDIO_MATERIAL, intelligence: DEFAULT_SETTINGS.intelligence };
-  }
-  if (preset === 'web-light') return { appearance: 'light', ...WEB_LIGHT_DEFAULT };
-  const state = MONOLITH_ORB_STATES.rest;
-  return {
-    appearance: 'dark',
-    material: { ...DEFAULT_SETTINGS.material, ...state.material },
-    intelligence: { ...DEFAULT_SETTINGS.intelligence, ...state.intelligence },
-  };
+  const appearance: Appearance = preset === 'light' || preset === 'web-light' ? 'light' : 'dark';
+  return { appearance, ...WEB_LIGHT_DEFAULT };
 }
 
 export type { Appearance, GlowMode, IntelligenceSettings, MaterialParams } from '@bastion/monolith';
@@ -39,18 +37,18 @@ interface StudioState {
   readonly setAppearance: (appearance: Appearance) => void;
   readonly setMaterial: (patch: Partial<MaterialParams>) => void;
   readonly setIntelligence: (patch: Partial<IntelligenceSettings>) => void;
+  /** Loads the full app state this intelligence mode stands for: dormant = rest, awakening = waking, thinking = active. */
+  readonly setMode: (mode: IntelligenceMode) => void;
   readonly resetLight: () => void;
   readonly setAutoRotate: (autoRotate: boolean) => void;
   readonly setRotationSpeed: (speed: number) => void;
+  readonly applySettings: (patch: StudioSettingsPatch) => void;
 }
 
 export const useStudio = create<StudioState>((set) => ({
   preset: 'dark',
   variant: 'step-angle',
-  appearance: 'dark',
-  // The studio opens lit through (2026-10-27, direct feedback: the cube felt too solid); the component's own default is 0.
-  material: STUDIO_MATERIAL,
-  intelligence: DEFAULT_SETTINGS.intelligence,
+  ...profileSettings('dark'),
   autoRotate: false,
   rotationSpeed: 0.6,
   setVariant: (variant) => set({ variant }),
@@ -61,7 +59,9 @@ export const useStudio = create<StudioState>((set) => ({
   }),
   setMaterial: (patch) => set((s) => ({ material: { ...s.material, ...patch } })),
   setIntelligence: (patch) => set((s) => ({ intelligence: { ...s.intelligence, ...patch } })),
-  resetLight: () => set((state) => profileSettings(state.preset)),
+  setMode: (mode) => set(monolithOrbStateForMode(mode)),
+  resetLight: () => set((state) => monolithOrbStateForMode(state.intelligence.mode)),
   setAutoRotate: (autoRotate) => set({ autoRotate }),
   setRotationSpeed: (rotationSpeed) => set({ rotationSpeed }),
+  applySettings: (patch) => set(patch),
 }));

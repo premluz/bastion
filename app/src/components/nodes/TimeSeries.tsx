@@ -52,7 +52,8 @@ export function TimeSeries({
   xTicks,
   xTickFormatter,
   airy,
-}: TimeSeriesProps & { xTicks?: string[]; xTickFormatter?: (value: string, index: number) => string; airy?: boolean }) {
+  hideXAxis,
+}: TimeSeriesProps & { xTicks?: string[]; xTickFormatter?: (value: string, index: number) => string; airy?: boolean; hideXAxis?: boolean }) {
   const gradientId = useId();
   // Read once per mount, not per-render — the theme value doesn't change
   // mid-render, and this is a real (if cheap) DOM style read. See
@@ -134,6 +135,7 @@ export function TimeSeries({
             {...(xTicks ? { xTicks } : {})}
             {...(xTickFormatter ? { xTickFormatter } : {})}
             {...(airy ? { airy } : {})}
+            {...(hideXAxis ? { hideXAxis } : {})}
           />
           <Tooltip content={TokenTooltip} cursor={{ stroke: 'var(--edge)' }} />
 
@@ -160,6 +162,7 @@ export function TimeSeries({
               name={primary.label}
               stroke="var(--accent-signal)"
               strokeWidth={2}
+              strokeLinecap="round"
               fill={`url(#${gradientId})`}
               dot={false}
               isAnimationActive={!!bleed}

@@ -28,9 +28,9 @@ import { startSubtleCents } from './engine/stores/subtleCentsStore';
 // (CLAUDE.md §2.1). Theme is set statically on <html> in index.html
 // (data-theme="bastion"); every other registered theme stays loaded so a
 // theme switch remains a pure attribute change.
-// The deployed app opens on the attention home with the Bastion monolith, matching
-// Shell/MobileFrame's AttentionHomeMonolith story; the assets home stays available
-// as MobileFrame's default for Storybook.
+// The deployed app opens on the attention home with the Bastion monolith, the recent transactions and the stack menu,
+// matching Shell/MobileFrame's AttentionHomeMonolithRecentStackMenu story (2026-11-07, direct request); the assets home
+// stays available as MobileFrame's default for Storybook.
 startAppearance();
 startTooltips();
 startSafeAreaPadding();
@@ -39,6 +39,6 @@ const root = document.getElementById('root');
 if (!root) throw new Error('index.html is missing its #root mount point.');
 createRoot(root).render(
   <StrictMode>
-    <MobileFrame homeVariant="attention" orbVariant="monolith" />
+    <MobileFrame homeVariant="attention" orbVariant="monolith" homeContent="recent" menuVariant="stack" />
   </StrictMode>,
 );

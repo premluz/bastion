@@ -44,10 +44,11 @@
   transition-timing-function: var(--motion-enter-ease);
 }
 .landing[data-open]:not([data-away]) .welcome { transition-delay: var(--glow-landing-text-delay); }
-.landing[data-open]:not([data-away]) .list > :nth-child(1) { transition-delay: var(--glow-landing-list-delay); }
-.landing[data-open]:not([data-away]) .list > :nth-child(2) { transition-delay: calc(var(--glow-landing-list-delay) + var(--glow-landing-list-stagger)); }
-.landing[data-open]:not([data-away]) .list > :nth-child(3) { transition-delay: calc(var(--glow-landing-list-delay) + var(--glow-landing-list-stagger) * 2); }
-.landing[data-open]:not([data-away]) .list > :nth-child(4) { transition-delay: calc(var(--glow-landing-list-delay) + var(--glow-landing-list-stagger) * 3); }
+/* Bottom row first, then upward (2026-11-08, direct feedback): the row nearest the thumb arrives first. */
+.landing[data-open]:not([data-away]) .list > :nth-child(4) { transition-delay: var(--glow-landing-list-delay); }
+.landing[data-open]:not([data-away]) .list > :nth-child(3) { transition-delay: calc(var(--glow-landing-list-delay) + var(--glow-landing-list-stagger)); }
+.landing[data-open]:not([data-away]) .list > :nth-child(2) { transition-delay: calc(var(--glow-landing-list-delay) + var(--glow-landing-list-stagger) * 2); }
+.landing[data-open]:not([data-away]) .list > :nth-child(1) { transition-delay: calc(var(--glow-landing-list-delay) + var(--glow-landing-list-stagger) * 3); }
 .landing[data-open]:not([data-away]) .list { pointer-events: auto; }
 
 .landing[data-away] .welcome, .landing[data-away] .list {

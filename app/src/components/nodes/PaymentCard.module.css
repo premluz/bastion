@@ -9,9 +9,12 @@
 /* No clipping here: the success mark's glow must fall off into the card,
    which clips at its own rounded edge (2026-10-06: a hard cut-off showed). */
 .route { position: relative; place-items: center; min-height: calc(var(--space-64) * 2); }
-.ripple { position: absolute; place-self: center; width: calc(var(--space-64) * 2 - var(--space-16)); height: calc(var(--space-64) * 2 - var(--space-16)); border: var(--shell-edge-width) solid var(--send-ripple-color); border-radius: var(--radius-full); opacity: 0; animation: payment-ripple var(--send-ripple-period) var(--ease-decel) infinite; }
-.ripple + .ripple { animation-delay: calc(var(--send-ripple-period) / -3); }
-.ripple + .ripple + .ripple { animation-delay: calc(var(--send-ripple-period) / -1.5); }
+/* The card lights up once as the rings release (2026-11-09, direct feedback): a green glow expands from the check over
+   the card's surface and fades — momentary, it does not stay. */
+.route[data-success]::before { content: ''; position: absolute; place-self: center; width: var(--send-surface-glow-size); height: var(--send-surface-glow-size); border-radius: var(--radius-full); background: var(--send-glow-done); pointer-events: none; opacity: 0; animation: payment-card-glow var(--send-ripple-period) var(--ease-decel) var(--send-ripple-delay); }
+.ripple { position: absolute; place-self: center; width: calc(var(--space-64) * 2 - var(--space-16)); height: calc(var(--space-64) * 2 - var(--space-16)); border: var(--shell-edge-width) solid var(--send-ripple-color-done); border-radius: var(--radius-full); opacity: 0; animation: payment-ripple var(--send-ripple-period) var(--ease-decel) var(--send-ripple-delay) infinite; }
+.ripple + .ripple { animation-delay: calc(var(--send-ripple-delay) + var(--send-ripple-period) / 3); }
+.ripple + .ripple + .ripple { animation-delay: calc(var(--send-ripple-delay) + var(--send-ripple-period) * 2 / 3); }
 .party { position: relative; z-index: 1; display: grid; place-items: center; justify-self: stretch; transition: translate var(--send-converge-duration) var(--send-converge-ease), scale var(--send-converge-duration) var(--send-converge-ease), opacity var(--send-converge-duration) var(--send-converge-ease); }
 .disc { display: grid; place-items: center; width: var(--send-avatar-size); height: var(--send-avatar-size); border-radius: var(--radius-full); background: var(--surface-2); color: var(--ink-primary); }
 .accountIcon { width: var(--space-32); height: var(--space-32); }
@@ -26,7 +29,7 @@
 /* Each end meets the other at the lane's centre: half its own column, plus half the lane. */
 .route[data-inline][data-success] .party[data-side='from'] { translate: calc(50% + var(--send-lane-width) / 2) 0; }
 .route[data-inline][data-success] .party[data-side='to'] { translate: calc(-50% - var(--send-lane-width) / 2) 0; }
-.route[data-inline][data-success] .mark { animation: payment-mark-in var(--send-mark-duration) var(--send-mark-ease) var(--send-mark-delay) backwards; }
+.route[data-inline][data-success] .mark { animation: payment-mark-in var(--send-mark-duration) var(--send-mark-ease) var(--send-mark-delay) backwards, payment-mark-flare var(--send-ripple-period) var(--ease-decel) var(--send-ripple-delay); }
 .check { width: var(--send-check-size); height: var(--send-check-size); }
 .check path { fill: none; stroke: var(--surface-0); stroke-width: var(--send-check-width); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .route[data-inline][data-success] .check path { animation: payment-check-draw var(--send-check-duration) var(--ease-decel) var(--send-check-delay) backwards; }
@@ -37,10 +40,15 @@
 .ends { transition: opacity var(--send-converge-duration) var(--send-converge-ease); }
 .root:has(.route[data-inline][data-success]) .ends { opacity: 0; }
 .end[data-side='to'] { grid-column: 3; }
-.inlineLabel { display: flex; justify-content: center; padding: var(--space-24) var(--space-16) 0; }
-.inlineLabelText { display: inline-block; background-image: linear-gradient(90deg, var(--ink-primary) 0%, var(--ink-primary) 35%, var(--payment-label-highlight, var(--accent-signal)) 50%, var(--ink-primary) 65%, var(--ink-primary) 100%); background-size: 250% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; animation: payment-label-reveal var(--duration-480) var(--ease-standard) both, payment-label-shimmer var(--duration-480) linear both; }
-.root[data-payment-card='sent'] .inlineLabelText { --payment-label-highlight: var(--accent-ok); }
-.inlineLabelText[data-pending] { animation: payment-label-reveal var(--duration-480) var(--ease-standard) both, payment-label-shimmer var(--motion-shimmer-duration) linear infinite; }
+.inlineLabel { display: flex; justify-content: center; padding: var(--space-24) var(--space-16) 0; text-align: center; }
+.inlineAmount { padding: var(--space-24) var(--space-16) 0; text-align: center; }
+/* Inline, the two ends sit a lane apart at the centre rather than out at the card's edges, and title, amount, names,
+   details and buttons breathe a step wider apart (2026-11-08, direct feedback). */
+.root[data-presentation='inline'] { --payment-end: max-content; }
+.root[data-presentation='inline'] .summary { padding-block: var(--space-32) var(--space-16); }
+.inlineLabelText { display: inline-block; background-image: linear-gradient(90deg, var(--ink-primary) 0%, var(--ink-primary) 35%, var(--payment-label-highlight, var(--accent-signal)) 50%, var(--ink-primary) 65%, var(--ink-primary) 100%); background-size: 250% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; animation: payment-label-shimmer var(--motion-shimmer-duration) linear infinite; }
+.inlineLabelStream { display: inline-block; --streaming-text-tint: var(--payment-label-highlight, var(--accent-signal)); }
+.root[data-payment-card='sent'] .inlineLabelStream { --payment-label-highlight: var(--accent-ok); }
 /* Title, amount and the details' line one rhythm apart (2026-11-07, direct feedback), and the line as close to the
    buttons as to the amount: the summary keeps no space of its own under it, the buttons' row brings its own. */
 .summary { display: grid; gap: var(--space-16); padding: var(--space-16) var(--space-16) 0; text-align: center;
@@ -90,6 +98,12 @@
 .actions .chip { border-radius: var(--radius-full); min-height: var(--space-48); padding-inline: var(--space-24); }
 
 @keyframes payment-ripple {
+  from { scale: var(--send-ripple-rest-scale); opacity: 0; }
+  25% { opacity: 1; }
+  to { scale: 1; opacity: 0; }
+}
+
+@keyframes payment-card-glow {
   from { scale: var(--send-ripple-from-scale); opacity: 0; }
   25% { opacity: 1; }
   to { scale: 1; opacity: 0; }
@@ -101,12 +115,8 @@
 }
 
 @keyframes payment-mark-in { from { opacity: 0; scale: var(--send-mark-from-scale); } }
+@keyframes payment-mark-flare { 15% { box-shadow: var(--send-mark-glow-flare); } }
 @keyframes payment-check-draw { from { stroke-dashoffset: 1; } }
-
-@keyframes payment-label-reveal {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
-}
 
 @keyframes payment-label-shimmer {
   from { background-position: 100% 0; }
@@ -114,7 +124,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ripple, .chevron, .mark, .check path, .inlineLabelText { animation: none; }
+  .route[data-success]::before, .ripple, .chevron, .mark, .check path, .inlineLabelText { animation: none; }
   .root[data-presentation='page'] :is(.route, .ends, .detailsOpen) { animation: none; }
   .party, .chevrons, .actionsViewport, .ends { transition: none; }
   .details > div:not(#\#):not(#\#):not(#\#), .details > button[aria-expanded='true'] + div:not(#\#):not(#\#):not(#\#) { transition: none; }
@@ -139,7 +149,6 @@
 .root[data-presentation='page'] .pageAmount { order: 0; }
 .root[data-presentation='page'] .route { order: 1; margin-block-start: var(--space-16); }
 .root[data-presentation='page'] .ends { order: 2; }
-.root[data-presentation='page'] .inlineLabel { order: 3; }
 .root[data-presentation='page'] .detailsOpen { order: 4; margin-block-start: var(--space-24); padding-inline: var(--space-16); }
 .root[data-presentation='page'] :is(.route, .ends, .detailsOpen) {
   animation: payment-page-in var(--duration-480) var(--ease-float) backwards;

@@ -42,14 +42,20 @@ export function tradeDraft(side: 'buy' | 'sell', asset: AssetDetail): ActionDraf
     : { title: `Sell ${asset.symbol}`, kind: 'sell', to: partyOf(CURRENT_ACCOUNT), from: coin, fixedLimit: asset.position?.value ?? 0, asset };
 }
 
+/** The confirmation's title: the action's own name, as banking apps title it; the two discs under it say who and where. */
+export function actionName(draft: ActionDraft): string {
+  if (draft.kind === 'pay') return draft.payee?.kind === 'biller' ? 'Pay bill' : 'Send money';
+  if (draft.kind === 'transfer') return 'Transfer money';
+  return draft.title;
+}
+
 /** The confirmation's "Transfer details" rows after From and To, for `amount` dollars. */
 export function draftDetails(draft: ActionDraft, amount: number): { label: string; value: string }[] {
-  const once = [{ label: 'Frequency', value: 'One-time' }, { label: 'Date', value: 'Today' }];
   if (draft.asset && (draft.kind === 'buy' || draft.kind === 'sell')) {
     return [{ label: 'Order', value: 'Market' }, { label: 'Price', value: usd(draft.asset.price) },
       { label: draft.kind === 'buy' ? 'You get' : 'You sell', value: `≈ ${quantity(amount / draft.asset.price, draft.asset.symbol)}` },
       { label: 'Fee', value: 'No fee' }];
   }
   const arrives = draft.payee?.kind === 'biller' ? 'Within 1 business day' : 'Instantly';
-  return [...once, { label: 'Arrives', value: arrives }, { label: 'Network fee', value: 'No fee' }];
+  return [{ label: 'Arrives', value: arrives }, { label: 'Network fee', value: 'No fee' }];
 }

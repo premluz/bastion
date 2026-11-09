@@ -297,6 +297,7 @@ export function TrendChart({
   activePeriod: controlledPeriod,
   onPeriodChange,
   airy,
+  hideXAxis,
 }: TrendChartProps & {
   activePeriod?: TrendChartProps['periods'][number];
   onPeriodChange?: (period: TrendChartProps['periods'][number]) => void;
@@ -304,6 +305,7 @@ export function TrendChart({
   // outside the plot, and the bottom glow falls off softly past the chart
   // instead of ending on a clipped edge.
   airy?: boolean;
+  hideXAxis?: boolean;
 }) {
   const isControlled = controlledPeriod !== undefined && onPeriodChange !== undefined;
   const [internalPeriod, setInternalPeriod] = useState(periods.at(-1) ?? DEFAULT_PERIOD);
@@ -430,6 +432,7 @@ export function TrendChart({
             xTicks={xTicks}
             xTickFormatter={xTickFormatter}
             {...(airy ? { airy } : {})}
+            {...(hideXAxis ? { hideXAxis } : {})}
           />
         </div>
       </div>

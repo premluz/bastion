@@ -144,7 +144,31 @@
   text-align: center;
 }
 
+/* A title that is a progress (2026-11-08, direct feedback: Confirm becomes Sending…, animated, then Transfer complete): it
+   is drawn in as it arrives, and while busy a light runs across it, as the payment card's own label did. */
+.headerTitle[data-title-state] {
+  background-image: linear-gradient(90deg, var(--ink-primary) 0%, var(--ink-primary) 35%, var(--sheet-title-highlight, var(--accent-signal)) 50%, var(--ink-primary) 65%, var(--ink-primary) 100%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: sheet-title-reveal var(--duration-480) var(--ease-standard) both, sheet-title-shimmer var(--duration-480) linear both;
+}
+.headerTitle[data-title-state='busy'] {
+  animation: sheet-title-reveal var(--duration-480) var(--ease-standard) both, sheet-title-shimmer var(--motion-shimmer-duration) linear infinite;
+}
+.headerTitle[data-title-state='done'] { --sheet-title-highlight: var(--accent-ok); }
+@keyframes sheet-title-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes sheet-title-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .headerTitle[data-title-state] { animation: none; clip-path: none; background-image: none; color: var(--ink-primary); }
   .scrim { animation: none; }
   .sheet { transition: none; }
 }

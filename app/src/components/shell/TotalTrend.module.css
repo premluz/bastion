@@ -1,22 +1,53 @@
+@import '../../theme/home-landing.css';
 /* TotalTrend.tsx: laid over the total's row from the page (CalmHomePage.module.css places it). */
 .root {
   --trend-color: var(--delta-up);
   --trend-glow: var(--gain-glow);
+  /* The charts' own line weight (TimeSeries draws 2px), not a hairline (2026-11-08, direct feedback: the same weight as the
+     Investments and asset pages). */
+  --trend-line-width: var(--space-2);
   position: absolute;
   pointer-events: none;
 }
 .root[data-trend='down'] { --trend-color: var(--delta-down); --trend-glow: var(--delta-down); }
 
-/* A wide, soft haze behind the line, reaching down behind the cards (their glass blurs it further). */
-.glow {
-  position: absolute;
-  inset: -40% -20% -80% -30%;
-  background: radial-gradient(closest-side, var(--trend-glow), transparent);
-  opacity: var(--tint-strong);
-  filter: blur(var(--blur-64));
+/* One clock for the draw (2026-11-09, direct feedback: the line draws and its glow comes in with it): 0 → 1 as the line
+   runs out, and both the line's clip and the glow's reveal are computed from it, so they cannot drift apart. */
+@property --trend-reveal { syntax: '<number>'; inherits: true; initial-value: 1; }
+/* Where the glow's soft edge stands, as a share of the glow's box: the line spans 32–72% of it (the box reaches 80% of
+   the line's width out to the left, 70% to the right), so the edge follows the tip from just behind the start to just
+   past the end over the first 90% of the draw, then sweeps clear of the box as the line settles. */
+.root {
+  --trend-glow-edge: calc(.28 + .533 * min(var(--trend-reveal), .9) + 4.9 * max(0, var(--trend-reveal) - .9));
 }
 
-/* The line fades in from the left, so it seems to rise out of the page rather than start at a point. */
+/* A wide, soft haze behind the line, reaching down behind the cards (their glass blurs it further) and up into the
+   screen's top corner (2026-11-08, direct feedback: the light should lead to the top of the page, not only sit around
+   the chart). Its brightest part sits up in the corner and it spreads wider, so the same light falls off softer and
+   reaches further (same day, direct feedback). */
+.glow {
+  position: absolute;
+  /* The box reaches well below the light (2026-11-09, direct feedback: a hard horizontal cut under the chart): the
+     blur's spill past the box's bottom was being cut off, measured with and without the mask. The ellipse keeps its
+     former size and centre (it was closest-side of a box ending at -100%), now as explicit shares of the taller box. */
+  inset: -340% -70% -300% -80%;
+  background: radial-gradient(27.9% 30.6% at 72% 42.4%, var(--trend-glow), transparent);
+  opacity: calc(var(--tint-strong) * var(--trend-reveal));
+  filter: blur(var(--blur-64));
+  /* A soft-edged reveal: the image is four times the box with its edge band at 45–55% (0.4 of the box wide), so
+     position p puts the edge's centre at (2 − 3p) of the box, and the image always reaches well past the box on both
+     sides. Earlier (200%) the image started 25% into the box at rest and no-repeat left everything before it masked —
+     a hard vertical cut — and the mask also clipped the blur at the box's bottom (2026-11-09, direct feedback). Now it
+     tiles vertically and no-clip lets the blur's overflow through. */
+  mask-image: linear-gradient(to right, black 45%, transparent 55%);
+  mask-size: 400% 100%;
+  mask-repeat: repeat-y;
+  mask-clip: no-clip;
+  mask-position: calc((2 - var(--trend-glow-edge)) / 3 * 100%) 0;
+}
+
+/* The line fades in from the left, so it seems to rise out of the page rather than start at a point. Its clip runs out
+   with the reveal; the other sides reach past the box so the stroke's round caps are never cut. */
 .line {
   position: relative;
   display: block;
@@ -24,11 +55,18 @@
   height: 100%;
   overflow: visible;
   mask-image: linear-gradient(to right, transparent, black 35%);
+  clip-path: inset(-50% calc((1 - var(--trend-reveal)) * 102% - 2%) -50% -50%);
 }
 .line path {
   fill: none;
   stroke: var(--trend-color);
-  stroke-width: var(--shell-edge-width);
+  stroke-width: var(--trend-line-width);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* The page that holds it says when (--trend-draw-delay, CalmHomePage.module.css) and how (theme/home-landing.css). */
+@media (prefers-reduced-motion: no-preference) {
+  .root { animation: trend-reveal var(--home-landing-draw-duration) var(--home-landing-draw-ease) var(--trend-draw-delay, 0s) backwards; }
+}
+@keyframes trend-reveal { from { --trend-reveal: 0; } }

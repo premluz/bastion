@@ -9,6 +9,7 @@ import { ActivityGroups } from './ActivityGroups';
 import { InvestmentsTab } from './InvestmentsTab';
 import { MONEY_HISTORY } from './moneyHistoryData';
 import { MONEY_PLACEHOLDER } from './moneySummary';
+import { afterOutflow, useBalanceStore } from '../../engine/stores/balanceStore';
 import { EarningBadge } from './EarningBadge';
 import { BalanceTotal } from './BalanceTotal';
 import { SectionHeading } from '../nodes/SectionHeading';
@@ -64,6 +65,8 @@ const WALLET_TAB_ITEMS = [
 
 export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true }: MoneyPageProps) {
   const [isHidden, setIsHidden] = useState(false);
+  // Less what the transfers have sent (stores/balanceStore.ts), so it matches the home's Money card.
+  const moneyTotal = afterOutflow(MONEY_PLACEHOLDER.value, useBalanceStore((state) => state.outflowCents));
   return (
     <div className={styles.root}>
       {showTabSwitch && <div className={styles.tabRow}>
@@ -80,7 +83,7 @@ export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true }
       {tab === 'money' ? (
         <>
           <div className={styles.balanceBlock}>
-            <BalanceTotal label="Money total" value={MONEY_PLACEHOLDER.value} isHidden={isHidden} onToggleHidden={() => setIsHidden((value) => !value)} level={1} />
+            <BalanceTotal label="Money total" value={moneyTotal} isHidden={isHidden} onToggleHidden={() => setIsHidden((value) => !value)} level={1} />
             <EarningBadge rate={MONEY_PLACEHOLDER.earningRate} />
           </div>
           <ContributingBalanceRow balances={CONTRIBUTING_BALANCES} isMasked={isHidden} />

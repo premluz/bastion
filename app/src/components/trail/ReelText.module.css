@@ -3,11 +3,13 @@
    but one of its cells (its own height less a line), so its length need not be known here. The figure's digit, in flow,
    sizes the window and is the text read aloud; it is invisible while the column covers it. Transform only, off the main
    thread (animate skill: CSS animation for motion that must stay smooth while the page loads). The leftmost reel starts
-   first and the next ones a beat apart, so the figure settles from the left while the last digit is still spinning. */
+   first and the next ones a beat apart, so the figure settles from the left while the last digit is still spinning. The column
+   starts blurred, as a fast reel is, and comes into focus as it lands (2026-11-09, direct feedback). */
 .root {
   --reel-duration: calc(var(--duration-480) + var(--duration-320));
   --reel-ease: var(--ease-float);
   --reel-stagger: calc(var(--duration-120) / 3);
+  --reel-blur: .1em;
 }
 .root [data-order='0'] { --reel-order: 0; }
 .root [data-order='1'] { --reel-order: 1; }
@@ -33,7 +35,7 @@
 }
 .cell { display: block; height: 1lh; }
 
-@keyframes reel-turn { from { translate: 0 calc(100% - 1lh); } }
+@keyframes reel-turn { from { translate: 0 calc(100% - 1lh); filter: blur(var(--reel-blur)); } }
 
 /* Reduced motion: MoneyText shows the figure as plain text and never mounts the reels (this is the safety net). */
 @media (prefers-reduced-motion: reduce) {

@@ -1723,3 +1723,36 @@ Direct feedback: light mode needs a more near-white main background. bastion-lig
 ## 2026-11-05 — Promotion banner: square patches in the bottom corners (direct feedback)
 - Cause: the carousel's scroll track clips what overflows it, so the card's outer shadow (`--card-light`) was cut in a straight line at the card's bottom edge, leaving shadow in the rounded corners. Fix: `PromoCarousel.module.css`, `card` variant: the track gets `--carousel-shadow-room` as block padding, returned by an equal negative margin (as the `edge` variant does). Not sideways: room there shows the next slide beside the card (tried, reverted); the shadow is still cut faintly at the card's left and right edges.
 - Checked in the real app (Chromium, pastel): the banner's corners are clean, layout unchanged. Same patches did not reproduce on the Investments card in Chromium or Playwright WebKit (Storybook and app); the report was from a device/desktop capture, so that one is unresolved.
+
+## 2026-11-09 — Brand Studio: Export & import settings (direct request)
+- Added `Import settings` and `Export settings` buttons to the Brand Studio header (`brand-studio/src/ui/ExportControls.tsx`, `brand-studio/src/ui/overlay.module.css`) alongside `Export PNG` and `Export SVG`.
+- New `brand-studio/src/state/settingsFile.ts` serialises and restores the full studio snapshot (`page`, `preset`, `appearance`, `variant`, `material`, `intelligence`, `camera`, `assembly`, `cube`, `fractal`) as formatted JSON (`bastion-{page}[-{variant}]-{appearance}-settings-{timestamp}.json`), with strict runtime validation and support for partial snapshots.
+- `studioStore.ts` (`applySettings`) and `assemblyStore.ts` (`set`) gain batch update actions so importing settings applies cleanly across pages without profile-switch resets clobbering tuned values.
+- Gates: `pnpm --filter brand-studio build` (`tsc -b && vite build`), `pnpm test`, `pnpm --filter @bastion/monolith test` (179/179).
+
+## 2026-11-09 — Confirmation route: chevrons only while sending, rings released from the checkmark afterwards (direct feedback)
+- `PaymentCard.tsx` / `PaymentCard.module.css` and `SendingScreen.module.css` (`theme/sending.css`): removed the expanding ripple rings from the pending/processing state so only the chevrons animate between the avatars; on confirmation (`isSuccess` / `data-phase='success'`), the three rings render in `--send-ripple-color-done` and release outward from the checkmark after it draws (`--send-ripple-delay: calc(var(--send-check-delay) + var(--send-check-duration))`, staggered by one-third of `--send-ripple-period`).
+- Updated `tests/visual/sendMoneyCopyMotion.spec.ts` to assert no ripples in pending and route-fitting ripples on confirmation.
+
+## 2026-11-09 — Navigation menu active item: slight accent tint (direct feedback)
+- `theme/pill-navigation.css`, `MonolithNavMenu.module.css`, `PillNavigation.module.css`: added `--pill-menu-active-fill: color-mix(in oklab, var(--accent-signal) 18%, var(--surface-selected))` so the active menu item (`[aria-current='page']`) carries a slight warm accent tint instead of plain grey (`--surface-selected`), and in stack mode `.circle` retains its glass sheen and picks up `--glass-edge-accent` on its border box.
+
+
+## 2026-11-09 — Asset detail page chart glow: reduced intensity and tied to line-draw animation (direct feedback)
+- `AssetPriceChart.tsx`: passed `quiet` to `<TrendChart>` so `TrendChart`'s built-in `glowStyles.bottom` pseudo-element does not double up with `AssetDetailPage`'s `.chartGlow` and the SVG area gradient.
+- `AssetDetailPage.module.css`: reduced `.chartGlow` spread (`inset: -40% -25% -30%`, was `-60% -35% -40%`) and halved its opacity (`calc(var(--tint-subtle) / 2)`), anchored at `transform-origin: 0% 50%` with `@keyframes asset-chart-glow` (`opacity: 0; scale: .6 .85` → rest over `var(--motion-chart-reveal-duration)` with a `var(--duration-200)` delay and `backwards` fill) so the glow stays hidden until the chart begins drawing and blooms outward from the left with the line.
+
+## 2026-11-09 — Confirmation: the card lights up for a moment as the rings release (direct feedback)
+- `PaymentCard.module.css`: on success the route's `::before` is a green radial glow (`--send-glow-done`, sized `--send-surface-glow-size` = 2 × `--send-ripple-size`) that expands from the check over the card surface and fades out, played once (`payment-card-glow`, `--send-ripple-period` from `--send-ripple-delay`, the same moment as the first ring); clipped by the card's rounded edge. The check's own halo flares at the same time (`payment-mark-flare` → `--send-mark-glow-flare`, then back to `--send-mark-glow`). Reduced motion: no glow, no flare.
+- `theme/sending.css`: new `--send-surface-glow-size`, `--send-mark-glow-flare`. SendingScreen (fullscreen) untouched.
+- Gates: tsc exit 0; token lint only the two pre-existing offenders. Not checked visually.
+
+## 2026-11-09 — Home trend: a visible draw, its glow swept in with it (direct feedback)
+- The draw already existed (clip-path wipe) but read as a fade: on `--ease-float` (expo-out) ~60% of the line appeared in the first tenth of the 1.6s, mostly under the line's own 35% left fade. `theme/home-landing.css`: `--home-landing-draw-ease` → `--ease-swell` (even run, soft ends).
+- `TotalTrend.module.css`: the glow no longer just fades up uniformly; a soft-edged mask (`linear-gradient` 40–60%, `mask-size: 200%`) sweeps left → right on the line's clock and curve (`trend-light`: opacity 0 + `mask-position: 80%` → rest `-25%`), so the light only exists where the line has reached. Reduced motion: static, fully shown.
+- Gates: token lint only the two pre-existing offenders. Not checked visually (no Storybook running).
+
+## 2026-11-09 — Home trend draw: the real cause (direct feedback: "still not draws")
+- Measured in Chromium on the app (paused Web Animations): `@keyframes trend-draw { from { clip-path: inset(0 100% 0 0) } }` animated toward the base `clip-path: none`, and inset → none does not interpolate — it stayed fully clipped until the midpoint and then popped in whole. The ease change in the previous entry was not the cause.
+- `TotalTrend.module.css` now runs one registered number, `--trend-reveal` (`@property`, initial 1), 0 → 1 on `.root` (`--home-landing-draw-duration` / `-ease`, `--trend-draw-delay`). The line's clip is always an inset computed from it (block/start sides out at −50% so the round caps are never cut, end −2% at rest); the glow's mask edge (`--trend-glow-edge`) follows the line's tip over the first 90% (the line spans 32–72% of the glow box), then sweeps clear, and its opacity scales with it. Line and glow cannot drift apart.
+- Verified (app on vite, Chromium, paused at 0/400/800/1200/1700ms): reveal 0 → .04 → .34 → .88 → 1, clip and mask follow; screenshots: at 800ms a partly drawn line with no glow yet, at rest full line and glow. Token lint: only the two pre-existing offenders.

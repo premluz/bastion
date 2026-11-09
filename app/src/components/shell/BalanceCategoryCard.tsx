@@ -4,7 +4,7 @@ import { TrendDelta } from '../nodes/TrendDelta';
 import { SectionHeading } from '../nodes/SectionHeading';
 import { MoneyText } from '../trail/MoneyText';
 import { countUpStart } from '../trail/countUp';
-import { formatUsd } from './BalanceTotal';
+import { formatSignedAmount, formatUsd } from './BalanceTotal';
 import { EarningBadge } from './EarningBadge';
 import glowStyles from '../../theme/glow.module.css';
 import pressStyles from '../../theme/press.module.css';
@@ -24,6 +24,8 @@ interface BalanceCategoryCardProps {
   isMasked?: boolean;
   /** The label as a section title with a chevron (SectionHeading), the whole card being its link (2026-11-07, direct feedback). */
   hasChevron?: boolean;
+  /** The figure to roll from as the card lands, when it has changed since it was last shown (a transfer); else it counts up. */
+  countFrom?: number | undefined;
   onClick?: () => void;
 }
 
@@ -38,7 +40,7 @@ interface BalanceCategoryCardProps {
 // className/padding/onClick actually apply as a real interactive
 // surface (confirmed earlier this session Card spreads ...props,
 // unlike RadioList).
-export function BalanceCategoryCard({ label, value, changeAbs, changePercent, earningRate, glow = false, isMasked = false, hasChevron = false, onClick }: BalanceCategoryCardProps) {
+export function BalanceCategoryCard({ label, value, changeAbs, changePercent, earningRate, glow = false, isMasked = false, hasChevron = false, countFrom, onClick }: BalanceCategoryCardProps) {
   const isUp = changeAbs >= 0;
   // The balance counts up to itself as the home lands (MoneyText's countFrom), like the total above it.
   const text = formatUsd(value);
@@ -53,11 +55,11 @@ export function BalanceCategoryCard({ label, value, changeAbs, changePercent, ea
         </Text>}
       </div>
       <Text type="large" weight="medium" hasTabularNumbers className={styles.value}>
-        <MoneyText text={isMasked ? '••••••' : text} {...(isMasked ? {} : { countFrom: formatUsd(countUpStart(value)) })} />
+        <MoneyText text={isMasked ? '••••••' : text} {...(isMasked ? {} : { countFrom: formatUsd(countFrom ?? countUpStart(value)) })} />
       </Text>
       {earningRate !== undefined ? <EarningBadge rate={earningRate} /> : <div className={styles.changeRow}>
         <Text type="supporting" hasTabularNumbers className={isUp ? styles.deltaUp : styles.deltaDown}>
-          <MoneyText text={`${isUp ? '+' : ''}${changeAbs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
+          <MoneyText text={formatSignedAmount(changeAbs)} />
         </Text>
         <TrendDelta value={changePercent} />
       </div>}

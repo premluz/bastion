@@ -26,6 +26,15 @@
 
 /* The composer stays live while the cube travels beneath it. */
 :root:active-view-transition-type(cube-to-chat, cube-to-nav) { view-transition-name: none; }
+/* The monolith dock's menu and + stay live through the cube's transitions, as they do back from voice (dock-morph.css).
+   Named, each glass button's backdrop blur went onto its transition group, a plain rectangle, and on iOS stood as a square
+   patch beside the composer (2026-11-07, direct feedback); live, the row fades on its own (MonolithNavigation.module.css). */
+:root:active-view-transition-type(cube-to-chat, cube-to-nav) [data-testid='monolith-navigation'] :not([data-dock-cube]) {
+  view-transition-name: none !important;
+}
+/* Back to the cube the composer unmounts, so it leaves only as snapshots, whose groups took its glass blur as rectangles
+   that outlived the fading images: the composer's ghost stayed after it had gone (2026-11-07, direct feedback). */
+:root:active-view-transition-type(cube-to-nav)::view-transition-group(*) { backdrop-filter: none; }
 /* Captured controls cannot receive clicks; the cube uses its own transparent live layer. */
 :root:active-view-transition-type(cube-to-chat) [data-testid='pill-navigation'] :not([data-dock-cube]) {
   view-transition-name: none !important;

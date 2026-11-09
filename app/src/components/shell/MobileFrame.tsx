@@ -1,12 +1,6 @@
 import { SendingScreenMount, isSendingScreenOpen } from './SendingScreenMount';
 import { TouchIndicators } from './TouchIndicators';
-import { Avatar } from '@astryxdesign/core/Avatar';
-import { avatarProps, USER_NAME } from '../../avatars';
-import { Button } from '@astryxdesign/core/Button';
-import { Icon } from '@astryxdesign/core/Icon';
-import { IconButton } from '@astryxdesign/core/IconButton';
 import { AccountExperience } from './AccountExperience';
-import { TextInput } from '@astryxdesign/core/TextInput';
 import { AssetsHomePage } from './AssetsHomePage';
 import { AgentHomePage } from './AgentHomePage';
 import { AgentDock } from './AgentDock';
@@ -22,7 +16,7 @@ import { MoneyPage } from './MoneyPage';
 import { CardDetailPage } from './CardDetailPage';
 import { CalmHomePage } from './CalmHomePage';
 import { useAlertResolution } from './useAlertResolution';
-import { ShellOverlays, openSearch, useAssetDock } from './ShellOverlays';
+import { ShellOverlays, useAssetDock } from './ShellOverlays';
 import { WALLET_CARDS } from './cardData';
 import { ConversationModeOverlay } from './ConversationModeOverlay';
 import { ComposerModeOverlay } from './ComposerModeOverlay';
@@ -33,7 +27,6 @@ import { useMobileFrame, type MobileFrameProps } from './useMobileFrame';
 import { SceneRenderer } from '../../renderer/SceneRenderer';
 import { useAutoScrollBottom } from './useAutoScrollBottom';
 import { useTranscriptNodes } from './useTranscriptNodes';
-import { HomeGreeting } from './HomeGreeting';
 import { useSpeechRecognition } from './useSpeechRecognition';
 import { useVoiceNarration } from './useVoiceNarration';
 import { useScenarioThread } from './useScenarioThread';
@@ -42,8 +35,8 @@ import { config } from '../../config';
 import '../../theme/page-recede.css';
 import { useShellBack } from './useShellBack';
 import { useAssistantSounds } from './useAssistantSounds';
-import { PrototypeNoticeProvider, notifyPrototypeUnavailable } from './PrototypeNotice';
-import { BellIcon } from '@heroicons/react/24/outline';
+import { PrototypeNoticeProvider } from './PrototypeNotice';
+import { MobileFrameHeader } from './MobileFrameHeader';
 import styles from './MobileFrame.module.css';
 
 // Bastion's mobile app shell — the counterpart to Merlin's Frame.tsx, and
@@ -75,7 +68,6 @@ export function MobileFrame(props: MobileFrameProps) {
   useShellBack(state, agent.sleep, isAgentHome);
   // The monolith takes the orb's place in voice mode (its morph is chosen in useMobileFrame).
   const isMonolithVoice = isAttentionHome && props.orbVariant === 'monolith';
-  // The recent-activity home's header (2026-11-07, direct request): the avatar on the left, notifications on the right, no greeting.
   const isRecentHome = isMonolithVoice && props.homeContent === 'recent';
   const startConversationVoice = () => {
     state.openConversation();
@@ -130,18 +122,8 @@ export function MobileFrame(props: MobileFrameProps) {
       <div className={styles.phone} data-testid="mobile-shell" data-mode={state.mode} data-home={isAttentionHome ? 'glow' : props.homeVariant ?? 'assets'} data-headerless={isMonolithDock && !isHome ? '' : undefined} data-home-content={props.homeContent}>
         <AccountExperience initialView={props.initialAccountView ?? 'closed'}>{(openAccounts) => (
         <div className={styles.chrome} inert={chromeInert} aria-hidden={chromeInert}>
-          {(isHome || !isMonolithDock) && <header className={styles.header} aria-label="Asset search" data-avatar-end={isMonolithDock && !isRecentHome ? '' : undefined}>
-            <Button label="Open account menu" variant="ghost" icon={<Avatar {...avatarProps(USER_NAME)} size={isMonolithDock ? 40 : 'medium'} />} isIconOnly onClick={openAccounts} />
-            {/* Agent home moves Explore into the dock's menu; the spacer keeps the avatar its own size. */}
-            {isRecentHome ? <span className={styles.headerEnd}>
-              <IconButton label="Notifications" icon={<Icon icon={BellIcon} size="md" />} variant="ghost" onClick={notifyPrototypeUnavailable} />
-            </span>
-              : isMonolithVoice ? (isHome ? <HomeGreeting /> : <span aria-hidden="true" />) : isGlowHome ? <span className={styles.headerEnd}>
-              <IconButton label="Search" icon={<Icon icon="search" />} variant="ghost" onClick={openSearch} />
-            </span>
-              : hasAgentPage ? <span aria-hidden="true" />
-              : <TextInput label="Search assets" isLabelHidden startIcon="search" value="" placeholder="Search assets" isDisabled />}
-          </header>}
+          {(isHome || !isMonolithDock) && <MobileFrameHeader isHome={isHome} isMonolithDock={isMonolithDock} isMonolithVoice={isMonolithVoice}
+            isRecentHome={isRecentHome} isGlowHome={isGlowHome} hasAgentPage={hasAgentPage} onOpenAccounts={openAccounts} />}
           {/* Independent overlay elements, not .header/.dock pseudo-elements
               (2026-09-14, direct feedback: header painted under its own
               shadow, and the bottom shadow sat at the dock's own edge

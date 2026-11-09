@@ -132,6 +132,7 @@ export function ChartBleedAxes({
   xTicks,
   xTickFormatter,
   airy,
+  hideXAxis,
 }: Pick<TimeSeriesProps, 'bleed' | 'rightAxisSeriesId' | 'yAutoScale'> & {
   xTicks?: string[];
   xTickFormatter?: (value: string, index: number) => string;
@@ -139,11 +140,13 @@ export function ChartBleedAxes({
   // values at all, and a taller X band whose labels sit well below the plot
   // instead of hugging its edge.
   airy?: boolean;
+  hideXAxis?: boolean;
 }) {
   return (
     <Fragment>
       <XAxis
         dataKey="x"
+        hide={Boolean(hideXAxis)}
         {...(xTicks ? { ticks: xTicks } : {})}
         {...(xTickFormatter ? { tickFormatter: xTickFormatter } : {})}
         {...(bleed
@@ -154,7 +157,7 @@ export function ChartBleedAxes({
               // should be 16px lower") — was -8; +16 from that value per
               // the ask, not a re-derived number.
               tick: <TabularTick textAnchor="middle" dx={0} dy={airy ? AIRY_X_TICK_DY : 8} fill="var(--ink-primary)" />,
-              ...(airy ? { height: AIRY_X_AXIS_HEIGHT } : {}),
+              ...(airy && !hideXAxis ? { height: AIRY_X_AXIS_HEIGHT } : {}),
             }
           : { tick: <TabularTick textAnchor="middle" dx={0} dy={12} /> })}
       />
