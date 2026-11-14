@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, type MonolithSettings } from './settings';
+import { DEFAULT_SETTINGS, MIN_CUT_WIDTH, type MonolithSettings } from './settings';
 import type { MonolithState } from './states';
 import type { IntelligenceMode } from './monolith/intelligence/styles';
 
@@ -7,23 +7,29 @@ import type { IntelligenceMode } from './monolith/intelligence/styles';
 const CUBE_MATERIAL = {
   ...DEFAULT_SETTINGS.material,
   gloss: 1, translucency: 0.59, spectral: 1,
-  cornerRadius: 0, cutWidth: 0.07, roughness: 1, reflectance: 0.45, edge: 0.39,
+  cornerRadius: 0, cutWidth: MIN_CUT_WIDTH, roughness: 1, reflectance: 0.45, edge: 0.39,
   grainScale: 2400, grainAmount: 0.95,
   opticalThickness: 0.25, attenuationDistance: 0.5, filmDepth: 0.5, dispersion: 2.45,
-  glowMode: 'contained', halo: 0.46, core: 0.22, diffusion: 0.15, absorption: 0.6, falloff: 2,
+  glowMode: 'contained', diffusion: 0.15, absorption: 0.6, falloff: 2,
 } as const;
-// Light and seam channels per state. Thinking is the strongest; awakening sits halfway between rest and thinking.
+// Light and seam channels per state. The states differ by behaviour (see MODES), so each stays legible at navigation size:
+// present is a still, even ember (attention adds a slow beacon); awake is full, even light that breathes;
+// thinking sends sharp points along the seams; responding keeps even seams and sends fronts out from the core.
 const DORMANT_LIGHT = {
-  core: 0.22, cutLight: 1, innerWallGlow: 0.59, spill: 0.02, bodyLight: 0,
-  seamSpeed: 1.1, hotspotFocus: 1.2, hotspotIntensity: 0.35, beamWidth: 2,
+  core: 0.22, cutLight: 1, innerWallGlow: 0.59, spill: 0.02, bodyLight: 0, halo: 0.3,
+  seamSpeed: 0, hotspotFocus: 1, hotspotIntensity: 0, beamWidth: 1,
 } as const;
 const THINKING_LIGHT = {
-  core: 0.44, cutLight: 0.09, innerWallGlow: 0.62, spill: 0.17, bodyLight: 0.69,
-  seamSpeed: 1.05, hotspotFocus: 0.25, hotspotIntensity: 0.5, beamWidth: 0.25,
+  core: 0.3, cutLight: 1, innerWallGlow: 0.6, spill: 0.02, bodyLight: 0, halo: 0.1,
+  seamSpeed: 2, hotspotFocus: 2, hotspotIntensity: 1.2, beamWidth: 0.8,
 } as const;
 const AWAKENING_LIGHT = {
-  core: 0.33, cutLight: 0.545, innerWallGlow: 0.605, spill: 0.095, bodyLight: 0.345,
-  seamSpeed: 1.075, hotspotFocus: 0.725, hotspotIntensity: 0.425, beamWidth: 1.125,
+  core: 0.3, cutLight: 1, innerWallGlow: 0.6, spill: 0.06, bodyLight: 0, halo: 0.12,
+  seamSpeed: 0, hotspotFocus: 1, hotspotIntensity: 0, beamWidth: 1,
+} as const;
+const RESPONDING_LIGHT = {
+  core: 0.3, cutLight: 1, innerWallGlow: 0.6, spill: 0.05, bodyLight: 0, halo: 0.25,
+  seamSpeed: 0, hotspotFocus: 1, hotspotIntensity: 0, beamWidth: 1,
 } as const;
 const CUBE_INTELLIGENCE = { ...DEFAULT_SETTINGS.intelligence, mode: 'thinking', style: 'currents', activity: 0.25, flowSpeed: 0.18, impulse: 0.4 } as const;
 const DORMANT_MATERIAL = { ...CUBE_MATERIAL, ...DORMANT_LIGHT } as const;
@@ -34,28 +40,46 @@ export const WEB_LIGHT_DEFAULT = {
   intelligence: { ...CUBE_INTELLIGENCE, mode: 'dormant' },
 } as const satisfies Pick<MonolithSettings, 'material' | 'intelligence'>;
 
-// Activity and style scale exterior spill and the surface veil, so active moods keep Studio's calibrated intelligence.
-// Each app mood is one of Studio's three intelligence modes: rest = dormant, landing = awakening, working = thinking.
-const ACTIVE_LANDING = { intelligence: { ...CUBE_INTELLIGENCE, mode: 'awakening' }, material: { ...CUBE_MATERIAL, ...AWAKENING_LIGHT } } as const;
-const ACTIVE_WORKING = { intelligence: CUBE_INTELLIGENCE, material: { ...CUBE_MATERIAL, ...THINKING_LIGHT } } as const;
+const stateFor = <Mode extends IntelligenceMode, Light extends object>(mode: Mode, light: Light) =>
+  ({ intelligence: { ...CUBE_INTELLIGENCE, mode }, material: { ...CUBE_MATERIAL, ...light } }) as const;
+const ATTENTION = stateFor('attention', DORMANT_LIGHT);
+const ACTIVE_LANDING = stateFor('awakening', AWAKENING_LIGHT);
+const ACTIVE_WORKING = stateFor('thinking', THINKING_LIGHT);
+const RESPONDING = stateFor('responding', RESPONDING_LIGHT);
 
 // Shared by the app embed and Studio so their starting material and intelligence values cannot drift.
 export const MONOLITH_ORB_STATES = {
   rest: WEB_LIGHT_DEFAULT,
+  attention: ATTENTION,
   landing: ACTIVE_LANDING,
   working: ACTIVE_WORKING,
+  responding: RESPONDING,
   restLight: WEB_LIGHT_DEFAULT,
+  attentionLight: ATTENTION,
   landingLight: ACTIVE_LANDING,
   workingLight: ACTIVE_WORKING,
+  respondingLight: RESPONDING,
 } as const satisfies Record<string, MonolithState>;
 
-export type MonolithOrbMood = 'rest' | 'landing' | 'working';
+/** rest — present; attention — something unread; landing — listening; working — thinking; responding — answering. */
+export type MonolithOrbMood = 'rest' | 'attention' | 'landing' | 'working' | 'responding';
 
-const MOOD_FOR_MODE = { dormant: 'rest', awakening: 'landing', thinking: 'working' } as const satisfies Record<IntelligenceMode, MonolithOrbMood>;
+const MOOD_FOR_MODE = {
+  dormant: 'rest', attention: 'attention', awakening: 'landing', thinking: 'working', responding: 'responding',
+} as const satisfies Record<IntelligenceMode, MonolithOrbMood>;
 
-/** Studio's mode buttons load the full app state they stand for, so what is tuned there is what the app shows. */
+/** Studio's state picker loads the full app state it stands for, so what is tuned there is what the app shows. */
 export function monolithOrbStateForMode(mode: IntelligenceMode): Pick<MonolithSettings, 'material' | 'intelligence'> {
   return MONOLITH_ORB_STATES[MOOD_FOR_MODE[mode]];
+}
+
+const LIGHT_FOR_MODE = {
+  dormant: DORMANT_LIGHT, attention: DORMANT_LIGHT, awakening: AWAKENING_LIGHT, thinking: THINKING_LIGHT, responding: RESPONDING_LIGHT,
+} as const satisfies Record<IntelligenceMode, object>;
+
+/** Only what a state owns — its light channels. Geometry, surface and optics stay as tuned when the state changes. */
+export function monolithOrbLightForMode(mode: IntelligenceMode): (typeof LIGHT_FOR_MODE)[IntelligenceMode] {
+  return LIGHT_FOR_MODE[mode];
 }
 
 export function monolithOrbState(mood: MonolithOrbMood, appearance: 'dark' | 'light'): keyof typeof MONOLITH_ORB_STATES {

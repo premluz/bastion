@@ -1,5 +1,7 @@
 /** The monolith's micro-bevel, shared by the fractal and single-cube pages (matches the Monolith page). */
 export const BEVEL = 0.016;
+/** Width of the shaded edge bevel on a square-cornered monolith: the edge turns the light, the silhouette stays exact. */
+export const EDGE_BEVEL = 0.014;
 /** Soft corners' radius, in model units (the cube spans 2). */
 export const SOFT_CORNER_RADIUS = 0.16;
 /** Maximum radius exposed by the continuous corner control. */

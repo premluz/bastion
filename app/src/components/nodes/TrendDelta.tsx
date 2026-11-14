@@ -1,4 +1,3 @@
-import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
 
 interface TrendDeltaProps {
@@ -29,7 +28,6 @@ export function TrendDelta({ value }: TrendDeltaProps) {
   const color = isUp ? 'var(--delta-up)' : 'var(--delta-down)';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
-      <Icon icon={isUp ? 'arrowUp' : 'arrowDown'} size="sm" style={{ color }} />
       <Text type="supporting" style={{ color }} hasTabularNumbers>
         {sign}
         {value.toFixed(2)}%

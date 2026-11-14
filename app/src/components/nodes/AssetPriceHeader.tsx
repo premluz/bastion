@@ -6,7 +6,7 @@ import styles from './AssetPriceHeader.module.css';
 
 function formatDelta(abs: number, pct: number): string {
   const sign = abs >= 0 ? '+' : '';
-  return `${sign}${abs.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
+  return `${sign}${abs < 0 ? '−' : ''}$${Math.abs(abs).toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
 }
 
 // "What is this asset worth right now, and how has that changed?"

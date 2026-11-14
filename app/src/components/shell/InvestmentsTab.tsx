@@ -2,13 +2,12 @@ import { useState, type MouseEvent } from 'react';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { TrendChart } from '../nodes/TrendChart';
 import { TrendDelta } from '../nodes/TrendDelta';
 import { LinkChips } from '../nodes/LinkChips';
 import { AssetsHomeList } from './AssetsHomeList';
 import { AllocationBar } from './AllocationBar';
-import { WalletActionRow } from './WalletActionRow';
+import { PeriodTimeline } from './PeriodTimeline';
 import {
   resolveAssetsHomeSummary,
   resolveInvestmentsSeries,
@@ -50,6 +49,7 @@ import styles from './InvestmentsTab.module.css';
 // window; 1M/1Y/MAX render an honest empty state instead of silently
 // reusing the same week under a longer label (2026-09-16 ruling).
 const DEFAULT_PERIOD: InvestmentsPeriod = '7D';
+const PERIOD_OPTIONS = INVESTMENTS_PERIODS.map((id) => ({ id }));
 
 // Chart line only, not the headline/delta (2026-09-16 follow-up, direct
 // feedback against a reference chart: "need more mocked points to be
@@ -133,18 +133,6 @@ export function InvestmentsTab() {
       </div>
 
       <div className={styles.chartBlock}>
-        {/* TrendChart's own header row (title + period selector) never
-            renders in controlled mode (its own doc comment: "the caller is
-            expected to render the SegmentedControl itself, elsewhere") —
-            same pattern AssetOverviewTab.tsx already uses for its price
-            header's period row.
-            Dropdown, not a segmented row of pills (2026-09-16 follow-up,
-            direct feedback: "should actually be a dropdown popover with
-            options so single value showing") — DropdownMenu's own trigger
-            button shows the one selected period, hasChevron's default
-            true renders the indicator this needs with no extra markup. */}
-        <DropdownMenu button={{ label: period, variant: 'secondary', className: styles.periodTrigger }}
-          items={INVESTMENTS_PERIODS.map((candidate) => ({ label: candidate, onClick: () => setPeriod(candidate) }))} />
         {/* TrendChart's own internal day-count slicer (sliceByPeriod,
             DAYS_BACK) assumes roughly one point per day — densifyForDisplay
             above turns 7 real points into dozens, which '7D''s own
@@ -159,11 +147,9 @@ export function InvestmentsTab() {
             decouples TrendChart's own slicing from OUR OWN period buttons
             above, which already decide what `displaySeries` even contains
             before it gets here. */}
-        <TrendChart series={displaySeries} periods={['YTD']} activePeriod="YTD" onPeriodChange={() => {}} bleedHeight={AIRY_CHART_HEIGHT} airy />
-      </div>
-
-      <div className={styles.actions}>
-        <WalletActionRow variant="wallet" shape="circle" />
+        <TrendChart series={displaySeries} periods={['YTD']} activePeriod="YTD" onPeriodChange={() => {}} bleedHeight={AIRY_CHART_HEIGHT} airy hideXAxis />
+        {/* The timeframes sit in a row beneath the chart, the asset page's own switcher (2026-11-10, direct request: no dropdown). */}
+        <PeriodTimeline options={PERIOD_OPTIONS} activeId={period} onSelect={(option) => setPeriod(option.id)} />
       </div>
 
       {SHOW_ALLOCATION && summary.rows.length > 0 && (

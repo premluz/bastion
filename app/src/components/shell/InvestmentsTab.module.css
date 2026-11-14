@@ -26,36 +26,7 @@
 .chartBlock {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-}
-
-/* Single-value dropdown trigger, not a row of pills (2026-09-16 follow-up,
-   direct feedback: "should actually be a dropdown popover with options
-   so single value showing... style of dropdown also rounded") —
-   DropdownMenu's own trigger renders as a Button; --radius-full matches
-   the category chips' own pill radius (ExploreComponents.module.css's
-   .chip[aria-current]) rather than Button's own default corner.
-   align-self: flex-end (2026-09-16 follow-up, direct feedback: "should
-   be content size not full width and should be right aligned") —
-   .chartBlock's own flex-direction: column stretches every item to its
-   own cross-axis width by default; this opts the trigger back out to its
-   own content size instead, pinned to the row's right edge.
-   margin-bottom widens the gap below just this trigger (2026-09-16,
-   same feedback: "not enough gap between chart and options") —
-   .chartBlock's own --space-8 gap read fine against the old full-width
-   SegmentedControl row; collapsed to a small pill, that same 8px reads
-   as too tight against the chart below. */
-.periodTrigger {
-  align-self: flex-end;
-  margin-bottom: var(--space-8);
-  border-radius: var(--radius-full);
-}
-
-/* More room between the chart and the Buy / Stake / Swap row (2026-10-09,
-   direct feedback). */
-.actions {
-  margin-block-start: var(--space-24);
-  /* And more room before the category tabs (2026-10-12, direct feedback), on top of
-     the page's own gap. */
+  gap: var(--space-12);
+  /* Room before the category tabs (2026-10-12, direct feedback), on top of the page's own gap. */
   margin-block-end: var(--space-24);
 }

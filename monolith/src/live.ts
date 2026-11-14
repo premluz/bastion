@@ -1,3 +1,4 @@
+import type { MonolithSignals } from './monolith/intelligence/driver';
 import type { MonolithSettings } from './settings';
 
 /**
@@ -8,4 +9,5 @@ import type { MonolithSettings } from './settings';
 export interface LiveSettings {
   readonly target: MonolithSettings;
   readonly eased: { current: MonolithSettings };
+  readonly signals: { current: MonolithSignals };
 }

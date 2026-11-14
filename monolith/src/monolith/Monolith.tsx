@@ -1,9 +1,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { Quaternion, Vector3, type Group } from 'three';
-import { bevelSize, cornerRadius } from '../fractal/geometry/bevel';
+import { bevelSize, cornerRadius, EDGE_BEVEL } from '../fractal/geometry/bevel';
 import { applyMaterial } from './material/applySurface';
-import { PALETTE } from '../brand/palette';
 import type { AppearancePreset } from '../scene/appearance';
 import type { LiveSettings } from '../live';
 import type { QualitySpec } from '../quality';
@@ -72,10 +71,11 @@ export function Monolith({ variant, settings, quality, preset, progress, dissolv
       for (const m of part.materials) {
         applyMaterial(m, preset, material, quality.transmission);
       }
-      part.uniforms.uAmber.value.set(PALETTE.signal);
+      part.uniforms.uAmber.value.set(preset.signal);
       part.uniforms.uEdgeColor.value.set(preset.edgeColor);
+      part.uniforms.uBevel.value = round > 0 ? 0 : EDGE_BEVEL;
     }
-  }, [parts, preset, quality.transmission, settings.eased]);
+  }, [parts, preset, quality.transmission, settings.eased, round]);
 
   const groups = useRef<(Group | null)[]>([]);
   const driver = useRef<IntelligenceDriver | null>(null);
@@ -84,7 +84,7 @@ export function Monolith({ variant, settings, quality, preset, progress, dissolv
     const { material, intelligence } = settings.eased.current;
     const incandescence = incandescenceTarget(material);
     driver.current ??= new IntelligenceDriver(intelligence, incandescence);
-    driver.current.step(delta, intelligence, incandescence, intelligence.paused);
+    driver.current.step(delta, intelligence, incandescence, intelligence.paused, settings.signals.current);
     const t = progress();
     const fade = dissolve();
     const frame = {

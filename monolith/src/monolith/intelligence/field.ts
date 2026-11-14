@@ -3,6 +3,7 @@ import { smootherstep } from '../assembly/timeline';
 import { hash1, valueNoise } from './hash';
 import type { JunctionMap } from './junctions';
 import { resolveLook, type Look } from './look';
+import { momentLight, SEAM_REACH, type PlayingMoment } from './moments';
 import type { IntelligenceMode, MotionStyle } from './styles';
 
 export type { IntelligenceMode, MotionStyle } from './styles';
@@ -48,7 +49,23 @@ export interface IntelligenceField {
   readonly veil: number;
   /** How incandescent the body is, eased between glow characters. */
   readonly incandescence: number;
+  /** Multiplier on everything emitted this frame: the state's level, its swell, and any moment's lift. */
+  readonly glow: number;
 }
+
+/** Where the driver's other clocks stand this frame. */
+export interface FieldMoment {
+  readonly playing: PlayingMoment | null;
+  /** Reduced motion: nothing travels, swells or ripples; a moment is a step in brightness instead. */
+  readonly still: boolean;
+  /** Phases (radians) of the state's swell and ripple, integrated by the driver so a change of pace never jumps. */
+  readonly swellPhase: number;
+  readonly ripplePhase: number;
+}
+
+const QUIET: FieldMoment = { playing: null, still: false, swellPhase: 0, ripplePhase: 0 };
+/** A ripple fades out before the seam ends, so successive fronts read as leaving the core. */
+const RIPPLE_REACH = 0.75 * SEAM_REACH;
 
 const IMPULSE_LIFE = 7;
 const IMPULSE_SPEED = 0.35;
@@ -102,10 +119,20 @@ export function intelligenceField(
   eventClock: number,
   params: IntelligenceParams,
   look: Look = resolveLook(params),
+  moment: FieldMoment = QUIET,
 ): IntelligenceField {
+  const played = momentLight(moment.playing, params.impulse, moment.still);
+  const rippleAt = (moment.ripplePhase / (Math.PI * 2)) % 1;
+  const ripple = moment.still ? 0 : look.ripple * Math.sin(Math.PI * rippleAt) ** 2;
+  const swell = moment.still ? 0 : look.swell * Math.exp(-look.swellFocus * (1 - Math.cos(moment.swellPhase)));
   const gain = look.motes * look.moteGain * (0.35 + 1.65 * params.activity);
   const motes = Array.from({ length: MAX_MOTES }, (_, k) => moteAt(map, k, flowClock, gain));
-  const impulse = impulseAt(eventClock, look, params.impulse * 1.6);
+  const fronts = [
+    impulseAt(eventClock, look, params.impulse * 1.6),
+    { radius: RIPPLE_REACH * rippleAt, strength: ripple },
+    { radius: played.radius, strength: played.strength },
+  ];
+  const impulse = fronts.reduce((best, front) => (front.strength > best.strength ? front : best));
   return {
     motes,
     base: look.base,
@@ -121,5 +148,6 @@ export function intelligenceField(
     exterior: look.exterior * (0.5 + params.activity),
     veil: look.veil * (0.4 + 1.2 * params.activity),
     incandescence: look.incandescence,
+    glow: look.level * (1 + swell) * (1 + played.lift),
   };
 }

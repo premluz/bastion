@@ -7,9 +7,11 @@ describe.each(['dark', 'light'] as const)('%s cube emission', (appearance) => {
     expect(material).toMatchObject({ cutLight: 1, innerWallGlow: 0.59, spill: 0.02, bodyLight: 0 });
   });
 
-  it('works on the calibrated thinking channels', () => {
+  it('works with travelling points on the seams, not a lit body', () => {
     const { material } = MONOLITH_ORB_STATES[monolithOrbState('working', appearance)];
-    expect(material).toMatchObject({ core: 0.44, cutLight: 0.09, spill: 0.17, bodyLight: 0.69 });
+    expect(material).toMatchObject({ cutLight: 1, bodyLight: 0 });
+    expect(material.seamSpeed).toBeGreaterThan(1);
+    expect(material.hotspotIntensity).toBeGreaterThan(0);
   });
 
   it.each(['landing', 'working'] as const)('keeps the resting plasma pace when %s', (mood) => {

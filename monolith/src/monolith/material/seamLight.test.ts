@@ -20,11 +20,22 @@ it('confines detached beams to edges with negligible radiance deeper into the wa
 });
 
 function concentration(p: Vec3, drift: number): number {
-  const c = (p[0] * SEAM_LIGHT.direction[0] + p[1] * SEAM_LIGHT.direction[1] + p[2] * SEAM_LIGHT.direction[2]) * SEAM_LIGHT.frequency;
-  const primary = Math.exp(-SEAM_LIGHT.sharpness * (1 - Math.cos(c - drift * SEAM_LIGHT.speed)));
-  const secondary = Math.exp(-SEAM_LIGHT.sharpness * (1 - Math.cos(c * SEAM_LIGHT.secondaryFrequency + drift * SEAM_LIGHT.secondarySpeed + SEAM_LIGHT.secondaryOffset)));
-  return primary + SEAM_LIGHT.secondaryGain * secondary;
+  const phase = (p[0] * SEAM_LIGHT.direction[0] + p[1] * SEAM_LIGHT.direction[1] + p[2] * SEAM_LIGHT.direction[2]) * SEAM_LIGHT.frequency - drift * SEAM_LIGHT.speed;
+  const turns = phase / (Math.PI * 2);
+  const along = turns - Math.floor(turns);
+  return Math.max(Math.exp(-((along / SEAM_LIGHT.head) ** 2)), Math.exp(-(1 - along) / SEAM_LIGHT.tail));
 }
+
+it('draws each travelling point with a sharp leading edge and a longer, still short, tail', () => {
+  expect(SEAM_LIGHT.head).toBeLessThan(SEAM_LIGHT.tail);
+  expect(SEAM_LIGHT.tail).toBeLessThan(0.3);
+  expect(SEAM_LIGHT.skinPoints).toBeLessThan(0.25);
+  const at = (along: number): number => concentration([along * ((Math.PI * 2) / SEAM_LIGHT.frequency / SEAM_LIGHT.direction[0]), 0, 0], 0);
+  expect(at(0)).toBe(1);
+  expect(at(0.1)).toBeLessThan(0.02);
+  expect(at(-0.1)).toBeGreaterThan(0.5);
+  expect(at(0.5)).toBeLessThan(0.12);
+});
 
 describe.each(VARIANTS)('$id crack illumination', (variant) => {
   const model = buildMonolith(variant, { cutWidth: 0.034, bevel: 0 });
@@ -53,6 +64,8 @@ describe.each(VARIANTS)('$id crack illumination', (variant) => {
     expect(samples.some((p) => Math.abs(concentration(p, initial) - concentration(p, moving)) > 0.5)).toBe(true);
     for (let frame = 0; frame < 120; frame++) driver.step(1 / 60, PARAMS, 0, true);
     expect(driver.field(model.junctions, PARAMS).drift).toBe(moving);
-    expect(Math.max(...samples.map((p) => Math.abs(concentration(p, moving) - concentration(p, moving + 0.001))))).toBeLessThan(0.01);
+    // Only the leading edge is abrupt, and only in space: nudging the clock moves each point a hair, not the light everywhere.
+    const jumps = samples.map((p) => Math.abs(concentration(p, moving) - concentration(p, moving + 0.001)));
+    expect(jumps.filter((jump) => jump > 0.05).length / jumps.length).toBeLessThan(0.02);
   });
 });

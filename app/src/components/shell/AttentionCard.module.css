@@ -30,7 +30,7 @@
 /* The kind's colour on its mark, and the same hue as a soft glow rising into the card, as the Investments
    tile has in green (2026-10-26, direct feedback): due is the alert with an orange glow, a request is
    information, bluish, a review the gain. */
-.root { --attention-tone: var(--accent-info); --glow-color: var(--info-glow); --glow-strength: var(--tint-strong); }
+.root { --attention-tone: var(--accent-info); --glow-color: var(--info-glow); --glow-strength: var(--tint-medium); }
 .root[data-attention-kind='due'] { --attention-tone: var(--accent-alert); --glow-color: var(--accent-signal); }
 .root[data-attention-kind='review'] { --attention-tone: var(--delta-up); --glow-color: var(--gain-glow); }
 
@@ -38,7 +38,8 @@
    at the edge. It paints on ::after; the icon and title sit above it. Only those two: the card's own
    full-size button (ClickableCard's click and focus target) must keep its positioning, or it drops into
    the layout and pushes the icon aside. */
-.root::after { left: 10%; width: 80%; height: 60%; bottom: -20%; filter: blur(var(--blur-64)); }
+/* Bottom-left corner only, smaller and at the top-up card's weight, matching the balance tiles (2026-11-10). */
+.root::after { left: -10%; width: 40%; height: 55%; bottom: -25%; filter: blur(var(--blur-64)); }
 .mark, .text { position: relative; z-index: 1; }
 
 .mark {

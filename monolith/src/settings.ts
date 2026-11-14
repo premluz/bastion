@@ -21,7 +21,7 @@ export interface MaterialParams extends Partial<OpticalTuning> {
   readonly roughness: number;
   readonly reflectance: number;
   readonly edge: number;
-  /** Grain frequency per model unit — high values push the texture below visibility. */
+  /** Stone texture scale: its finest band is a quarter of this per model unit, so higher is finer. */
   readonly grainScale: number;
   readonly grainAmount: number;
   /** A — brightness of the hidden source. */
@@ -51,12 +51,15 @@ export interface MaterialParams extends Partial<OpticalTuning> {
   readonly paleWarmth: number;
 }
 
+/** The finest seam the geometry is tuned for: the default, since a hairline reads as precision. */
+export const MIN_CUT_WIDTH = 0.012;
+
 export const DEFAULT_MATERIAL: MaterialParams = {
   ...DEFAULT_OPTICAL_TUNING,
   family: 'current',
   gloss: 1,
   spectral: 1,
-  cutWidth: 0.034,
+  cutWidth: MIN_CUT_WIDTH,
   roughness: 0.72,
   reflectance: 0.45,
   edge: 0.3,
@@ -64,7 +67,7 @@ export const DEFAULT_MATERIAL: MaterialParams = {
   grainAmount: 0.5,
   core: 0.75,
   cutLight: 0.65,
-  innerWallGlow: 0,
+  innerWallGlow: 0.6,
   spill: 0.08,
   diffusion: 0.15,
   absorption: 0.6,

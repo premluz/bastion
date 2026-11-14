@@ -32,7 +32,7 @@
      former size and centre (it was closest-side of a box ending at -100%), now as explicit shares of the taller box. */
   inset: -340% -70% -300% -80%;
   background: radial-gradient(27.9% 30.6% at 72% 42.4%, var(--trend-glow), transparent);
-  opacity: calc(var(--tint-strong) * var(--trend-reveal));
+  opacity: calc(var(--tint-strong) * var(--home-trend-glow-strength) * var(--trend-reveal));
   filter: blur(var(--blur-64));
   /* A soft-edged reveal: the image is four times the box with its edge band at 45–55% (0.4 of the box wide), so
      position p puts the edge's centre at (2 − 3p) of the box, and the image always reaches well past the box on both

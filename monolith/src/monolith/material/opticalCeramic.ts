@@ -7,7 +7,6 @@ import {
   FRAGMENT_DISSOLVE,
   FRAGMENT_EMISSION,
   FRAGMENT_HEADER,
-  FRAGMENT_ROUGHNESS,
   PALE_PLASMA,
   VERTEX_BODY,
   VERTEX_HEADER,
@@ -16,6 +15,7 @@ import { FRAGMENT_CLEARCOAT_FACING, FRAGMENT_FACING } from './facingShader';
 import { OPTICAL_FILM, OPTICAL_FILM_HEADER } from './opticalFilm';
 import { REFERENCE_HEADER, REFERENCE_EMISSION, referenceTransmission } from './referenceOptics';
 import { SEAM_LIGHT_HEADER } from './seamLight';
+import { STONE_CLEARCOAT_NORMAL, STONE_HEADER, STONE_NORMAL, STONE_ROUGHNESS } from './stoneSurface';
 
 export interface CeramicUniforms {
   readonly uSeamTuning: IUniform<Vector4>;
@@ -58,6 +58,7 @@ export interface CeramicUniforms {
   readonly uEdgeLight: IUniform<number>;
   readonly uBodyLight: IUniform<number>;
   readonly uPaleWarmth: IUniform<number>;
+  readonly uBevel: IUniform<number>;
 }
 
 export function createCeramicUniforms(openings: readonly Segment[]): CeramicUniforms {
@@ -109,6 +110,7 @@ export function createCeramicUniforms(openings: readonly Segment[]): CeramicUnif
     uEdgeLight: { value: 0 },
     uBodyLight: { value: 0 },
     uPaleWarmth: { value: 0 },
+    uBevel: { value: 0 },
   };
 }
 
@@ -168,14 +170,14 @@ export function createCeramicMaterial(
     shader.vertexShader = inject(shader.vertexShader, '#include <begin_vertex>', VERTEX_BODY);
     shader.fragmentShader = inject(shader.fragmentShader, '#include <common>', FRAGMENT_HEADER);
     shader.fragmentShader = inject(shader.fragmentShader, '#include <common>', OPTICAL_FILM_HEADER);
-    shader.fragmentShader = shader.fragmentShader.replace(FRAGMENT_HEADER, `${FRAGMENT_HEADER}\n${REFERENCE_HEADER}\n${SEAM_LIGHT_HEADER}`);
+    shader.fragmentShader = shader.fragmentShader.replace(FRAGMENT_HEADER, `${FRAGMENT_HEADER}\n${REFERENCE_HEADER}\n${SEAM_LIGHT_HEADER}\n${STONE_HEADER}`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <transmission_fragment>', referenceTransmission());
     shader.fragmentShader = inject(shader.fragmentShader, '#include <lights_physical_fragment>', OPTICAL_FILM);
     shader.fragmentShader = inject(shader.fragmentShader, '#include <clipping_planes_fragment>', FRAGMENT_DISSOLVE);
     shader.fragmentShader = inject(shader.fragmentShader, '#include <color_fragment>', FRAGMENT_COLOR);
-    shader.fragmentShader = inject(shader.fragmentShader, '#include <roughnessmap_fragment>', FRAGMENT_ROUGHNESS);
-    shader.fragmentShader = inject(shader.fragmentShader, '#include <normal_fragment_maps>', FRAGMENT_FACING);
-    shader.fragmentShader = inject(shader.fragmentShader, '#include <clearcoat_normal_fragment_maps>', FRAGMENT_CLEARCOAT_FACING);
+    shader.fragmentShader = inject(shader.fragmentShader, '#include <roughnessmap_fragment>', STONE_ROUGHNESS);
+    shader.fragmentShader = inject(shader.fragmentShader, '#include <normal_fragment_maps>', `${STONE_NORMAL}\n${FRAGMENT_FACING}`);
+    shader.fragmentShader = inject(shader.fragmentShader, '#include <clearcoat_normal_fragment_maps>', `${STONE_CLEARCOAT_NORMAL}\n${FRAGMENT_CLEARCOAT_FACING}`);
     shader.fragmentShader = inject(shader.fragmentShader, '#include <emissivemap_fragment>',
       `if (uOpticalProfile.x > 0.5) { ${REFERENCE_EMISSION} } else { ${FRAGMENT_EMISSION} }`);
     shader.fragmentShader = inject(shader.fragmentShader, '#include <opaque_fragment>', FRAGMENT_GLOW_OUT);

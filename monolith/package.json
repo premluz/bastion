@@ -9,7 +9,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "blender:export": "esbuild blender/exportCube.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/bastion/exportCube.mjs && node node_modules/.cache/bastion/exportCube.mjs > blender/cubes.json"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

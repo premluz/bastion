@@ -465,7 +465,7 @@
    direct feedback: "turn off scroll bar visibility"): content still scrolls by
    finger, wheel or trackpad. */
 html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); font-optical-sizing: auto; }
-:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel']) {
+:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-light']) {
   letter-spacing: var(--tracking-bastion-interface);
   font-weight: var(--weight-bastion-body);
   --font-weight-normal: var(--weight-bastion-body);
@@ -475,16 +475,16 @@ html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); f
   --text-display-2-weight: var(--weight-bastion-money);
   --text-display-3-weight: var(--weight-bastion-money);
 }
-:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel']) :is(h1, h2) {
+:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-light']) :is(h1, h2) {
   letter-spacing: var(--tracking-display);
 }
 /* Tracking follows each element's own size (tokens.base.css --tracking-dynamic), so a 40px balance in a span tightens as
    a heading would and 11px captions open up. Set per element, not inherited, because an inherited em is fixed at the
    parent's size; zero specificity, so any component's own tracking still wins, and its contents keep what it set. */
-:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'])) * {
+:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-light'])) * {
   letter-spacing: var(--tracking-dynamic);
 }
-:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'])) :where([data-eyebrow]) * {
+:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-light'])) :where([data-eyebrow]) * {
   letter-spacing: inherit;
 }
 * { scrollbar-width: none; }
@@ -518,3 +518,7 @@ html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); f
    out white too — white on white. Pinning the toast's own scheme to light makes the surface the dark one its text was
    chosen for, in every theme. Logged in astryx-bridge.md. */
 .astryx-toast { color-scheme: light; }
+
+/* The halo at rest is off unless a theme turns it on (the Cobalt themes, 2026-11-10). Zero specificity, so a theme's own
+   [data-theme] block wins whatever order the files load in: shell.css loads after them and its :root would override. */
+:where(:root) { --home-halo-strength: 0; --home-halo-fill: none; }

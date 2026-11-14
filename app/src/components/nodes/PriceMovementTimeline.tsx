@@ -1,6 +1,5 @@
 import { Timestamp } from '@astryxdesign/core/Timestamp';
 import { Text } from '@astryxdesign/core/Text';
-import { Icon } from '@astryxdesign/core/Icon';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { PriceMovementTimelineProps } from '../../contracts/props/price-movement-timeline';
 import { SourceChip } from '../trail/SourceChip';
@@ -53,7 +52,6 @@ export function PriceMovementTimeline({ title, entries }: PriceMovementTimelineP
                   ${entry.price.toFixed(2)}
                 </Text>
                 <span className={entry.changePct >= 0 ? styles.deltaOk : styles.deltaAlert}>
-                  <Icon icon={entry.changePct >= 0 ? 'arrowUp' : 'arrowDown'} size="xsm" />
                   <Text type="body" weight="semibold" hasTabularNumbers color="inherit">
                     {formatChangePct(entry.changePct)}
                   </Text>

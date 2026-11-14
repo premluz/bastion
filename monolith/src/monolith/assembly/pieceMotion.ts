@@ -21,9 +21,10 @@ export interface PieceTransform {
   readonly openness: number;
 }
 
-const SEPARATION = 0.24;
-const DORMANT_TILT = 0.04;
-const MAX_STAGGER = 0.07;
+/** Calm and exact: a short, straight withdrawal, barely tilted, each piece seating a beat after the one below. */
+const SEPARATION = 0.16;
+const DORMANT_TILT = 0.012;
+const MAX_STAGGER = 0.12;
 /** Rotation settles within this share of a piece's travel, so the last approach is pure translation. */
 const ROTATION_SHARE = 0.65;
 

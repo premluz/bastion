@@ -1,6 +1,7 @@
 import {
   DEFAULT_SETTINGS,
   MATERIAL_FAMILIES,
+  MODE_LABELS,
   OPTICAL_TUNING_KEYS,
   STYLES,
   isVariantId,
@@ -61,8 +62,7 @@ const isAppearance = (v: unknown): v is Appearance => v === 'dark' || v === 'lig
 const isGlowMode = (v: unknown): v is GlowMode => v === 'contained' || v === 'incandescent';
 const isFamily = (v: unknown): v is MaterialFamily =>
   typeof v === 'string' && MATERIAL_FAMILIES.some((f) => f.id === v);
-const isMode = (v: unknown): v is IntelligenceMode =>
-  v === 'dormant' || v === 'thinking' || v === 'awakening';
+const isMode = (v: unknown): v is IntelligenceMode => typeof v === 'string' && v in MODE_LABELS;
 const isStyle = (v: unknown): v is MotionStyle => typeof v === 'string' && v in STYLES;
 const isDirection = (v: unknown): v is 1 | -1 => v === 1 || v === -1;
 

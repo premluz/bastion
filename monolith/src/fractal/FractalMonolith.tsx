@@ -2,7 +2,6 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
 import { applyMaterial } from '../monolith/material/applySurface';
-import { PALETTE } from '../brand/palette';
 import { pieceGeometry } from '../monolith/geometry/toBufferGeometry';
 import { cornerRadius } from './geometry/bevel';
 import { IntelligenceDriver } from '../monolith/intelligence/driver';
@@ -65,7 +64,7 @@ export function FractalMonolith({ model, search, settings, quality, preset, prog
       for (const m of part.materials) {
         applyMaterial(m, preset, material, quality.transmission);
       }
-      part.uniforms.uAmber.value.set(PALETTE.signal);
+      part.uniforms.uAmber.value.set(preset.signal);
       part.uniforms.uEdgeColor.value.set(preset.edgeColor);
     }
   }, [parts, preset, quality.transmission, settings.eased]);
@@ -77,7 +76,7 @@ export function FractalMonolith({ model, search, settings, quality, preset, prog
     const { material, intelligence } = settings.eased.current;
     const incandescence = incandescenceTarget(material);
     driver.current ??= new IntelligenceDriver(intelligence, incandescence);
-    driver.current.step(delta, intelligence, incandescence, intelligence.paused);
+    driver.current.step(delta, intelligence, incandescence, intelligence.paused, settings.signals.current);
     const t = progress();
     const frame = {
       light: fractalLight(t),

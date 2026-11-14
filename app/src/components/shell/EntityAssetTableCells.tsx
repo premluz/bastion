@@ -89,7 +89,6 @@ export function buildDeltaCell(isCryptoOrStockOrCommodity: boolean): TableColumn
       const deltaColor = isCryptoOrStockOrCommodity ? (isUp ? 'var(--delta-up)' : 'var(--delta-down)') : undefined;
       return (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 'var(--space-4)' }}>
-          <Icon icon={isUp ? 'arrowUp' : 'arrowDown'} size="sm" color={isUp ? 'success' : 'error'} />
           <Text type="supporting" color={deltaColor ? 'inherit' : 'secondary'} style={deltaColor ? { color: deltaColor } : undefined} hasTabularNumbers>
             {sign}
             {asset.deltaRecent.toFixed(2)}pp

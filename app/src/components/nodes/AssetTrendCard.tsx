@@ -14,7 +14,7 @@ import styles from './AssetTrendCard.module.css';
 // so the actual color tokens stay the single source of truth.
 function formatDelta(abs: number, pct: number): string {
   const sign = abs >= 0 ? '+' : '';
-  return `${sign}${abs.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
+  return `${sign}${abs < 0 ? '−' : ''}$${Math.abs(abs).toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
 }
 
 // Deterministic per-entity PRNG (mulberry32, same technique

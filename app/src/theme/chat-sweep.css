@@ -52,14 +52,16 @@
      pinks (1, 2) replaced by the app's accent mixed most of the way into the page colour (2026-11-07, direct feedback): a
      warm tint just off the background at the leading edge, fainter behind it. Mixed in oklab: oklch would swing the hue from
      the accent's orange through magenta to a dark page's blue-grey. */
-  --chat-sweep-color-1: color-mix(in oklab, var(--accent-signal) 45%, var(--surface-0));
-  --chat-sweep-color-2: color-mix(in oklab, var(--accent-signal) 25%, var(--surface-0));
-  --chat-sweep-color-3: oklch(.93 .17 100);
-  /* The wake's far end is the accent again, with a touch of violet between (2026-11-09, direct feedback: no green at the
-     bottom, accent instead, perhaps some purple); the yellow in the middle stays. */
-  --chat-sweep-color-4: color-mix(in oklab, var(--prism-violet) 55%, var(--accent-signal));
+  /* The leading edge is the page colour itself (2026-11-09, direct feedback), so the band comes out of the background; the
+     accent builds in the middle. */
+  --chat-sweep-color-1: color-mix(in oklab, var(--accent-signal) 6%, var(--surface-0));
+  --chat-sweep-color-2: color-mix(in oklab, var(--accent-signal) 45%, var(--surface-0));
+  /* Only blues (2026-11-10, direct feedback: the yellow and violet out, then the near-white too, "other scales of the accent
+     blue"): the accent stepped toward the theme's own light blue, so the band is one hue at several depths. */
+  --chat-sweep-color-3: color-mix(in oklab, var(--prism-blue) 75%, var(--accent-signal));
+  --chat-sweep-color-4: color-mix(in oklab, var(--prism-blue) 35%, var(--accent-signal));
   --chat-sweep-color-5: color-mix(in oklab, var(--accent-signal) 70%, var(--surface-0));
-  /* How much the hue drifts across the dome, so one side of the rim is green and the other pink. */
+  /* How much the hue drifts across the dome, so one side of the rim sits deeper in the palette than the other. */
   --chat-sweep-hue-spread: .5;
   /* What is still ahead of the wave: blurred by this much, dimmed toward the page colour by this fraction (the phone
      recording darkens; glimm's frames do not), the veil's edge softened over this much of the dome. Both off by default

@@ -22,8 +22,8 @@ export interface BalanceTotalProps {
 
 const formatAmount = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const formatUsd = (value: number) => `$${formatAmount(value)}`;
-/** A change in value: a gain (or none) carries its +, a loss its own -. */
-export const formatSignedAmount = (value: number) => `${value >= 0 ? '+' : ''}${formatAmount(value)}`;
+/** A change in value in dollars (2026-11-10, direct request: it carries its $): a gain (or none) its +, a loss its own −. */
+export const formatSignedAmount = (value: number) => `${value >= 0 ? '+' : '−'}$${formatAmount(Math.abs(value))}`;
 
 // A page's main balance (2026-11-04, direct feedback: the Money page as the home): a title, an eye to hide every figure on
 // the page, and the figure in the shared hero style with subtle cents. It counts up to itself as the page lands (MoneyText's countFrom).

@@ -10,6 +10,7 @@ import { TrendDelta } from '../nodes/TrendDelta';
 import { MoneyText } from '../trail/MoneyText';
 import { SubtleMoney } from '../trail/SubtleMoney';
 import { formatUsd, formatUsdCountFrom } from './assetFormat';
+import { PeriodTimeline } from './PeriodTimeline';
 import heroBalanceStyles from '../../theme/heroBalance.module.css';
 import styles from './AssetDetailPage.module.css';
 
@@ -68,18 +69,7 @@ export function AssetPriceChart({ detail }: { detail: AssetDetail }) {
       <TrendChart series={series.daily} intraday={series.intraday} intradayFine={liveSeries}
         periods={[period.trend]} activePeriod={period.trend}
         onPeriodChange={() => {}} hidePeriodSelector bleedHeight={CHART_HEIGHT} airy hideXAxis quiet />
-      <div className={styles.timeline} role="tablist" aria-label="Chart timeframe">
-        {PERIODS.map((candidate) => {
-          const isActive = candidate.id === period.id;
-          return (
-            <button key={candidate.id} type="button" role="tab" aria-selected={isActive}
-              className={styles.timelineItem} onClick={() => setPeriod(candidate)}>
-              {candidate.id === 'LIVE' && <span className={styles.liveDot} aria-hidden="true" />}
-              {candidate.id}
-            </button>
-          );
-        })}
-      </div>
+      <PeriodTimeline options={PERIODS} activeId={period.id} onSelect={setPeriod} />
     </div>
   </>;
 }

@@ -1,5 +1,7 @@
 import { INCANDESCENCE_FUNCTIONS, INCANDESCENT_SKIN, INCANDESCENT_WALL } from './incandescenceShader';
 import { INNER_WALL_LIGHT } from './innerWallLight';
+import { SEAM_LIGHT } from './seamLight';
+import { STONE_COLOR } from './stoneSurface';
 export const PALE_PLASMA = { reach: 0.16, whiteMix: 0.25, stainGain: 4,
   patchReach: 0.4, patchStart: 0.38, patchPeak: 0.62, patchStain: 2, postTint: 1.5 } as const;
 
@@ -123,19 +125,14 @@ float bsGrain = 0.7 * bsNoise(vMonoPos * 6.0) + 0.3 * bsNoise(vMonoPos * 17.0);
 if (bsGrain < uDissolve) discard;
 `;
 
-/** Monument-scale microtexture: grain far below the scale of the object, never visible as blotches. */
 export const FRAGMENT_COLOR = /* glsl */ `
-diffuseColor.rgb *= 1.0 + (bsHash(floor(vMonoPos * uGrainScale)) - 0.5) * 0.03 * uGrainAmount;
+${STONE_COLOR}
 #ifdef BS_WALL
 // On a pale ground the walls would reflect enough studio light to wash their own amber to pastel.
 diffuseColor.rgb *= mix(0.55, 0.1, uLightGround);
 #endif
 // A body lit from within reflects less of the studio, so its own light reads.
 diffuseColor.rgb *= 1.0 - 0.75 * uIncandescence * (1.0 - uOpticalProfile.x);
-`;
-
-export const FRAGMENT_ROUGHNESS = /* glsl */ `
-roughnessFactor = clamp(roughnessFactor + (bsNoise(vMonoPos * uGrainScale) - 0.5) * 0.1 * uGrainAmount, 0.04, 1.0);
 `;
 
 export const FRAGMENT_EMISSION = /* glsl */ `
@@ -166,14 +163,14 @@ ${INCANDESCENT_WALL}
   float bsKeep = mix(1.0, 0.35, uAbsorption);
   float bsSwing = mix(1.0 - 0.85 * uPlasmaShape.y, 1.0 + 1.1 * uPlasmaShape.y, bsPlasmaHere);
   float bsSpill = uSpill * uExterior * (0.45 * bsLip + 0.55 * bsBeneath) * bsSwing * bsPath * bsKeep * mix(1.0, 0.6, uOpen);
-  vec3 bsSource = bsOpeningLight(vMonoPos);
+  vec3 bsSource = bsOpeningLight(vMonoPos, ${SEAM_LIGHT.skinPoints});
   totalEmissiveRadiance += bsSource * bsSpill + bsSeamLip(vMonoPos, bsSource);
   // In contained mode, body light follows the same source rather than filling the face uniformly.
   float bsBody = uBodyLight * exp(-bsDist / max(bsRadius, 0.035)) * mix(1.0, 0.5, uOpen);
   totalEmissiveRadiance += bsSource * bsBody;
   // Keep the residual plasma near the openings; incandescent mode owns whole-body illumination.
   float bsVeil = uPlasmaShape.z * smoothstep(0.42, 0.88, bsPlasmaHere) * bsProximity * uCutLight * uCore * uGlow * mix(1.0, 0.6, uOpen);
-  totalEmissiveRadiance += mix(mix(uAmber, uAmber * vec3(0.95, 0.42, 0.18), 0.5 * uAbsorption), vec3(1.0), ${PALE_PLASMA.whiteMix} * uLightGround) * bsVeil;
+  totalEmissiveRadiance += mix(mix(uAmber, uAmber * 0.55, 0.5 * uAbsorption), vec3(1.0), ${PALE_PLASMA.whiteMix} * uLightGround) * bsVeil;
   // Broad patches follow the shared moving plasma, while distance from a cut keeps the far shell white.
   float bsPatch = smoothstep(${PALE_PLASMA.patchStart}, ${PALE_PLASMA.patchPeak}, bsPlasmaHere)
     * exp(-pow(bsDist / ${PALE_PLASMA.patchReach}, 2.0)) * uPlasmaShape.z * uCutLight * uCore * uGlow;

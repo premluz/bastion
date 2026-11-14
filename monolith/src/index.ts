@@ -10,8 +10,8 @@ export type {
   MonolithSettings,
   MonolithSettingsInput,
 } from './settings';
-export { DEFAULT_SETTINGS } from './settings';
-export { MONOLITH_ORB_STATES, WEB_LIGHT_DEFAULT, monolithOrbState, monolithOrbStateForMode } from './appCubeStates';
+export { DEFAULT_SETTINGS, MIN_CUT_WIDTH } from './settings';
+export { MONOLITH_ORB_STATES, WEB_LIGHT_DEFAULT, monolithOrbLightForMode, monolithOrbState, monolithOrbStateForMode } from './appCubeStates';
 export type { MonolithOrbMood } from './appCubeStates';
 export { DEFAULT_OPTICAL_TUNING, OPTICAL_CONTROLS, OPTICAL_TUNING_KEYS } from './opticalTuning';
 export type { OpticalTuning, OpticalTuningKey } from './opticalTuning';
@@ -26,6 +26,9 @@ export { phaseNameFor } from './phaseNames';
 export type { VariantId } from './monolith/geometry/types';
 export { isVariantId, VARIANTS } from './monolith/variants';
 export { CUBE_COUNT } from './fractal/geometry/cubeLayout';
+export type { MonolithSignals } from './monolith/intelligence/driver';
 export type { IntelligenceMode, MotionStyle } from './monolith/intelligence/styles';
-export { STYLE_LABELS, STYLES } from './monolith/intelligence/styles';
+export { MODE_LABELS, STYLE_LABELS, STYLES } from './monolith/intelligence/styles';
+export { MOMENT_LABELS } from './monolith/intelligence/moments';
+export type { MonolithMoment } from './monolith/intelligence/moments';
 export { clamp01 } from './monolith/assembly/timeline';

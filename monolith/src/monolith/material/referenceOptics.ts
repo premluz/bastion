@@ -7,6 +7,7 @@ export const REFERENCE_OPTICS: Record<MaterialFamily, readonly [number, number, 
   current: [0, 0, 0, 0], ceramic: [1, 0.075, 0.12, 0.3],
   frosted: [1, 0.32, 0.65, 0.8], opal: [1, 0.22, 0.32, 0.5],
   obsidian: [0, 0, 0, 0], spectral: [1, 0.24, 0.4, 0.7],
+  carbon: [0, 0, 0, 0], blackChrome: [0, 0, 0, 0], fullChrome: [0, 0, 0, 0],
 };
 
 export const REFERENCE_HEADER = /* glsl */ `

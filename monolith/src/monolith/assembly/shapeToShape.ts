@@ -6,8 +6,8 @@ import { smootherstep, window01 } from './timeline';
  * same pure, collision-tested sequence, so scrubbing stays deterministic.
  */
 const RELEASE_SHARE = 0.3;
-/** The formation makes one slow full turn while apart and arrives facing as it started. */
-const TURN = { start: 0.08, end: 0.78 } as const;
+/** While apart the formation eases a few degrees aside and back, arriving facing as it started. */
+const TURN = { start: 0.08, end: 0.78, angle: Math.PI / 10 } as const;
 const STILL_SHARE = 0.04;
 
 export function releaseThenAssemble(progress: number): number {
@@ -16,7 +16,7 @@ export function releaseThenAssemble(progress: number): number {
 }
 
 export function formationTurn(progress: number): number {
-  return Math.PI * 2 * smootherstep(window01(progress, TURN.start, TURN.end));
+  return TURN.angle * Math.sin(Math.PI * smootherstep(window01(progress, TURN.start, TURN.end)));
 }
 
 export function withRelease(name: (progress: number) => string): (progress: number) => string {

@@ -8,4 +8,7 @@ export const MONEY_PLACEHOLDER = {
   // Home's Money tile shows this as "Earning 6.4%" (2026-10-06, direct
   // feedback) — note it differs from the Money page's own 4% APY line.
   earningRate: 6.4,
+  // What the 6.4% has paid so far, shown beside it on Home's Money tile (2026-11-10, direct request: the tile reads like
+  // Investments, a gain and a rate): a few weeks' interest on this balance.
+  earnedAbs: 13.21,
 } as const;

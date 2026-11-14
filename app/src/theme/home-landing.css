@@ -16,4 +16,7 @@
      the line's left fade, so it read as a fade rather than a draw). */
   --home-landing-draw-duration: var(--duration-1600);
   --home-landing-draw-ease: var(--ease-swell);
+  /* How much of the theme's own glow strength the trend's haze keeps (2026-11-10, direct feedback: the green in the top
+     corner softer and paler). */
+  --home-trend-glow-strength: .5;
 }

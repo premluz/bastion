@@ -15,6 +15,12 @@ export interface Look {
   readonly exterior: number;
   readonly veil: number;
   readonly contrast: number;
+  readonly level: number;
+  readonly swell: number;
+  readonly swellFocus: number;
+  readonly swellSeconds: number;
+  readonly ripple: number;
+  readonly rippleSeconds: number;
   readonly styleTempo: number;
   readonly flow: Vec3;
   readonly stretch: number;
@@ -43,6 +49,12 @@ export function resolveLook(target: LookTarget, incandescence = 0): Look {
     exterior: mode.exterior,
     veil: mode.veil,
     contrast: mode.contrast,
+    level: mode.level,
+    swell: mode.swell,
+    swellFocus: mode.swellFocus,
+    swellSeconds: mode.swellSeconds,
+    ripple: mode.ripple,
+    rippleSeconds: mode.rippleSeconds,
     styleTempo: style.tempo,
     flow: style.flow,
     stretch: style.stretch,
@@ -67,6 +79,12 @@ export function approachLook(current: Look, target: Look, deltaSeconds: number):
     exterior: to(current.exterior, target.exterior),
     veil: to(current.veil, target.veil),
     contrast: to(current.contrast, target.contrast),
+    level: to(current.level, target.level),
+    swell: to(current.swell, target.swell),
+    swellFocus: to(current.swellFocus, target.swellFocus),
+    swellSeconds: to(current.swellSeconds, target.swellSeconds),
+    ripple: to(current.ripple, target.ripple),
+    rippleSeconds: to(current.rippleSeconds, target.rippleSeconds),
     styleTempo: to(current.styleTempo, target.styleTempo),
     flow: [to(current.flow[0], target.flow[0]), to(current.flow[1], target.flow[1]), to(current.flow[2], target.flow[2])],
     stretch: to(current.stretch, target.stretch),

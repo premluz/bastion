@@ -5,6 +5,7 @@ import { useCallback, useImperativeHandle, useMemo, useRef, useState } from 'rea
 import { AppearanceFade } from './AppearanceFade';
 import styles from './BastionMonolith.module.css';
 import type { LiveSettings } from './live';
+import type { MonolithSignals } from './monolith/intelligence/driver';
 import { formationTurn, releaseThenAssemble } from './monolith/assembly/shapeToShape';
 import type { BastionMonolithProps } from './props';
 import { QUALITY } from './quality';
@@ -26,6 +27,7 @@ import { TurningGroup } from './scene/TurningGroup';
 import { VariantStage } from './scene/VariantStage';
 import { mergeSettings, resolveState, DEFAULT_STATES } from './states';
 import { useAppearanceTransition } from './useAppearanceTransition';
+import { useReducedMotion } from './useReducedMotion';
 
 /**
  * Outer glow is the bloom of the monolith's own emitted light — cuts, spill and veil — never a sprite.
@@ -62,6 +64,8 @@ export function BastionMonolith({
   transparent = false,
   paused = false,
   ground,
+  accent,
+  reducedMotion,
   onFrame,
   className,
   ref,
@@ -74,14 +78,20 @@ export function BastionMonolith({
   const directAppearance = transparent && !interactive;
   const displayed = directAppearance ? appearance : appearanceTransition.displayed;
   const fade = directAppearance ? null : appearanceTransition.fade;
-  const preset = APPEARANCES[displayed];
+  const preset = useMemo(
+    () => (accent === undefined ? APPEARANCES[displayed] : { ...APPEARANCES[displayed], signal: accent }),
+    [displayed, accent],
+  );
 
   const target = useMemo(
     () => mergeSettings(settings, resolveState(state, { ...DEFAULT_STATES, ...states })),
     [settings, state, states],
   );
   const eased = useRef(target);
-  const live = useMemo<LiveSettings>(() => ({ target, eased }), [target]);
+  const still = useReducedMotion(reducedMotion);
+  const signals = useRef<MonolithSignals>({ moment: null, count: 0, reducedMotion: still });
+  signals.current.reducedMotion = still;
+  const live = useMemo<LiveSettings>(() => ({ target, eased, signals }), [target]);
 
   const progressRef = useRef(progress);
   progressRef.current = progress;
@@ -94,7 +104,7 @@ export function BastionMonolith({
     [sequence, readProgress],
   );
   const turn = useCallback((): number => (sequence === 'shape-to-shape' ? formationTurn(readProgress()) : 0) + (rotationY?.() ?? 0), [sequence, readProgress, rotationY]);
-  const still = useCallback((): number => 0, []);
+  const unturned = useCallback((): number => 0, []);
 
   const [resetToken, setResetToken] = useState(0);
   const exports = useRef<ExportRequest[]>([]);
@@ -104,6 +114,10 @@ export function BastionMonolith({
       exportPng: () => new Promise((resolve, reject) => exports.current.push({ kind: 'png', resolve, reject })),
       exportSvg: () => new Promise((resolve, reject) => exports.current.push({ kind: 'svg', resolve, reject })),
       resetCamera: () => setResetToken((token) => token + 1),
+      play: (moment) => {
+        signals.current.moment = moment;
+        signals.current.count += 1;
+      },
     }),
     [],
   );
@@ -135,7 +149,7 @@ export function BastionMonolith({
         {composition.kind === 'fractal' && (
           <FractalStage {...composition} settings={live} quality={spec} preset={preset} progress={staged} />
         )}
-        <TurningGroup turn={composition.kind === 'fractal' ? still : turn}>
+        <TurningGroup turn={composition.kind === 'fractal' ? unturned : turn}>
           {composition.kind === 'cube' && <CubeStage {...composition} settings={live} quality={spec} preset={preset} progress={staged} />}
           {composition.kind === 'monolith' && composition.assembly === 'cube' && (
             <MonolithCubeStage variant={composition.variant} settings={live} quality={spec} preset={preset} progress={staged} />
@@ -146,7 +160,7 @@ export function BastionMonolith({
         </TurningGroup>
         {onFrame !== undefined && <FrameTick onFrame={onFrame} />}
         <CameraRig
-          autoRotate={target.camera.autoRotate}
+          autoRotate={target.camera.autoRotate && !still}
           rotationSpeed={target.camera.rotationSpeed}
           interactive={interactive}
           resetToken={resetToken}

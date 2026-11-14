@@ -1,6 +1,18 @@
 import type { Vec3 } from '../geometry/vec';
 
-export type IntelligenceMode = 'dormant' | 'thinking' | 'awakening';
+/**
+ * dormant — present, waiting. attention — something is unread. awakening — listening to the user.
+ * thinking — working on it. responding — the answer is coming out.
+ */
+export type IntelligenceMode = 'dormant' | 'attention' | 'awakening' | 'thinking' | 'responding';
+
+export const MODE_LABELS: Record<IntelligenceMode, string> = {
+  dormant: 'Present',
+  attention: 'Attention',
+  awakening: 'Listening',
+  thinking: 'Thinking',
+  responding: 'Responding',
+};
 
 /** How the plasma inside the monolith moves. */
 export type MotionStyle = 'drift' | 'currents' | 'convection' | 'synapse';
@@ -19,13 +31,31 @@ export interface ModeCharacter {
   readonly veil: number;
   /** How strongly the plasma modulates the light (0 = even, 1 = deep swings). */
   readonly contrast: number;
+  /** Multiplier on everything the object emits: states sit at clearly separate levels. */
+  readonly level: number;
+  /** A periodic rise above the level: its share, how narrow the peak is (1 = a breath, 8 = a brief beacon), and its period. */
+  readonly swell: number;
+  readonly swellFocus: number;
+  readonly swellSeconds: number;
+  /** Fronts of light leaving the core one after another: their strength and the seconds between them. */
+  readonly ripple: number;
+  readonly rippleSeconds: number;
 }
 
-/** Thinking is the most engaged state; awakening is calmer but carries the strongest impulses. */
+const STEADY = { swell: 0, swellFocus: 1, swellSeconds: 3.5, ripple: 0, rippleSeconds: 1.5 } as const;
+const QUIET = { motes: 0, impulseWindow: 0, impulseChance: 0, veil: 0, contrast: 0.3 } as const;
+
+/**
+ * States differ by behaviour, not only brightness, so they stay distinct at navigation size:
+ * dormant is a still, low ember; attention is that ember with a brief, slow beacon; awakening is full, even light
+ * that breathes; thinking sends points along the seams; responding sends fronts out from the core.
+ */
 export const MODES: Record<IntelligenceMode, ModeCharacter> = {
-  dormant: { base: 0.24, motes: 0.15, tempo: 0.25, impulseWindow: 0, impulseChance: 0, exterior: 0.5, veil: 0.04, contrast: 0.3 },
-  thinking: { base: 0.46, motes: 2, tempo: 2.6, impulseWindow: 14, impulseChance: 0.6, exterior: 3.2, veil: 1.1, contrast: 1 },
-  awakening: { base: 0.38, motes: 1.1, tempo: 1.1, impulseWindow: 7, impulseChance: 0.9, exterior: 1.3, veil: 0.25, contrast: 0.6 },
+  dormant: { ...QUIET, ...STEADY, base: 0.24, tempo: 0.25, exterior: 0.5, level: 1 },
+  attention: { ...QUIET, ...STEADY, base: 0.24, tempo: 0.25, exterior: 0.5, level: 1.25, swell: 0.7, swellFocus: 8, swellSeconds: 5 },
+  awakening: { ...QUIET, ...STEADY, base: 0.38, tempo: 1.1, exterior: 1.2, level: 1.8, swell: 0.4 },
+  thinking: { ...QUIET, ...STEADY, base: 0.4, tempo: 2.6, exterior: 1, level: 1.5 },
+  responding: { ...QUIET, ...STEADY, base: 0.4, tempo: 1.1, exterior: 1, level: 1.7, ripple: 2.2 },
 };
 
 export interface StyleCharacter {

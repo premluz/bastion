@@ -1,3 +1,5 @@
+import type { MonolithSignals } from './driver';
+import { MODES } from './styles';
 import { describe, expect, it } from 'vitest';
 import { lightState } from '../assembly/timeline';
 import { buildMonolith } from '../geometry/buildMonolith';
@@ -58,9 +60,12 @@ describe('shape to shape', () => {
     }
   });
 
-  it('turns the formation one full revolution, arriving as it started', () => {
+  it('eases the formation a few degrees aside and back, arriving as it started', () => {
     expect(formationTurn(0)).toBe(0);
-    expect(formationTurn(1)).toBeCloseTo(Math.PI * 2);
+    expect(formationTurn(1)).toBeCloseTo(0);
+    const widest = Math.max(...Array.from({ length: 101 }, (_, i) => Math.abs(formationTurn(i / 100))));
+    expect(widest).toBeGreaterThan(0.1);
+    expect(widest).toBeLessThan(Math.PI / 6);
   });
 });
 
@@ -112,7 +117,7 @@ describe('eased look', () => {
       expect(largestShare, `value ${k}`).toBeLessThan(0.05);
     });
     expect(end[0]).toBeCloseTo(0.8, 2);
-    expect(end[2]).toBeCloseTo(1, 2);
+    expect(end[2]).toBeCloseTo(MODES.thinking.contrast, 2);
   });
 
   it('keeps the flow clock continuous when the tempo changes', () => {
@@ -132,5 +137,84 @@ describe('eased look', () => {
     const target: IntelligenceParams = { ...settled, mode: 'thinking', style: 'currents' };
     const driver = new IntelligenceDriver(target, 0.7);
     expect(driver.field(model.junctions, target).incandescence).toBeCloseTo(0.7, 6);
+  });
+});
+
+describe('states that differ by behaviour', () => {
+  const base: IntelligenceParams = { activity: 0.25, flowSpeed: 0.18, impulse: 0.4, mode: 'dormant', style: 'currents' };
+  const model = buildMonolith(VARIANTS[0]!, { cutWidth: 0.034, bevel: 0.008 });
+  const quiet = (reducedMotion = false): MonolithSignals => ({ moment: null, count: 0, reducedMotion });
+  const run = (params: IntelligenceParams, seconds: number, signals = quiet(), driver = new IntelligenceDriver(params, 0)) =>
+    Array.from({ length: Math.round(seconds * 60) }, () => {
+      driver.step(1 / 60, params, 0, false, signals);
+      return driver.field(model.junctions, params);
+    });
+  const span = (values: number[]): number => Math.max(...values) - Math.min(...values);
+
+  it('present holds still; listening breathes above it; attention is a brief beacon on a low ember', () => {
+    const present = run(base, 6).map((f) => f.glow);
+    expect(span(present)).toBeCloseTo(0, 6);
+    const listening = run({ ...base, mode: 'awakening' }, 6).map((f) => f.glow);
+    expect(Math.min(...listening)).toBeGreaterThan(Math.max(...present));
+    expect(span(listening)).toBeGreaterThan(0.2);
+    const attention = run({ ...base, mode: 'attention' }, 6).map((f) => f.glow);
+    const floor = Math.min(...attention);
+    expect(floor).toBeGreaterThan(Math.max(...present));
+    expect(floor).toBeLessThan(Math.min(...listening));
+    // A beacon, not a breath: most of the time it rests near its floor.
+    expect(attention.filter((g) => g < floor * 1.1).length / attention.length).toBeGreaterThan(0.6);
+  });
+
+  it('thinking travels along the seams without ripples; responding sends front after front out from the core', () => {
+    const thinking = run({ ...base, mode: 'thinking' }, 4);
+    expect(Math.max(...thinking.map((f) => f.impulseStrength))).toBe(0);
+    const responding = run({ ...base, mode: 'responding' }, 4);
+    const starts = responding.filter((f, i) => i > 0 && f.impulseRadius < (responding[i - 1]?.impulseRadius ?? 0)).length;
+    expect(starts).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...responding.map((f) => f.impulseStrength))).toBeGreaterThan(1);
+  });
+
+  it('reduced motion stops every swell and ripple, leaving the states as steps in brightness', () => {
+    const levels = (['dormant', 'attention', 'awakening', 'thinking', 'responding'] as const).map((mode) => {
+      const frames = run({ ...base, mode }, 4, quiet(true));
+      expect(span(frames.map((f) => f.glow)), mode).toBeCloseTo(0, 6);
+      expect(Math.max(...frames.map((f) => f.impulseStrength)), mode).toBe(0);
+      return frames[0]?.glow ?? 0;
+    });
+    expect(new Set(levels).size).toBe(levels.length);
+  });
+
+  it('plays a moment once, only when asked after mount: notify runs outward, done gathers inward, tap only lifts', () => {
+    const signals: MonolithSignals = { moment: 'notify', count: 3, reducedMotion: false };
+    const driver = new IntelligenceDriver(base, 0);
+    expect(run(base, 0.1, signals, driver).every((f) => f.impulseStrength === 0)).toBe(true);
+    const play = (moment: MonolithSignals['moment']) => {
+      signals.moment = moment;
+      signals.count += 1;
+      const frames = run(base, 2, signals, driver);
+      expect(frames.at(-1)?.impulseStrength).toBe(0);
+      expect(frames.at(-1)?.glow).toBeCloseTo(MODES.dormant.level, 6);
+      return frames.filter((f) => f.impulseStrength > 0).map((f) => f.impulseRadius);
+    };
+    const outward = play('notify');
+    expect(outward.length).toBeGreaterThan(30);
+    expect(outward.every((r, i) => i === 0 || r > (outward[i - 1] ?? 0))).toBe(true);
+    const inward = play('done');
+    expect(inward.every((r, i) => i === 0 || r < (inward[i - 1] ?? 0))).toBe(true);
+    expect(play('tap')).toHaveLength(0);
+    signals.moment = 'tap';
+    signals.count += 1;
+    expect(Math.max(...run(base, 0.5, signals, driver).map((f) => f.glow))).toBeGreaterThan(MODES.dormant.level * 1.5);
+  });
+
+  it('under reduced motion a moment is a step in brightness, with no travelling front', () => {
+    const signals = quiet(true);
+    const driver = new IntelligenceDriver(base, 0);
+    const rest = run(base, 0.1, signals, driver).at(-1)?.glow ?? 0;
+    signals.moment = 'notify';
+    signals.count += 1;
+    const frames = run(base, 0.5, signals, driver);
+    expect(Math.max(...frames.map((f) => f.glow))).toBeGreaterThan(rest * 1.5);
+    expect(Math.max(...frames.map((f) => f.impulseStrength))).toBe(0);
   });
 });

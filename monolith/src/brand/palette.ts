@@ -4,7 +4,7 @@
  */
 export const PALETTE = {
   signal: '#FF8A29',
-  graphite: '#22252A',
+  graphite: '#262524',
   ceramic: '#DFE0DD',
   groundLight: '#F7F6F3',
   groundDark: '#101113',
@@ -16,4 +16,8 @@ export const PALETTE = {
   studioCool: '#DCDDFF',
   studioWarm: '#FFE2CC',
   pearl: '#EEF0FF',
+  /** Black metal bodies: what each reflects head-on, so darker is blacker. */
+  carbon: '#4A4B4E',
+  blackChrome: '#5B5D61',
+  fullChrome: '#8E9094',
 } as const;

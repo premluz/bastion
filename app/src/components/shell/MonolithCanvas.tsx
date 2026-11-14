@@ -1,5 +1,6 @@
 import { BastionMonolith } from '@bastion/monolith';
 import type { AssemblyClock } from './useAssemblyClock';
+import { useMonolithAccent } from './useMonolithAccent';
 import { MONOLITH_ORB_STATES, monolithOrbState, type MonolithOrbMood } from './monolithOrbStates';
 import { dockCubeTurn } from './dockCubeTurn';
 
@@ -25,6 +26,7 @@ interface MonolithCanvasProps {
 // Default export: this is the lazy-loaded half (three.js and the renderer), kept out of the main bundle.
 // Transparent: nothing sits under the monolith, and its glow adds light over whatever is behind.
 export default function MonolithCanvas({ mood, appearance, framing, paused = false, assembly, turnWithDock = false, cubeAssembly = false }: MonolithCanvasProps) {
+  const accent = useMonolithAccent();
   const sequence = assembly === undefined ? {} : { sequence: cubeAssembly ? 'shape-to-shape' as const : 'assemble' as const, progress: assembly.progress, onFrame: assembly.onFrame };
   const rotation = turnWithDock ? { rotationY: dockCubeTurn } : {};
   const resolution = turnWithDock ? { pixelRatio: RENDER_PIXEL_RATIO } : { maxPixelRatio: MAX_PIXEL_RATIO };
@@ -32,6 +34,7 @@ export default function MonolithCanvas({ mood, appearance, framing, paused = fal
     <BastionMonolith
       composition={cubeAssembly ? CUBE_COMPOSITION : COMPOSITION}
       appearance={appearance}
+      accent={accent}
       states={MONOLITH_ORB_STATES}
       state={monolithOrbState(mood, appearance)}
       quality="high"

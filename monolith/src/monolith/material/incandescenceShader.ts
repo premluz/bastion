@@ -33,9 +33,9 @@ float bsHeat(float plasma, float proximity, float energy) {
 
 // Black-body-like ramp in linear HDR: ember → signal orange → amber → near white.
 vec3 bsHeatColor(float h) {
-  vec3 ember = uAmber * vec3(0.32, 0.07, 0.02);
-  vec3 hotAmber = vec3(1.0, 0.58, 0.2) * 1.7;
-  vec3 white = vec3(1.0, 0.88, 0.72) * 3.2;
+  vec3 ember = uAmber * 0.3;
+  vec3 hotAmber = mix(uAmber, vec3(1.0), 0.55) * 1.7;
+  vec3 white = mix(uAmber, vec3(1.0), 0.85) * 3.2;
   vec3 c = mix(ember, uAmber, smoothstep(0.0, 0.4, h));
   c = mix(c, hotAmber, smoothstep(0.38, 0.75, h));
   return mix(c, white, smoothstep(0.72, 1.0, h));

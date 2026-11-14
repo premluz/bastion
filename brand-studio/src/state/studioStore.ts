@@ -1,4 +1,4 @@
-import { WEB_LIGHT_DEFAULT, monolithOrbStateForMode, type IntelligenceMode, type Appearance, type IntelligenceSettings, type MaterialParams, type VariantId } from '@bastion/monolith';
+import { WEB_LIGHT_DEFAULT, monolithOrbLightForMode, monolithOrbStateForMode, type IntelligenceMode, type Appearance, type IntelligenceSettings, type MaterialParams, type VariantId } from '@bastion/monolith';
 import { create } from 'zustand';
 
 export type StudioPreset = 'light' | 'dark' | 'web-light' | 'web-dark';
@@ -37,8 +37,9 @@ interface StudioState {
   readonly setAppearance: (appearance: Appearance) => void;
   readonly setMaterial: (patch: Partial<MaterialParams>) => void;
   readonly setIntelligence: (patch: Partial<IntelligenceSettings>) => void;
-  /** Loads the full app state this intelligence mode stands for: dormant = rest, awakening = waking, thinking = active. */
+  /** Switches state: only that state's light channels load; geometry, surface and optics stay as tuned. */
   readonly setMode: (mode: IntelligenceMode) => void;
+  /** Back to the calibrated app state for the current mode — everything, including geometry and surface. */
   readonly resetLight: () => void;
   readonly setAutoRotate: (autoRotate: boolean) => void;
   readonly setRotationSpeed: (speed: number) => void;
@@ -59,7 +60,10 @@ export const useStudio = create<StudioState>((set) => ({
   }),
   setMaterial: (patch) => set((s) => ({ material: { ...s.material, ...patch } })),
   setIntelligence: (patch) => set((s) => ({ intelligence: { ...s.intelligence, ...patch } })),
-  setMode: (mode) => set(monolithOrbStateForMode(mode)),
+  setMode: (mode) => set((s) => ({
+    material: { ...s.material, ...monolithOrbLightForMode(mode) },
+    intelligence: { ...s.intelligence, mode },
+  })),
   resetLight: () => set((state) => monolithOrbStateForMode(state.intelligence.mode)),
   setAutoRotate: (autoRotate) => set({ autoRotate }),
   setRotationSpeed: (rotationSpeed) => set({ rotationSpeed }),

@@ -24,6 +24,17 @@
   min-width: 0;
 }
 
+/* The change row, as the Investments page's own (InvestmentsTab.module.css). */
+.changeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.deltaUp {
+  color: var(--delta-up);
+}
+
 .balanceBlock {
   display: flex;
   flex-direction: column;

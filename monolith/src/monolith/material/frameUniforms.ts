@@ -1,4 +1,5 @@
 import type { AppearancePreset } from '../../scene/appearance';
+import { familyTexture, isMetalMaterial } from '../../scene/materialFamilies';
 import type { MaterialParams } from '../../settings';
 import type { LightState } from '../assembly/timeline';
 import type { Vec3 } from '../geometry/vec';
@@ -22,7 +23,7 @@ export interface FrameLight {
 /** Values shared by every piece for this frame. */
 export function writeFrameUniforms(u: CeramicUniforms, frame: FrameLight, m: MaterialParams, preset: AppearancePreset): void {
   const { light, field, core } = frame;
-  u.uGlow.value = light.glow;
+  u.uGlow.value = light.glow * field.glow;
   u.uCore.value = m.core;
   u.uCutLight.value = m.cutLight;
   u.uInnerWallGlow.value = m.innerWallGlow;
@@ -33,7 +34,7 @@ export function writeFrameUniforms(u: CeramicUniforms, frame: FrameLight, m: Mat
   u.uEdge.value = m.edge * preset.edgeScale;
   u.uWall.value = preset.wallGlow;
   u.uGrainScale.value = m.grainScale;
-  u.uGrainAmount.value = m.grainAmount;
+  u.uGrainAmount.value = m.grainAmount * familyTexture(m.family);
   u.uIncandescence.value = field.incandescence;
   u.uDrift.value = field.drift;
   u.uLightGround.value = preset.lightGround;
@@ -49,7 +50,8 @@ export function writeFrameUniforms(u: CeramicUniforms, frame: FrameLight, m: Mat
   u.uPlasmaShape.value.set(field.plasmaScale, field.contrast, field.veil * preset.skinGlow * radiance);
   u.uExterior.value = field.exterior * radiance;
   u.uEdgeLight.value = preset.surface.edgeLight;
-  u.uBodyLight.value = m.bodyLight;
+  // Metal is opaque: light cannot fill the body, and an orange haze over a mirror reads as a dirty reflection.
+  u.uBodyLight.value = isMetalMaterial(m.family) ? 0 : m.bodyLight;
   u.uPaleWarmth.value = m.paleWarmth;
   field.motes.forEach((mote, i) => u.uMotes.value[i]?.set(...mote.position, mote.strength));
   u.uReveal.value = light.reveal;

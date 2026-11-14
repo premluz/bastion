@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MeshPhysicalMaterial } from 'three';
 import { APPEARANCES } from '../../scene/appearance';
-import { MATERIAL_FAMILIES } from '../../scene/materialFamilies';
+import { MATERIAL_FAMILIES, familyTexture } from '../../scene/materialFamilies';
 import { DEFAULT_MATERIAL } from '../../settings';
 import { applyMaterial } from './applySurface';
 import { createCeramicMaterial, createCeramicUniforms } from './opticalCeramic';
@@ -42,6 +42,21 @@ describe.each(['dark', 'light'] as const)('%s material controls', (appearance) =
     expect(material.transmission).toBe(APPEARANCES[appearance].surface.transmission);
     expect(material.clearcoat).toBe(APPEARANCES[appearance].surface.clearcoat);
     material.dispose();
+  });
+
+  it('orders the black metals from satin carbon to mirror chrome, without the stone texture', () => {
+    const roughness = (['carbon', 'blackChrome', 'fullChrome'] as const).map((family) => {
+      const material = new MeshPhysicalMaterial();
+      applyMaterial(material, APPEARANCES[appearance], { ...DEFAULT_MATERIAL, family }, true);
+      expect(material.metalness).toBeGreaterThan(0.8);
+      expect(material.transmission).toBe(0);
+      material.dispose();
+      return material.roughness;
+    });
+    expect(roughness[0]).toBeGreaterThan(roughness[1] ?? 1);
+    expect(roughness[1]).toBeGreaterThan(roughness[2] ?? 1);
+    expect(familyTexture('fullChrome')).toBe(0);
+    expect(familyTexture('current')).toBe(1);
   });
 
   it('keeps the obsidian shell denser than its amber interior', () => {

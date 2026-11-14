@@ -18,7 +18,7 @@ export function OpticsSection() {
   const set = useStudio((s) => s.setMaterial);
   return <>
     {GROUPS.map((group) => (
-      <Collapsible key={group.id} trigger={<SectionTitle title={group.title} />} defaultIsOpen>
+      <Collapsible key={group.id} trigger={<SectionTitle title={group.title} />} defaultIsOpen={false}>
         <div className={styles.controls}>
           <Text type="supporting" color="secondary">1× follows the selected material preset.</Text>
           {OPTICAL_TUNING_KEYS.filter((key) => OPTICAL_CONTROLS[key].group === group.id

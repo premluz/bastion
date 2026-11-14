@@ -1,6 +1,7 @@
 import type { Ref } from 'react';
 import type { Appearance, MonolithSettingsInput } from './settings';
 import type { VariantId } from './monolith/geometry/types';
+import type { MonolithMoment } from './monolith/intelligence/moments';
 import type { Quality } from './quality';
 import type { MonolithState } from './states';
 
@@ -31,6 +32,11 @@ export interface BastionMonolithHandle {
   exportSvg(): Promise<string>;
   /** Eases the camera back to its default three-quarter view. */
   resetCamera(): void;
+  /**
+   * Plays a one-shot moment over the current state: `tap` acknowledges a press, `notify` runs light out through
+   * every seam (something arrived), `done` gathers it back into the core (the work finished).
+   */
+  play(moment: MonolithMoment): void;
 }
 
 export interface BastionMonolithProps {
@@ -74,6 +80,13 @@ export interface BastionMonolithProps {
    * set it to the host's own background so they agree.
    */
   readonly ground?: Partial<Record<Appearance, string>>;
+  /** The colour of the light the object emits (a hex string), for a host whose accent is not the brand orange. */
+  readonly accent?: string;
+  /**
+   * Nothing travels, breathes or turns; states differ by steps in brightness and a moment is one such step.
+   * Defaults to the system's reduced-motion setting.
+   */
+  readonly reducedMotion?: boolean;
   /** Called every frame with the elapsed seconds, so a host can run its own clock. */
   readonly onFrame?: (deltaSeconds: number) => void;
   readonly className?: string;

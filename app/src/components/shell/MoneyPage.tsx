@@ -10,8 +10,10 @@ import { InvestmentsTab } from './InvestmentsTab';
 import { MONEY_HISTORY } from './moneyHistoryData';
 import { MONEY_PLACEHOLDER } from './moneySummary';
 import { afterOutflow, useBalanceStore } from '../../engine/stores/balanceStore';
-import { EarningBadge } from './EarningBadge';
-import { BalanceTotal } from './BalanceTotal';
+import { BalanceTotal, formatSignedAmount } from './BalanceTotal';
+import { Text } from '@astryxdesign/core/Text';
+import { TrendDelta } from '../nodes/TrendDelta';
+import { MoneyText } from '../trail/MoneyText';
 import { SectionHeading } from '../nodes/SectionHeading';
 import { WALLET_CARDS } from './cardData';
 import { notifyPrototypeUnavailable } from './PrototypeNotice';
@@ -84,7 +86,11 @@ export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true }
         <>
           <div className={styles.balanceBlock}>
             <BalanceTotal label="Money total" value={moneyTotal} isHidden={isHidden} onToggleHidden={() => setIsHidden((value) => !value)} level={1} />
-            <EarningBadge rate={MONEY_PLACEHOLDER.earningRate} />
+            {/* The change beneath the figure as on Home's Money card and the Investments page: a gain in green, what the 6.4% has paid (2026-11-10, direct request). */}
+            <div className={styles.changeRow}>
+              <Text type="supporting" hasTabularNumbers className={styles.deltaUp}><MoneyText text={formatSignedAmount(MONEY_PLACEHOLDER.earnedAbs)} /></Text>
+              <TrendDelta value={MONEY_PLACEHOLDER.earningRate} />
+            </div>
           </div>
           <ContributingBalanceRow balances={CONTRIBUTING_BALANCES} isMasked={isHidden} />
           <WalletActionRow variant="money" shape="circle" />

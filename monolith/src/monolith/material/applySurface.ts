@@ -7,8 +7,9 @@ import { ceramicSource } from './opticalCeramic';
 import { REFERENCE_OPTICS } from './referenceOptics';
 import { applyOpticalTuning } from './applyOpticalTuning';
 
-const FILM_IOR = { current: 1.3, ceramic: 1.3, frosted: 1.3, opal: 1.85, obsidian: 1.3, spectral: 2 } as const;
-const SATIN_METALNESS = 0.02;
+const FILM_IOR = {
+  current: 1.3, ceramic: 1.3, frosted: 1.3, opal: 1.85, obsidian: 1.3, spectral: 2, carbon: 1.3, blackChrome: 1.3, fullChrome: 1.3,
+} as const;
 const AMBER_INTERIOR_TRANSMISSION = 0.72;
 
 interface SurfaceControls {
@@ -55,7 +56,7 @@ export function applyMaterial(m: MeshPhysicalMaterial, preset: AppearancePreset,
   const finish = controlledFinish(surface, params);
   applySurface(m, finish, { base: resolved.base, roughness: params.roughness, reflectance: params.reflectance * params.gloss, transmission });
   m.roughness = 1 - params.gloss * (1 - m.roughness);
-  m.metalness = SATIN_METALNESS * params.gloss;
+  m.metalness = resolved.metalness * params.gloss;
   m.dispersion = resolved.dispersion * params.spectral * finish.transmission;
   m.iridescenceThicknessRange = [...resolved.film];
   m.iridescenceIOR = FILM_IOR[params.family];

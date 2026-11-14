@@ -21,6 +21,24 @@
 
 .chrome { position: relative; height: 100%; }
 
+/* The halo at rest, very soft, in the accent (2026-11-10, direct request; off unless the theme sets --home-halo-strength
+   and --home-halo-fill). Over the page and the dock, not behind them as .phone::before is: the page's background and the
+   dock's opaque shade (AgentDock, z 6) both hid it. Light falling on the controls, and it never takes a tap. The
+   assistant's own halo takes over once a mode opens. */
+.chrome::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--assistant-orb-halo-height);
+  background: var(--home-halo-fill);
+  opacity: var(--home-halo-strength);
+  pointer-events: none;
+  z-index: 7;
+  transition: opacity var(--shell-mode-duration) var(--shell-mode-ease);
+}
+.phone:not([data-mode='idle']) .chrome::after { opacity: 0; }
+
 .phone::before {
   content: '';
   position: absolute;

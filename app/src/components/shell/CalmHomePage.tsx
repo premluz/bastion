@@ -54,8 +54,8 @@ export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, a
         <div className={styles.trend}><TotalTrend values={trendSeries().map((point) => point.price + accounts.money)} isUp={summary.changeAbs >= 0} /></div>
       </div> : <BalanceTotal {...totalProps} recedeStep="6" />}
       <div className={styles.accounts} data-recede-step="5">
-        <BalanceCategoryCard label="Money" value={accounts.money} changeAbs={MONEY_PLACEHOLDER.changeAbs} changePercent={MONEY_PLACEHOLDER.changePercent}
-          earningRate={MONEY_PLACEHOLDER.earningRate} isMasked={isHidden} hasChevron={variant === 'recent'} countFrom={shown?.money} onClick={onSelectMoney} />
+        <BalanceCategoryCard label="Money" value={accounts.money} changeAbs={MONEY_PLACEHOLDER.earnedAbs} changePercent={MONEY_PLACEHOLDER.earningRate}
+          glow isMasked={isHidden} hasChevron={variant === 'recent'} countFrom={shown?.money} onClick={onSelectMoney} />
         <BalanceCategoryCard label="Investments" value={accounts.investments} changeAbs={summary.changeAbs} changePercent={summary.changePercent}
           glow isMasked={isHidden} hasChevron={variant === 'recent'} onClick={onSelectInvestments} />
       </div>
