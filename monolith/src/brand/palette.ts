@@ -17,7 +17,7 @@ export const PALETTE = {
   studioWarm: '#FFE2CC',
   pearl: '#EEF0FF',
   /** Black metal bodies: what each reflects head-on, so darker is blacker. */
-  carbon: '#4A4B4E',
+  carbon: '#2E2F31',
   blackChrome: '#5B5D61',
   fullChrome: '#8E9094',
 } as const;

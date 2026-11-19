@@ -90,7 +90,7 @@
 .backButton:not(#\#):not(#\#):not(#\#) {
   width: var(--dock-context-button-size);
   height: var(--dock-context-button-size);
-  border-radius: var(--radius-full);
+  border-radius: var(--nav-button-radius);
   border-color: transparent;
   background: none;
   box-shadow: none;
@@ -158,4 +158,28 @@
   .leaves, .menu svg, .back svg, .contextActions { transition-property: opacity; }
   .contextActions[inert] { scale: none; filter: none; }
   .dock[data-dock-context] :is(.leaves, .menu svg, .back svg) { scale: none; translate: none; filter: none; }
+}
+
+/* Home and Explore on a pill (MonolithTabs, 2026-11-14): the lead is wider than a button, so the side columns share what
+   is left and the cube stays in the middle; the pill keeps to the left, the + to the right. */
+.dock[data-nav-variant='tabs'] .row.row.row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.dock[data-nav-variant='tabs'] .lead { justify-self: start; }
+.dock[data-nav-variant='tabs'] .leaves[data-leave-order='1'] { justify-self: end; }
+/* A page's way back on the tabs dock (2026-11-15, direct feedback: a single-icon button is always the nav button's size):
+   the pill's glass, which the arrow sits on, closes to one button as Home and Explore leave, and opens again as they return. */
+.dock[data-nav-variant='tabs'] .menu > * {
+  max-width: calc(var(--dock-tab-width) * 2 + var(--dock-tabs-inset) * 2 + var(--shell-edge-width) * 2);
+  overflow: hidden;
+  transition: max-width var(--dock-context-in-duration) var(--ease-spring-soft) var(--dock-context-in-delay),
+    padding var(--dock-context-in-duration) var(--ease-spring-soft) var(--dock-context-in-delay);
+}
+.dock[data-nav-variant='tabs'][data-dock-context='back'] .menu > * {
+  max-width: var(--dock-context-button-size);
+  padding-inline: 0;
+  transition-duration: var(--dock-context-out-duration);
+  transition-timing-function: var(--motion-exit-ease);
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock[data-nav-variant='tabs'] .menu > * { transition: none; }
 }

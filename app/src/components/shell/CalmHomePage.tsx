@@ -5,6 +5,7 @@ import { afterOutflow, useBalanceStore } from '../../engine/stores/balanceStore'
 import { BalanceTotal } from './BalanceTotal';
 import { BalanceCategoryCard } from './BalanceCategoryCard';
 import { HomePromos } from './HomePromos';
+import { PageDots } from './PageDots';
 import { TotalTrend } from './TotalTrend';
 import { MONEY_PLACEHOLDER } from './moneySummary';
 import agentStyles from './AgentHomePage.module.css';
@@ -15,6 +16,8 @@ import styles from './CalmHomePage.module.css';
 const TREND_SEED = 'home-total-trend';
 const TREND_WEEKS = 12;
 const TREND_STEPS_BETWEEN = 3;
+/** The tabs home's card pages: Money and Investments, and what follows (the dots do not move yet). */
+const CARD_PAGES = 3;
 const trendSeries = () => densifyForDisplay(backfillForDisplay(resolveInvestmentsSeries(), TREND_SEED, TREND_WEEKS), TREND_SEED, TREND_STEPS_BETWEEN);
 
 export interface CalmHomePageProps {
@@ -26,12 +29,14 @@ export interface CalmHomePageProps {
   attention: ReactNode;
   /** 'recent' (2026-11-07, direct request): no promotion, and the cards reach almost to the screen's sides (CalmHomePage.module.css). */
   variant?: 'insights' | 'recent';
+  /** The agent home's texture at the top, fading into the page (2026-11-14, direct request with a mock). */
+  hasTexture?: boolean;
 }
 
 // The calm home (2026-10-30, direct feedback with a brief and a reference: airy, quiet, an assistant's home). In order of
 // what the user needs first: the day and a greeting, everything they own (and a way to hide it), their two accounts,
 // what needs them, what the assistant noticed, and only then a promotion.
-export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, attention, variant = 'insights' }: CalmHomePageProps) {
+export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, attention, variant = 'insights', hasTexture = false }: CalmHomePageProps) {
   const summary = resolveAssetsHomeSummary();
   // After a transfer (2026-11-09, direct request), the Money balance and the total roll down by what was sent, where the user
   // sees it: behind the assistant the home keeps the figures it last showed, and they roll as it comes back (MoneyText rolls a
@@ -47,7 +52,7 @@ export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, a
     countFrom: shown?.total } as const;
   const balance = <BalanceTotal {...totalProps} />;
   return (
-    <div className={`${agentStyles.root} ${styles.root}`} data-receding={isReceding ? '' : undefined} data-variant={variant} inert={isReceding} aria-hidden={isReceding || undefined}>
+    <div className={`${agentStyles.root} ${styles.root}`} data-receding={isReceding ? '' : undefined} data-variant={variant} data-texture={hasTexture ? '' : undefined} inert={isReceding} aria-hidden={isReceding || undefined}>
       {variant === 'recent' ? <div className={styles.total} data-recede-step="6">
         {balance}
         {/* The trend is the investments' week with the money beside it: the total's own history (money holds steady). */}
@@ -55,10 +60,11 @@ export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, a
       </div> : <BalanceTotal {...totalProps} recedeStep="6" />}
       <div className={styles.accounts} data-recede-step="5">
         <BalanceCategoryCard label="Money" value={accounts.money} changeAbs={MONEY_PLACEHOLDER.earnedAbs} changePercent={MONEY_PLACEHOLDER.earningRate}
-          glow isMasked={isHidden} hasChevron={variant === 'recent'} countFrom={shown?.money} onClick={onSelectMoney} />
+          glow isMasked={isHidden} hasChevron={variant === 'recent'} isRoomy={hasTexture} countFrom={shown?.money} onClick={onSelectMoney} />
         <BalanceCategoryCard label="Investments" value={accounts.investments} changeAbs={summary.changeAbs} changePercent={summary.changePercent}
-          glow isMasked={isHidden} hasChevron={variant === 'recent'} onClick={onSelectInvestments} />
+          glow isMasked={isHidden} hasChevron={variant === 'recent'} isRoomy={hasTexture} onClick={onSelectInvestments} />
       </div>
+      {hasTexture && <div className={styles.dots} data-recede-step="4"><PageDots count={CARD_PAGES} activeIndex={0} /></div>}
       {variant === 'insights' && <div className={styles.promo} data-recede-step="4"><HomePromos /></div>}
       {attention}
     </div>

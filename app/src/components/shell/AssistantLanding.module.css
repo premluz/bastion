@@ -22,6 +22,8 @@
   text-align: start;
   font-size: var(--text-20);
   color: var(--ink-secondary);
+  /* Bare text, so on the content guide with the suggestions' icons, as the home's and Explore's titles (2026-11-16, direct feedback). */
+  padding-inline-start: calc(var(--page-inset) - var(--shell-inset));
 }
 .welcome strong { font-weight: inherit; color: var(--ink-primary); }
 

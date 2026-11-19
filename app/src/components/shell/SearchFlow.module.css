@@ -6,7 +6,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--shell-gap);
-  padding: max(var(--shell-inset), var(--shell-safe-area-top)) var(--shell-inset) var(--shell-bottom-fade-height);
+  /* Headings, logos and prices on the content guide, as the same rows on Explore (2026-11-16, direct feedback). */
+  padding: max(var(--shell-inset), var(--shell-safe-area-top)) var(--page-inset) var(--shell-bottom-fade-height);
   /* The list fades out above the field rather than ending on a hard edge (2026-11-07, direct feedback): the home page's
      own bottom fade (MobileFrame.module.css .page), and as much room under the last row, so it can scroll clear of it. */
   mask: linear-gradient(to bottom, var(--surface-0) calc(100% - var(--shell-bottom-fade-height)), transparent);
@@ -33,7 +34,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  padding: var(--space-8) var(--shell-inset) max(var(--shell-inset), var(--shell-safe-area-bottom));
+  /* The field and its X stand where the dock's pill and + do (2026-11-16, direct feedback). */
+  padding: var(--space-8) var(--dock-edge-inset) max(var(--shell-inset), var(--shell-safe-area-bottom));
 }
 .bar > :first-child { flex: 1; min-width: 0; }
 /* The field at the dock's button height and fully round, a pill beside its way out (the references' own); its className

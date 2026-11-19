@@ -30,6 +30,8 @@ export interface MobileFrameProps {
   homeContent?: 'insights' | 'recent';
   /** The monolith dock's menus: a glass pane (default) or a stack of round buttons with labels (2026-11-07). */
   menuVariant?: 'panel' | 'stack';
+  /** The monolith dock's way around (2026-11-14): the menu button, or 'tabs' — Home and Explore on a pill, the alert floating above the dock, the texture at the top. */
+  dockVariant?: 'menu' | 'tabs';
   sendPresentation?: 'inline' | 'overlay';
   initialPurchaseQuery?: string;
   initialAccountView?: import('./accountTypes').AccountInitialView;

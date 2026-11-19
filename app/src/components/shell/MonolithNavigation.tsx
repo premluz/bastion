@@ -5,6 +5,7 @@ import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { ROOT_DOCK, type DockContext } from './dockContext';
 import { MonolithActionMenu } from './MonolithActionMenu';
 import { MonolithNavMenu } from './MonolithNavMenu';
+import { MonolithTabs } from './MonolithTabs';
 import { useExitAnimation } from './useExitAnimation';
 import type { MonolithMenuVariant } from './MonolithMenuIcon';
 import type { TabDestination } from './TabBar';
@@ -26,12 +27,16 @@ interface MonolithNavigationProps {
   context?: DockContext;
   /** How the dock's two menus open: on a glass pane, or as a stack of round buttons (MonolithMenuIcon). */
   menuVariant?: MonolithMenuVariant;
+  /** 'menu': one button opening the menu. 'tabs' (2026-11-14, direct request): Home and Explore on a pill (MonolithTabs). */
+  navVariant?: MonolithNavVariant;
 }
+
+export type MonolithNavVariant = 'menu' | 'tabs';
 
 // The menu, the cube and the + (2026-10-29), or, while a page has the dock (2026-10-30), that page's way back. The way
 // back takes the menu's own place, bottom left: the button stays where it is and only its icon changes, while the cube
 // and the + leave around it (theme/dock-context.css). Both states stay mounted, so either way the swap is live motion.
-export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, onInvestments, onOpen, isComposerOpen, working, context = ROOT_DOCK, menuVariant = 'panel' }: MonolithNavigationProps) {
+export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, onInvestments, onOpen, isComposerOpen, working, context = ROOT_DOCK, menuVariant = 'panel', navVariant = 'menu' }: MonolithNavigationProps) {
   const [navOpen, setNavOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   // Closing plays out before the menu goes (2026-11-07, direct feedback: the scrim and the items leave as nicely as they
@@ -65,13 +70,14 @@ export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, 
     {isMenuOpen && <button ref={scrim} type="button" className={styles.scrim} aria-label="Close menu backdrop" tabIndex={-1}
       data-testid="monolith-menu-scrim" data-variant={menuVariant} data-closing={isClosing ? '' : undefined} onClick={close} />}
     <div className={`${agentStyles.dock} ${styles.dock}`} data-menu-open={isMenuOpen} data-composer-open={isComposerOpen}
-      data-dock-context={context.kind}>
+      data-dock-context={context.kind} data-nav-variant={navVariant}>
       <div className={`${pillStyles.root} ${agentStyles.row} ${styles.row}`} data-open={actionsOpen} data-testid="monolith-navigation">
         <div className={styles.lead}>
           <span className={styles.menu} inert={!isRoot}>
-            <MonolithNavMenu activeTab={activeTab} walletTab={walletTab} onNavigate={onNavigate} onMoney={onMoney} onInvestments={onInvestments} isOpen={navOpen}
+            {navVariant === 'tabs' ? <MonolithTabs activeTab={activeTab} onNavigate={onNavigate} />
+              : <MonolithNavMenu activeTab={activeTab} walletTab={walletTab} onNavigate={onNavigate} onMoney={onMoney} onInvestments={onInvestments} isOpen={navOpen}
               onOpenChange={(open) => (open ? openMenu('nav') : close())}
-              className={`${agentStyles.navToggle} ${styles.button}`} variant={menuVariant} isClosing={isClosing && navOpen} />
+              className={`${agentStyles.navToggle} ${styles.button}`} variant={menuVariant} isClosing={isClosing && navOpen} />}
           </span>
           <span className={styles.back} inert={context.kind !== 'back'}>
             <IconButton label={context.kind === 'back' ? context.label : 'Back'} variant="ghost" className={styles.backButton}

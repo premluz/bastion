@@ -1,6 +1,6 @@
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 
-const THEME_VALUES = ['default', 'ops-dark', 'glass', 'glass-light', 'safe-one', 'bastion', 'bastion-light', 'bastion-aura', 'bastion-aura-light', 'bastion-pastel', 'bastion-cobalt', 'bastion-cobalt-light'] as const;
+const THEME_VALUES = ['default', 'ops-dark', 'glass', 'glass-light', 'safe-one', 'bastion', 'bastion-light', 'bastion-aura', 'bastion-aura-light', 'bastion-pastel', 'bastion-cobalt', 'bastion-cobalt-light', 'bastion-cobalt-square'] as const;
 
 export type Theme = (typeof THEME_VALUES)[number];
 
@@ -36,6 +36,7 @@ export function ThemeSwitch({ theme, onThemeChange }: ThemeSwitchProps) {
       <SegmentedControlItem value="bastion-pastel" label="Pastel" />
       <SegmentedControlItem value="bastion-cobalt" label="Cobalt" />
       <SegmentedControlItem value="bastion-cobalt-light" label="Cobalt Light" />
+      <SegmentedControlItem value="bastion-cobalt-square" label="Cobalt Square" />
     </SegmentedControl>
   );
 }

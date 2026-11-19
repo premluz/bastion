@@ -107,6 +107,16 @@
      centred in the taller cube row. The chat's bottom row and the voice controls use it too, so the buttons and the cube
      stay level through every screen. */
   --dock-bottom-inset: calc(var(--dock-edge-inset) - (var(--dock-cube-size) - var(--dock-context-button-size)) / 2);
+  /* The alert floating above the navigation (DockAlert, 2026-11-14, direct request with a mock): two lines high, a small
+     gap above the cube's row and the row's own side inset. Its corners are the cards' own (2026-11-15, direct feedback:
+     rounded like the rest on Cobalt), so a theme that squares the cards squares it too. */
+  --dock-alert-radius: var(--list-card-radius);
+  /* Home and Explore closer together on their pill (MonolithTabs, 2026-11-14, direct feedback): narrower buttons, the
+     difference given back as the pill's own side inset so the outer icons keep their distance from its ends. */
+  --dock-tab-width: var(--space-40);
+  --dock-tabs-inset: var(--space-4);
+  --dock-alert-height: calc(var(--space-64) + var(--space-8));
+  --dock-alert-bottom: calc(var(--dock-bottom-inset) + var(--dock-cube-size) + var(--space-12));
   --dock-cube-travel-delay: 0ms;
   --dock-cube-travel-duration: var(--duration-550);
   --dock-cube-assembly-duration: var(--duration-4800);

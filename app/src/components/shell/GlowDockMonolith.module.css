@@ -49,7 +49,8 @@
 .history:not(#\#):not(#\#):not(#\#):not(#\#) {
   position: absolute;
   top: max(var(--shell-inset), var(--shell-safe-area-top));
-  inset-inline-end: var(--shell-inset);
+  /* Its right edge where the home's bell ends, the content guide (2026-11-16, direct feedback: same slot, same place). */
+  inset-inline-end: var(--page-inset);
   z-index: 1;
   width: var(--space-48);
   height: var(--space-48);

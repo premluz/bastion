@@ -53,3 +53,5 @@ Append-only. One line per decision that a future session would otherwise violate
 - 2026-10-29 — Dock-cube artefact regression gate: tests/visual/dockCubeFlicker.spec.ts (720-frame canvas probe); GLSL smoothstep must use ascending edges. (STATE: "Resolve localized black patches", "Correct undefined shader easing")
 - 2026-10-06 — Device-only caveats (no headless proof): iOS/Android voice + audio, iOS WebGL premultiplied alpha, keyboard accessory bar, WebKit glass/blur, safe-area insets, iOS glows past rounded corners, all monolith battery/perf. (STATE: iOS entries 2026-10-09/14, 2026-10-31)
 - Intentionally changed visuals: force full baseline regeneration and check the count; not every baseline is current (cube baselines stale 2026-11-12). (STATE: "Verification pass", 2026-11-12 states)
+- 2026-11-15 — Prem: default seam is DEFAULT_CUT_WIDTH 0.024 (brand studio and app), not the 0.012 minimum. (STATE: "Seams thinner than a pixel")
+- 2026-11-16 — Prem: monolith default is 06 Chevron Keystone in Black Carbon (Studio and app); app cube rests in its front pose, spins only in chat. (STATE: "Monolith 06 Chevron Keystone")

@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, MIN_CUT_WIDTH, type MonolithSettings } from './settings';
+import { DEFAULT_CUT_WIDTH, DEFAULT_SETTINGS, type MonolithSettings } from './settings';
 import type { MonolithState } from './states';
 import type { IntelligenceMode } from './monolith/intelligence/styles';
 
@@ -7,7 +7,7 @@ import type { IntelligenceMode } from './monolith/intelligence/styles';
 const CUBE_MATERIAL = {
   ...DEFAULT_SETTINGS.material,
   gloss: 1, translucency: 0.59, spectral: 1,
-  cornerRadius: 0, cutWidth: MIN_CUT_WIDTH, roughness: 1, reflectance: 0.45, edge: 0.39,
+  cornerRadius: 0, cutWidth: DEFAULT_CUT_WIDTH, roughness: 1, reflectance: 0.45, edge: 0.39,
   grainScale: 2400, grainAmount: 0.95,
   opticalThickness: 0.25, attenuationDistance: 0.5, filmDepth: 0.5, dispersion: 2.45,
   glowMode: 'contained', diffusion: 0.15, absorption: 0.6, falloff: 2,

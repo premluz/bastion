@@ -171,6 +171,9 @@
   /* A tab at rest, not selected: subtle (2026-10-23, direct feedback). */
   --tab-ink: var(--ink-muted);
   --tab-inactive-opacity: var(--opacity-70);
+  /* An icon button at rest (the bell, back, search, the dock's inactive destination; 2026-11-15, direct feedback: one quiet
+     ink everywhere, a little lighter than the muted ink dimmed): between the muted and the primary ink, at full strength. */
+  --icon-ink-quiet: color-mix(in oklab, var(--ink-muted) 60%, var(--ink-primary));
   --list-row-radius: calc(var(--list-card-radius) - var(--list-card-inset));
   /* Two-line rows with a circle on the left — agent suggestions, transactions,
      asset lists (Explore, portfolio, home) — share one recipe (2026-10-12, direct
@@ -217,10 +220,15 @@
      app/public/images. */
   --home-texture: url('/images/bg-texture.jpg');
   --home-texture-height: calc(var(--space-64) * 6);
+  /* The image's own proportions (1572 × 788), so a band can show it whole across the width (CalmHomePage, 2026-11-14). */
+  --home-texture-aspect: 1572 / 788;
   /* The banner's height follows its copy (2026-11-05, direct feedback, once the arrow went); the full-bleed photo keeps a
      left-side scrim for legibility. */
   --promo-hero-scrim: linear-gradient(100deg, color-mix(in oklab, var(--surface-0) 72%, transparent), color-mix(in oklab, var(--surface-0) 30%, transparent) 45%, transparent 70%);
   --shell-round: var(--radius-full);
+  /* The navigation's buttons (theme/navButton.module.css, MonolithTabs, the dock's way back): round, unless a theme squares
+     them (theme.bastion-cobalt-square.css, 2026-11-15). */
+  --nav-button-radius: var(--radius-full);
   /* Card-deck geometry (2026-09-16). The per-card throw's own timing/
      easing/offsets are ported as literal constants inside CardDeck.tsx
      instead of tokens here (2026-09-16 follow-up, direct request: "try
@@ -465,7 +473,7 @@
    direct feedback: "turn off scroll bar visibility"): content still scrolls by
    finger, wheel or trackpad. */
 html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); font-optical-sizing: auto; }
-:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-light']) {
+:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light']) {
   letter-spacing: var(--tracking-bastion-interface);
   font-weight: var(--weight-bastion-body);
   --font-weight-normal: var(--weight-bastion-body);
@@ -475,16 +483,16 @@ html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); f
   --text-display-2-weight: var(--weight-bastion-money);
   --text-display-3-weight: var(--weight-bastion-money);
 }
-:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-light']) :is(h1, h2) {
+:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light']) :is(h1, h2) {
   letter-spacing: var(--tracking-display);
 }
 /* Tracking follows each element's own size (tokens.base.css --tracking-dynamic), so a 40px balance in a span tightens as
    a heading would and 11px captions open up. Set per element, not inherited, because an inherited em is fixed at the
    parent's size; zero specificity, so any component's own tracking still wins, and its contents keep what it set. */
-:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-light'])) * {
+:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) * {
   letter-spacing: var(--tracking-dynamic);
 }
-:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-light'])) :where([data-eyebrow]) * {
+:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) :where([data-eyebrow]) * {
   letter-spacing: inherit;
 }
 * { scrollbar-width: none; }

@@ -51,15 +51,17 @@ export interface MaterialParams extends Partial<OpticalTuning> {
   readonly paleWarmth: number;
 }
 
-/** The finest seam the geometry is tuned for: the default, since a hairline reads as precision. */
+/** The finest seam the geometry is tuned for. */
 export const MIN_CUT_WIDTH = 0.012;
+/** Twice the finest: the hairline broke up and read faint once the cube shrank to the dock. */
+export const DEFAULT_CUT_WIDTH = 0.024;
 
 export const DEFAULT_MATERIAL: MaterialParams = {
   ...DEFAULT_OPTICAL_TUNING,
   family: 'current',
   gloss: 1,
   spectral: 1,
-  cutWidth: MIN_CUT_WIDTH,
+  cutWidth: DEFAULT_CUT_WIDTH,
   roughness: 0.72,
   reflectance: 0.45,
   edge: 0.3,

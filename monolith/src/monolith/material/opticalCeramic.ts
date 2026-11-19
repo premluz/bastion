@@ -14,7 +14,7 @@ import {
 import { FRAGMENT_CLEARCOAT_FACING, FRAGMENT_FACING } from './facingShader';
 import { OPTICAL_FILM, OPTICAL_FILM_HEADER } from './opticalFilm';
 import { REFERENCE_HEADER, REFERENCE_EMISSION, referenceTransmission } from './referenceOptics';
-import { SEAM_LIGHT_HEADER } from './seamLight';
+import { SEAM_COVER_HEADER, SEAM_LIGHT_HEADER } from './seamLight';
 import { STONE_CLEARCOAT_NORMAL, STONE_HEADER, STONE_NORMAL, STONE_ROUGHNESS } from './stoneSurface';
 
 export interface CeramicUniforms {
@@ -59,6 +59,7 @@ export interface CeramicUniforms {
   readonly uBodyLight: IUniform<number>;
   readonly uPaleWarmth: IUniform<number>;
   readonly uBevel: IUniform<number>;
+  readonly uCutWidth: IUniform<number>;
 }
 
 export function createCeramicUniforms(openings: readonly Segment[]): CeramicUniforms {
@@ -111,6 +112,7 @@ export function createCeramicUniforms(openings: readonly Segment[]): CeramicUnif
     uBodyLight: { value: 0 },
     uPaleWarmth: { value: 0 },
     uBevel: { value: 0 },
+    uCutWidth: { value: 0 },
   };
 }
 
@@ -170,7 +172,7 @@ export function createCeramicMaterial(
     shader.vertexShader = inject(shader.vertexShader, '#include <begin_vertex>', VERTEX_BODY);
     shader.fragmentShader = inject(shader.fragmentShader, '#include <common>', FRAGMENT_HEADER);
     shader.fragmentShader = inject(shader.fragmentShader, '#include <common>', OPTICAL_FILM_HEADER);
-    shader.fragmentShader = shader.fragmentShader.replace(FRAGMENT_HEADER, `${FRAGMENT_HEADER}\n${REFERENCE_HEADER}\n${SEAM_LIGHT_HEADER}\n${STONE_HEADER}`);
+    shader.fragmentShader = shader.fragmentShader.replace(FRAGMENT_HEADER, `${FRAGMENT_HEADER}\n${REFERENCE_HEADER}\n${SEAM_LIGHT_HEADER}\n${SEAM_COVER_HEADER}\n${STONE_HEADER}`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <transmission_fragment>', referenceTransmission());
     shader.fragmentShader = inject(shader.fragmentShader, '#include <lights_physical_fragment>', OPTICAL_FILM);
     shader.fragmentShader = inject(shader.fragmentShader, '#include <clipping_planes_fragment>', FRAGMENT_DISSOLVE);

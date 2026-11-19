@@ -43,7 +43,7 @@ A cube cut by a few hairline seams into pieces that fit exactly. Light lives ins
 
 **Body.** Dark: graphite stone, nearly opaque. Light: frosted glass (the stone layers are deliberately toned to about 30%, pits to 15%, so it stays a clean frosted body). Other material families exist for exploration: Ivory Ceramic, Frosted Glass, Opal Pearl, Obsidian/amber, Prismatic/spectral.
 
-**Black metal bodies (added 2026-11-14, exploration, not yet chosen over stone).** Three families that read through reflection instead of texture, so each brings its own studio (narrow bright strips against a dark room) and drops the stone's pits and clouding:
+**Black metal bodies (added 2026-11-14, exploration, not yet chosen over stone).** Three families that read through reflection instead of texture, so each brings its own studio (soft panels with wide falloffs against a dark room, baked to `src/scene/studio.hdr` by `pnpm studio:bake`) and drops the stone's pits and clouding. They are meant to be shown with real rounded edges at radius 0.05 (cube spans 2): the edge catches a soft highlight and stays crisp, where the square silhouette's shaded bevel shimmers:
 
 | Family | Reads as | Roughness | Metal | Stone texture kept |
 | --- | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ A cube cut by a few hairline seams into pieces that fit exactly. Light lives ins
 | Black Chrome (`blackChrome`) | Dark gunmetal, a gradient per face, bright bevel lines | about 0.20 | 1 | none |
 | Full Black Chrome (`fullChrome`) | Mirror: the faces show the strip lights against black | about 0.04 | 1 | none |
 
-A flat face mirrors one small patch of the room (about 12° of it), so chrome on the cube gives clean bands and gradients, not the liquid ribbons of curved chrome. Body light is off on these: metal is opaque.
+A flat face mirrors one small patch of the room (about 12° of it), so each studio panel is a soft ramp crossing that patch: every face gets a gradient, never a hard band, and the rounded edges sweep the brighter regions between. Body light is off on these: metal is opaque.
 
 **Lighting.** Soft, low, raking light so texture shows on all three faces; head-on light flattens it. In dark the side faces get a low front light plus fill so they do not read as black voids.
 
@@ -88,5 +88,6 @@ Used when the cube forms or re-forms (e.g. the assistant opening). Calm and deli
 - What triggers each state and moment in the app (the app still maps only Present, Listening, Thinking; nothing calls Tap/Notify/Done)? Attention's "stay slightly brighter while unread" is not built.
 - Formwork or panel lines on the faces were suggested; held back because they compete with the seams.
 - A scanned stone texture (needs assets) was suggested as the long-term route; the current stone is procedural.
+- Black metals, radius: 0.05 is a recommendation checked on one still; Brand Studio and the app still default to 0, so it must be set by hand. With rounded edges the faces of separate pieces pick up slightly different reflections (the rounding smooths shading into the faces): keep as a deliberate crown, or remove?
 - Black metals: checked only as a still, in dark, at Brand Studio size. Open: the orange haze beside the seams on mirror chrome, how the bands move when the cube turns, the light appearance (a pale room turns black chrome silver), and navigation size.
 - Not yet checked: the states in motion, the cube at navigation size, a real iPhone, and the light appearance of the new states.

@@ -167,13 +167,16 @@
   background: var(--shell-header-shade);
 }
 @supports (animation-timeline: scroll()) {
+  /* Off unless the timeline drives it: a page remounted on return (Explore → Home) has no timeline for a beat, and the
+     shade must not stand at the top of the scroll meanwhile (2026-11-15, direct feedback). */
   .chrome:has(.page) .topFade::before {
+    opacity: 0;
     animation: shell-shade-in linear both;
     animation-timeline: --shell-page-scroll;
     animation-range: 0 var(--shell-header-height);
   }
 }
-@keyframes shell-shade-in { from { opacity: 0; } }
+@keyframes shell-shade-in { to { opacity: 1; } }
 
 .topFade::after {
   content: '';
@@ -244,6 +247,9 @@
 }
 @supports (animation-timeline: scroll()) {
   .page {
+    /* No ramp unless the scroll drives it: a page whose timeline is not attached yet (just remounted) must not stand
+       shaded at the top (2026-11-15, direct feedback). */
+    --shell-mask-top: 0px;
     animation: shell-mask-top-in linear both;
     animation-timeline: --shell-page-scroll;
     animation-range: 0 var(--shell-header-height);
@@ -386,3 +392,9 @@
   --calm-flush-inset: var(--page-inset);
 }
 .phone[data-home-content='recent'] .header { padding-inline: calc(var(--calm-flush-inset) - var(--space-4)) var(--calm-flush-inset); }
+
+/* Explore's title (PageTitle) above its scene, on the same inner guide as the page's content (--page-inset), and the
+   same gap beneath it as Money and Investments (MoneyPage's --shell-gap). */
+.pageTitle {
+  padding: var(--space-8) var(--page-inset) var(--shell-gap);
+}

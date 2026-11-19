@@ -17,6 +17,7 @@ import './theme/theme.bastion-aura-light.css';
 import './theme/theme.bastion-pastel.css';
 import './theme/theme.bastion-cobalt.css';
 import './theme/theme.bastion-cobalt-light.css';
+import './theme/theme.bastion-cobalt-square.css';
 import './theme/aura.css';
 import './theme/shell.css';
 import './theme/material.liquid.css';

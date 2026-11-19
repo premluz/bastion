@@ -3,7 +3,7 @@ import type { BoundSpec } from './bounds';
 import type { Face } from './convexCell';
 import type { Vec3 } from './vec';
 
-export type VariantId = 'step-angle' | 'angular-slide-a' | 'angular-slide-b' | 'double-straight' | 'chevron-slip';
+export type VariantId = 'step-angle' | 'angular-slide-a' | 'angular-slide-b' | 'double-straight' | 'chevron-slip' | 'chevron-keystone';
 
 export interface PieceSpec {
   readonly id: string;

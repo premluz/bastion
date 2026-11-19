@@ -31,9 +31,13 @@ export interface AttentionSectionProps {
   hasRecent?: boolean;
   /** The transactions' title: the full history. */
   onOpenTransactions: () => void;
+  /** False when the queue floats above the dock instead (DockAlert, 2026-11-14): the page keeps only the list below it. */
+  showQueue?: boolean;
+  /** False on the tabs home (2026-11-15, direct request): neither the recent transactions nor the insights, only the preload and the queue. */
+  showList?: boolean;
 }
 
-export function AttentionSection({ queue, onSuggestion, onScenario, hasRecent = false, onOpenTransactions }: AttentionSectionProps) {
+export function AttentionSection({ queue, onSuggestion, onScenario, hasRecent = false, onOpenTransactions, showQueue = true, showList = true }: AttentionSectionProps) {
   // Every card opens a sheet of choices (the question card) or a scenario in the assistant; loaded now, they are in the
   // first frame, so the sheet opens at its final height and the card travels to where the conversation really starts,
   // instead of both jumping when the code arrives (2026-10-26 and 2026-10-31, direct feedback).
@@ -49,14 +53,14 @@ export function AttentionSection({ queue, onSuggestion, onScenario, hasRecent = 
     <section className={styles.root} aria-label="Attention">
       {/* Each block is a step of the home's recede into the assistant (data-recede-step,
           AgentHomePage.module.css), counted from the bottom up. */}
-      {queue.caughtUp !== 'gone' && (cards.length > 0 || queue.caughtUp !== 'none') && <AttentionBlock queue={queue} cards={cards} onOpen={open} />}
+      {showQueue && queue.caughtUp !== 'gone' && (cards.length > 0 || queue.caughtUp !== 'none') && <AttentionBlock queue={queue} cards={cards} onOpen={open} />}
       {/* Insights (2026-10-31, direct feedback): the plain list, no pane — the same rows as the assistant's landing — every row tappable. */}
-      <div className={styles.pulse}>
+      {showList && <div className={styles.pulse}>
         <div data-recede-step="1">
           {hasRecent ? <RecentTransactions entries={MONEY_HISTORY.slice(0, RECENT_COUNT)} onOpen={onOpenTransactions} />
             : <SuggestionList items={PULSE_ITEMS} warnings={warnings} onSuggestion={onSuggestion} />}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }

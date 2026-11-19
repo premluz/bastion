@@ -7,16 +7,16 @@
   height: var(--dock-context-button-size);
   min-width: var(--dock-context-button-size);
   padding: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--nav-button-radius);
   border: var(--shell-edge-width) solid transparent;
   background: var(--glass-sheen) padding-box, linear-gradient(var(--glass-fill-clear), var(--glass-fill-clear)) padding-box, var(--glass-edge) border-box;
   box-shadow: var(--glass-shadow);
   backdrop-filter: var(--shell-header-backdrop);
-  color: var(--ink-primary);
+  color: var(--icon-ink-quiet);
   transition: scale var(--press-release-duration) var(--press-release-ease);
 }
 @media (hover: hover) {
-  .navButton:not(#\#):not(#\#):not(#\#):hover { scale: var(--press-hover-scale); }
+  .navButton:not(#\#):not(#\#):not(#\#):hover { scale: var(--press-hover-scale); color: var(--tab-hover-ink); }
 }
 .navButton:not(#\#):not(#\#):not(#\#):active {
   scale: var(--press-active-scale);

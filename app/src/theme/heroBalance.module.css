@@ -6,7 +6,7 @@
   font-weight: 700;
 }
 
-:global(:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-light'])) .heroBalance {
+:global(:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .heroBalance {
   font-weight: var(--weight-bastion-money);
 }
 

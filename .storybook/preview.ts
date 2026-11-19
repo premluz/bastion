@@ -16,6 +16,7 @@ import '../app/src/theme/theme.bastion-aura-light.css';
 import '../app/src/theme/theme.bastion-pastel.css';
 import '../app/src/theme/theme.bastion-cobalt.css';
 import '../app/src/theme/theme.bastion-cobalt-light.css';
+import '../app/src/theme/theme.bastion-cobalt-square.css';
 import '../app/src/theme/aura.css';
 // Theme-agnostic mobile shell tokens (sizing/motion aliases shared by every
 // registered theme) — loaded here rather than from a component so the shell
@@ -57,6 +58,7 @@ const preview: Preview = {
           { value: 'bastion-pastel', title: 'bastion-pastel' },
           { value: 'bastion-cobalt', title: 'bastion-cobalt' },
           { value: 'bastion-cobalt-light', title: 'bastion-cobalt-light' },
+          { value: 'bastion-cobalt-square', title: 'bastion-cobalt-square' },
           { value: 'liquid', title: 'liquid' },
           { value: 'liquid-light', title: 'liquid-light' },
         ],

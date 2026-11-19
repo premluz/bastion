@@ -1,0 +1,19 @@
+/* Every chart's hover readout is one glass popover (2026-11-17, direct request with a reference): the dock alert's
+   frosted card (DockAlert.module.css) at popover scale, so the plot shows through, blurred, behind its numbers. */
+.tooltip {
+  display: grid;
+  gap: var(--space-8);
+  min-width: max-content;
+  padding: var(--space-12) var(--space-16);
+  border-radius: calc(var(--radius-12) + var(--radius-4));
+  border: var(--shell-edge-width) solid var(--card-rim);
+  background: var(--list-card-fill-raised);
+  backdrop-filter: var(--list-card-backdrop);
+  box-shadow: var(--card-light);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-24);
+}

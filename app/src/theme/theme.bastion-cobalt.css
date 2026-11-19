@@ -8,7 +8,7 @@
    tab a concrete grey rather than a near-white lift.
    Its light scheme is theme.bastion-light.css; the component rules below the
    token block match both. */
-[data-theme='bastion-cobalt'] {
+[data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'] {
   /* 2026-10-21 palette (direct feedback, supplied as hex, converted exactly to OKLCH):
      Graphite 101113 page, Surface 26272A raised, Warm white F2EEE8 ink, Signal orange
      FF8A29 the accent, Glow FFC08A the orb's light. Steps between are interpolated. */
@@ -188,4 +188,4 @@
 }
 
 /* A due account stays amber (2026-11-10, direct request): its glow is the warning colour, not the accent, which here is blue. */
-:root[data-theme='bastion-cobalt'] [data-attention-kind='due'] { --glow-color: var(--accent-warn); }
+:root:is([data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square']) [data-attention-kind='due'] { --glow-color: var(--accent-warn); }

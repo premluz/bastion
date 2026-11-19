@@ -1,0 +1,39 @@
+/* One glass pill holding the dock's two destinations (MonolithTabs.tsx): the round nav button's glass (theme/navButton.module.css)
+   stretched around two buttons of the dock's button size. The current one in the pill navigation's active ink, the other
+   muted, as PillNavigation's destinations are. */
+.root {
+  display: flex;
+  align-items: center;
+  height: var(--dock-context-button-size);
+  padding-inline: var(--dock-tabs-inset);
+  border-radius: var(--nav-button-radius);
+  border: var(--shell-edge-width) solid transparent;
+  background: var(--glass-sheen) padding-box, linear-gradient(var(--glass-fill-clear), var(--glass-fill-clear)) padding-box, var(--glass-edge) border-box;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--shell-header-backdrop);
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.tab:not(#\#):not(#\#):not(#\#) {
+  width: var(--dock-tab-width);
+  height: var(--dock-context-button-size);
+  min-width: var(--dock-tab-width);
+  padding: 0;
+  border-radius: var(--nav-button-radius);
+  background: none;
+  color: var(--icon-ink-quiet);
+  transition: scale var(--press-release-duration) var(--press-release-ease), color var(--pill-duration) var(--pill-ease);
+}
+.tab[aria-current='page']:not(#\#):not(#\#):not(#\#) { color: var(--list-accessory-ink); }
+@media (hover: hover) {
+  .tab:hover:not(#\#):not(#\#):not(#\#) { scale: var(--press-hover-scale); }
+  .tab:not([aria-current='page']):hover:not(#\#):not(#\#):not(#\#) { color: var(--tab-hover-ink); }
+}
+.tab:active:not(#\#):not(#\#):not(#\#) {
+  scale: var(--press-active-scale);
+  transition-duration: var(--press-in-duration);
+  transition-timing-function: var(--press-in-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab:not(#\#):not(#\#):not(#\#) { transition: none; }
+}

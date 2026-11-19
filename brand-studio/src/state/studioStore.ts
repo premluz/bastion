@@ -1,6 +1,10 @@
 import { WEB_LIGHT_DEFAULT, monolithOrbLightForMode, monolithOrbStateForMode, type IntelligenceMode, type Appearance, type IntelligenceSettings, type MaterialParams, type VariantId } from '@bastion/monolith';
 import { create } from 'zustand';
 
+// Prem's Chevron Slip dark settings (2026-11-16) are the studio default: the calibrated resting light in Black Carbon, on 06.
+const DEFAULT_VARIANT: VariantId = 'chevron-keystone';
+const DEFAULT_FAMILY = 'carbon';
+
 export type StudioPreset = 'light' | 'dark' | 'web-light' | 'web-dark';
 
 export type StudioSettingsPatch = Partial<{
@@ -19,7 +23,7 @@ function profileSettings(preset: StudioPreset): {
   intelligence: IntelligenceSettings;
 } {
   const appearance: Appearance = preset === 'light' || preset === 'web-light' ? 'light' : 'dark';
-  return { appearance, ...WEB_LIGHT_DEFAULT };
+  return { appearance, ...WEB_LIGHT_DEFAULT, material: { ...WEB_LIGHT_DEFAULT.material, family: DEFAULT_FAMILY } };
 }
 
 export type { Appearance, GlowMode, IntelligenceSettings, MaterialParams } from '@bastion/monolith';
@@ -48,12 +52,12 @@ interface StudioState {
 
 export const useStudio = create<StudioState>((set) => ({
   preset: 'dark',
-  variant: 'step-angle',
+  variant: DEFAULT_VARIANT,
   ...profileSettings('dark'),
   autoRotate: false,
   rotationSpeed: 0.6,
   setVariant: (variant) => set({ variant }),
-  setPreset: (preset) => set({ preset, variant: 'step-angle', ...profileSettings(preset) }),
+  setPreset: (preset) => set({ preset, variant: DEFAULT_VARIANT, ...profileSettings(preset) }),
   setAppearance: (appearance) => set((state) => {
     const preset = state.preset.startsWith('web-') ? (appearance === 'light' ? 'web-light' : 'web-dark') : appearance;
     return state.preset.startsWith('web-') ? { preset, ...profileSettings(preset) } : { preset, appearance };

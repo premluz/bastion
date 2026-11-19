@@ -24,6 +24,8 @@ interface BalanceCategoryCardProps {
   isMasked?: boolean;
   /** The label as a section title with a chevron (SectionHeading), the whole card being its link (2026-11-07, direct feedback). */
   hasChevron?: boolean;
+  /** Taller, with the change as its percentage alone (2026-11-15, direct request with a mock: "% not amount", more spacious). */
+  isRoomy?: boolean;
   /** The figure to roll from as the card lands, when it has changed since it was last shown (a transfer); else it counts up. */
   countFrom?: number | undefined;
   onClick?: () => void;
@@ -40,12 +42,12 @@ interface BalanceCategoryCardProps {
 // className/padding/onClick actually apply as a real interactive
 // surface (confirmed earlier this session Card spreads ...props,
 // unlike RadioList).
-export function BalanceCategoryCard({ label, value, changeAbs, changePercent, earningRate, glow = false, isMasked = false, hasChevron = false, countFrom, onClick }: BalanceCategoryCardProps) {
+export function BalanceCategoryCard({ label, value, changeAbs, changePercent, earningRate, glow = false, isMasked = false, hasChevron = false, isRoomy = false, countFrom, onClick }: BalanceCategoryCardProps) {
   const isUp = changeAbs >= 0;
   // The balance counts up to itself as the home lands (MoneyText's countFrom), like the total above it.
   const text = formatUsd(value);
   return (
-    <Card className={`${styles.root}${onClick ? ` ${pressStyles.press}` : ''}${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped} ${isUp ? styles.glowUp : styles.glowDown}` : ''}`} padding={6} {...(onClick ? { onClick } : {})}>
+    <Card className={`${styles.root}${onClick ? ` ${pressStyles.press}` : ''}${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped} ${isUp ? styles.glowUp : styles.glowDown}` : ''}`} padding={6} data-roomy={isRoomy ? '' : undefined} {...(onClick ? { onClick } : {})}>
       <div className={styles.labelRow}>
         {/* supporting, not label (2026-09-13 follow-up, direct feedback:
             "crypto and money labels in balances smaller") — one step down
@@ -58,9 +60,9 @@ export function BalanceCategoryCard({ label, value, changeAbs, changePercent, ea
         <MoneyText text={isMasked ? '••••••' : text} {...(isMasked ? {} : { countFrom: formatUsd(countFrom ?? countUpStart(value)) })} />
       </Text>
       {earningRate !== undefined ? <EarningBadge rate={earningRate} /> : <div className={styles.changeRow}>
-        <Text type="supporting" hasTabularNumbers className={isUp ? styles.deltaUp : styles.deltaDown}>
+        {!isRoomy && <Text type="supporting" hasTabularNumbers className={isUp ? styles.deltaUp : styles.deltaDown}>
           <MoneyText text={formatSignedAmount(changeAbs)} />
-        </Text>
+        </Text>}
         <TrendDelta value={changePercent} />
       </div>}
     </Card>

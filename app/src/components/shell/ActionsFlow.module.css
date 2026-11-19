@@ -1,5 +1,13 @@
 /* The actions' kinds, a scrolling tab row between the list and the field (the references' own). */
-.kinds { flex: none; padding-inline: var(--shell-inset); }
+/* The first chip's pill starts on the field's edge below it (2026-11-16, direct feedback: the pills out of line with the
+   field, the rows crowded). LinkChips' tab track cancels --page-inset and puts its first label on it, so the local
+   --page-inset is the field's edge plus the chip's own label padding (ExploreComponents.module.css .tabs, space-16).
+   Air above and below, so the chips are their own row between the list and the field. */
+.kinds {
+  --page-inset: calc(var(--dock-edge-inset) + var(--space-16));
+  flex: none;
+  padding: var(--space-8) var(--page-inset);
+}
 
 /* An action's circle (ActionLauncher): the icon in a tone on the same subtle tint as a person's initials
    (HistoryItem.module.css .initials), in place of the grey. */

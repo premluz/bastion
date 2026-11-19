@@ -10,7 +10,7 @@ export type {
   MonolithSettings,
   MonolithSettingsInput,
 } from './settings';
-export { DEFAULT_SETTINGS, MIN_CUT_WIDTH } from './settings';
+export { DEFAULT_CUT_WIDTH, DEFAULT_SETTINGS, MIN_CUT_WIDTH } from './settings';
 export { MONOLITH_ORB_STATES, WEB_LIGHT_DEFAULT, monolithOrbLightForMode, monolithOrbState, monolithOrbStateForMode } from './appCubeStates';
 export type { MonolithOrbMood } from './appCubeStates';
 export { DEFAULT_OPTICAL_TUNING, OPTICAL_CONTROLS, OPTICAL_TUNING_KEYS } from './opticalTuning';

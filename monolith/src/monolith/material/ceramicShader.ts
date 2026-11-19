@@ -149,6 +149,7 @@ export const FRAGMENT_EMISSION = /* glsl */ `
   totalEmissiveRadiance += bsOpeningLight(vMonoPos) * uWall * bsClosed * bsWallBeam(vMonoPos);
 ${INNER_WALL_LIGHT}
 ${INCANDESCENT_WALL}
+  totalEmissiveRadiance *= bsSlotKeep(bsDist, normal);
 #else
   // Exterior spill is its own channel: zero spill leaves the skin neutral while the cuts still glow.
   float bsRadius = max(uDiffusion, 1e-4) * mix(1.0, 0.2, uOpen);
@@ -164,7 +165,7 @@ ${INCANDESCENT_WALL}
   float bsSwing = mix(1.0 - 0.85 * uPlasmaShape.y, 1.0 + 1.1 * uPlasmaShape.y, bsPlasmaHere);
   float bsSpill = uSpill * uExterior * (0.45 * bsLip + 0.55 * bsBeneath) * bsSwing * bsPath * bsKeep * mix(1.0, 0.6, uOpen);
   vec3 bsSource = bsOpeningLight(vMonoPos, ${SEAM_LIGHT.skinPoints});
-  totalEmissiveRadiance += bsSource * bsSpill + bsSeamLip(vMonoPos, bsSource);
+  totalEmissiveRadiance += bsSource * bsSpill + bsSeamLip(vMonoPos, bsSource) + bsSlotCover(vMonoPos, bsDist);
   // In contained mode, body light follows the same source rather than filling the face uniformly.
   float bsBody = uBodyLight * exp(-bsDist / max(bsRadius, 0.035)) * mix(1.0, 0.5, uOpen);
   totalEmissiveRadiance += bsSource * bsBody;

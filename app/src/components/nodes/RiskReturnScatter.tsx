@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { RiskReturnScatterProps } from '../../contracts/props/risk-return-scatter';
 import { TabularTick } from './chartCraft';
+import tooltipStyles from './chartTooltip.module.css';
 import styles from './RiskReturnScatter.module.css';
 
 // "How does this entity compare to its peers on two numeric axes at
@@ -26,8 +27,8 @@ function ScatterTooltip({ active, payload }: TooltipContentProps) {
   const point = payload?.[0]?.payload;
   if (!active || !isScatterPoint(point)) return null;
   return (
-    <div className={styles.tooltip}>
-      <Text type="supporting" weight="semibold">
+    <div className={tooltipStyles.tooltip}>
+      <Text type="supporting" color="primary" weight="semibold">
         {point.label}
       </Text>
       <Text type="supporting" color="secondary" hasTabularNumbers>

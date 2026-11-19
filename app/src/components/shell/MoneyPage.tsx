@@ -17,6 +17,7 @@ import { MoneyText } from '../trail/MoneyText';
 import { SectionHeading } from '../nodes/SectionHeading';
 import { WALLET_CARDS } from './cardData';
 import { notifyPrototypeUnavailable } from './PrototypeNotice';
+import { PageTitle } from './PageTitle';
 import styles from './MoneyPage.module.css';
 
 // Made-up contributing balances (2026-09-15, direct feedback: "small
@@ -37,6 +38,8 @@ export interface MoneyPageProps {
   onCardOpen?: (id: string, rect: DOMRect) => void;
   /** The Money / Investments switch; off where the two are separate nav destinations (glow home). */
   showTabSwitch?: boolean;
+  /** The destination's name at the top (PageTitle); on where the dock carries no labels (tabs dock). */
+  hasTitle?: boolean;
 }
 
 // Portfolio/Wallet nav destination (2026-09-15, direct feedback: "this is
@@ -65,7 +68,7 @@ const WALLET_TAB_ITEMS = [
   { id: 'crypto', label: 'Investments' },
 ] as const;
 
-export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true }: MoneyPageProps) {
+export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true, hasTitle = false }: MoneyPageProps) {
   const [isHidden, setIsHidden] = useState(false);
   // Less what the transfers have sent (stores/balanceStore.ts), so it matches the home's Money card.
   const moneyTotal = afterOutflow(MONEY_PLACEHOLDER.value, useBalanceStore((state) => state.outflowCents));
@@ -82,6 +85,7 @@ export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true }
             PillNavigation's own track/indicator/highlight mechanism. */}
         <WalletTabSwitch items={WALLET_TAB_ITEMS} value={tab} onChange={onTabChange} label="Wallet section" />
       </div>}
+      {hasTitle && <PageTitle title={tab === 'money' ? 'Money' : 'Investments'} />}
       {tab === 'money' ? (
         <>
           <div className={styles.balanceBlock}>

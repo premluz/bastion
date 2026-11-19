@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { SEAM_LIGHT } from './seamLight';
+import { SEAM_COVER, SEAM_COVER_HEADER, SEAM_LIGHT } from './seamLight';
+import { FRAGMENT_EMISSION } from './ceramicShader';
+import { REFERENCE_EMISSION } from './referenceOptics';
 import { buildMonolith } from '../geometry/buildMonolith';
 import { VARIANTS } from '../variants';
 import { IntelligenceDriver } from '../intelligence/driver';
@@ -67,5 +69,40 @@ describe.each(VARIANTS)('$id crack illumination', (variant) => {
     // Only the leading edge is abrupt, and only in space: nudging the clock moves each point a hair, not the light everywhere.
     const jumps = samples.map((p) => Math.abs(concentration(p, moving) - concentration(p, moving + 0.001)));
     expect(jumps.filter((jump) => jump > 0.05).length / jumps.length).toBeLessThan(0.02);
+  });
+});
+
+describe('sub-pixel slot coverage', () => {
+  const smoothstep = (a: number, b: number, x: number): number => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  const resolved = (pixels: number): number => smoothstep(SEAM_COVER.unresolved, SEAM_COVER.resolved, pixels);
+  /** The skin band is a one-pixel triangle either side of the slot, so its area is its peak. */
+  const skinShare = (pixels: number): number => (1 - resolved(pixels)) * pixels;
+
+  it('leaves a slot wider than the resolved width entirely to its own geometry', () => {
+    for (const pixels of [SEAM_COVER.resolved, 3, 40]) {
+      expect(resolved(pixels)).toBe(1);
+      expect(skinShare(pixels)).toBe(0);
+    }
+  });
+
+  it('hands the light over without changing its total, and never draws the skin brighter than the slot', () => {
+    for (const pixels of [0.05, 0.4, SEAM_COVER.unresolved, 1, 1.2, SEAM_COVER.resolved]) {
+      expect(resolved(pixels) * pixels + skinShare(pixels)).toBeCloseTo(pixels);
+      expect(skinShare(pixels)).toBeLessThanOrEqual(1);
+    }
+    expect(skinShare(0.05)).toBeLessThan(skinShare(0.4));
+  });
+
+  it('applies to walls and skin in both emission paths and stays out of the glow pass', () => {
+    for (const emission of [FRAGMENT_EMISSION, REFERENCE_EMISSION]) {
+      const split = emission.indexOf('#else');
+      expect(emission.slice(0, split)).toContain('totalEmissiveRadiance *= bsSlotKeep(');
+      expect(emission.slice(split)).toContain('bsSlotCover(vMonoPos, ');
+    }
+    expect(SEAM_COVER_HEADER.match(/#ifdef BS_GLOW_PASS/g)).toHaveLength(2);
+    expect(SEAM_COVER_HEADER).toContain(`smoothstep(0.0, ${SEAM_COVER.openEnd}, uOpen)`);
   });
 });

@@ -1,0 +1,17 @@
+.root {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-8);
+}
+.dot {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--edge);
+}
+/* The current page is the accent, and wider than the others. */
+.dot[data-active='true'] {
+  width: var(--space-16);
+  background: var(--accent-signal);
+}

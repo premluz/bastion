@@ -182,6 +182,16 @@
 }
 
 /* The status line over the trailing orb; it fades with the pill's own morph as the finger rises. */
+/* The floating alert (DockAlert, 2026-11-14): the navigation row's width, a small gap above it; it fades as the status does. */
+.alert {
+  position: absolute;
+  inset-inline: var(--dock-edge-inset);
+  bottom: var(--dock-alert-bottom);
+  /* Under the menus' scrim (5, MonolithNavigation.module.css), so an open menu dims it with the page. */
+  z-index: 4;
+  display: grid;
+  opacity: calc(1 - var(--glow-progress) * var(--glow-morph-fade));
+}
 .status {
   position: absolute;
   inset-inline-end: var(--pill-inset);

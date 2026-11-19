@@ -8,6 +8,7 @@ import { GlowDock } from './GlowDock';
 import { useGlowHome } from './useGlowHome';
 import { useAttentionQueue } from './useAttentionQueue';
 import { AttentionSection } from './AttentionSection';
+import { DockAlert } from './DockAlert';
 import { ResolutionSheet } from './ResolutionSheet';
 import { OrbTrigger } from './OrbTrigger';
 import { AgentWorkQueue } from './AgentWorkQueue';
@@ -23,6 +24,7 @@ import { ComposerModeOverlay } from './ComposerModeOverlay';
 import { MobileFrameComposer, MobileFrameComposerActions } from './MobileFrameComposer';
 import { MobileFrameDock } from './MobileFrameDock';
 import { useExploreNavigation } from './useExploreNavigation';
+import { PageTitle } from './PageTitle';
 import { useMobileFrame, type MobileFrameProps } from './useMobileFrame';
 import { SceneRenderer } from '../../renderer/SceneRenderer';
 import { useAutoScrollBottom } from './useAutoScrollBottom';
@@ -36,6 +38,7 @@ import '../../theme/page-recede.css';
 import { useShellBack } from './useShellBack';
 import { useAssistantSounds } from './useAssistantSounds';
 import { PrototypeNoticeProvider } from './PrototypeNotice';
+import { MonolithFamilyContext } from './MonolithFamilyContext';
 import { MobileFrameHeader } from './MobileFrameHeader';
 import styles from './MobileFrame.module.css';
 
@@ -112,14 +115,17 @@ export function MobileFrame(props: MobileFrameProps) {
   // once mounted, which is exactly when a card/message lands.
   // A scenario item is asked in the assistant as its suggestion (2026-11-04); the others open the sheet. Done once its top-up is sent.
   useAlertResolution(state.messages, thread.topUp.flows, attention.resolve);
-  const attentionSection = <AttentionSection queue={attention} onSuggestion={glow.ask}
+  // The tabs dock (2026-11-14) floats the alert above itself (DockAlert); the page keeps only the list.
+  const isTabsDock = isMonolithDock && props.dockVariant === 'tabs';
+  const attentionSection = <AttentionSection queue={attention} onSuggestion={glow.ask} showQueue={!isTabsDock} showList={!isTabsDock}
     onScenario={(item) => glow.askAlert(item.id)} hasRecent={props.homeContent === 'recent'} onOpenTransactions={state.openMoney} />;
   const composerScrollRef = useAutoScrollBottom();
   const conversationScrollRef = useAutoScrollBottom();
   return (
     <PrototypeNoticeProvider>
+    <MonolithFamilyContext value={isTabsDock ? 'carbon' : undefined}>
     <div className={styles.stage}>
-      <div className={styles.phone} data-testid="mobile-shell" data-mode={state.mode} data-home={isAttentionHome ? 'glow' : props.homeVariant ?? 'assets'} data-headerless={isMonolithDock && !isHome ? '' : undefined} data-home-content={props.homeContent}>
+      <div className={styles.phone} data-testid="mobile-shell" data-dock={isTabsDock ? 'tabs' : undefined} data-mode={state.mode} data-home={isAttentionHome ? 'glow' : props.homeVariant ?? 'assets'} data-headerless={isMonolithDock && !isHome ? '' : undefined} data-home-content={props.homeContent}>
         <AccountExperience initialView={props.initialAccountView ?? 'closed'}>{(openAccounts) => (
         <div className={styles.chrome} inert={chromeInert} aria-hidden={chromeInert}>
           {(isHome || !isMonolithDock) && <MobileFrameHeader isHome={isHome} isMonolithDock={isMonolithDock} isMonolithVoice={isMonolithVoice}
@@ -134,7 +140,7 @@ export function MobileFrame(props: MobileFrameProps) {
           {isHome ? (
             <main key="home" className={styles.page} aria-label="Home" tabIndex={0}>
               {isMonolithDock ? <CalmHomePage onSelectMoney={state.openMoney} onSelectInvestments={state.openInvestments} isReceding={glow.isOpen}
-                attention={attentionSection} variant={props.homeContent ?? 'insights'} />
+                attention={attentionSection} variant={props.homeContent ?? 'insights'} hasTexture={isTabsDock} />
                 : hasAgentPage ? <AgentHomePage onSelectMoney={state.openMoney} onSelectInvestments={state.openInvestments}
                 onSuggestion={isGlowHome ? glow.ask : agent.ask} isReceding={isAgentHome ? agent.isWorking : glow.isOpen} heroBleed={isGlowHome}
                 {...(isAttentionHome ? { attention: attentionSection } : {})} />
@@ -142,10 +148,11 @@ export function MobileFrame(props: MobileFrameProps) {
             </main>
           ) : state.activeTab === 'assets' ? (
             <main key="assets" className={styles.page} aria-label="Wallet" tabIndex={0} {...pageRecede}>
-              <MoneyPage tab={state.walletTab} onTabChange={state.setWalletTab} onCardOpen={state.openCard} showTabSwitch={!isGlowHome} />
+              <MoneyPage tab={state.walletTab} onTabChange={state.setWalletTab} onCardOpen={state.openCard} showTabSwitch={!isGlowHome} hasTitle={isTabsDock} />
             </main>
           ) : state.activeTab === 'markets' ? (
             <main key="markets" className={styles.page} aria-label="Explore" tabIndex={0} onClick={explore.onClick} data-scene-page {...pageRecede}>
+              {isTabsDock && <div className={styles.pageTitle}><PageTitle title="Explore" /></div>}
               <SceneRenderer scene={explore.scene} />
             </main>
           ) : (
@@ -153,7 +160,8 @@ export function MobileFrame(props: MobileFrameProps) {
           )}
           <div className={styles.bottomFade} aria-hidden="true" />
           {isGlowHome ? <GlowDock state={state} onOpen={glow.open} onClose={glow.close} isWorking={glow.isWorking} threadRef={composerScrollRef} onSuggestion={glow.ask} orb={isAttentionHome ? 'none' : 'plasma'}
-            landingMonolith={isMonolithDock} menuVariant={props.menuVariant ?? 'panel'}
+            landingMonolith={isMonolithDock} menuVariant={props.menuVariant ?? 'panel'} navVariant={isTabsDock ? 'tabs' : 'menu'}
+            {...(isTabsDock && isHome ? { alert: <DockAlert queue={attention} onScenario={(item) => glow.askAlert(item.id)} /> } : {})}
             monolithWorking={attention.tasks.length > 0 || glow.isWorking}
             dockContext={dock}
             {...(isAttentionHome ? { trailing: <OrbTrigger onOpen={glow.open} variant={props.orbVariant ?? 'plasma'} working={attention.tasks.length > 0 || glow.isWorking} />, status: <AgentWorkQueue tasks={attention.tasks} variant="status" /> } : {})}
@@ -183,6 +191,7 @@ export function MobileFrame(props: MobileFrameProps) {
       {sendPresentation === 'overlay' && <SendingScreenMount flows={send.flows} dispatch={send.dispatch} />}
       <TouchIndicators />
     </div>
+    </MonolithFamilyContext>
     </PrototypeNoticeProvider>
   );
 }

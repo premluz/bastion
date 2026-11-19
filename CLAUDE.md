@@ -84,7 +84,10 @@ The intent resolver is a strategy interface: `resolve(query: string): Promise<Sc
 Bastion/
 ├── CLAUDE.md                      ← this file
 ├── tokens-spec.md                 ← color/type/motion values (see §10: inherited starting point or fresh — open question)
-├── STATE.md                       ← session memory: read first, append last
+├── STATE.md                       ← session memory: read first, append last (capped; see §9)
+├── DECISIONS.md                   ← key decisions still in force: read at session start, append-only
+├── STATE.archive.md               ← old STATE entries, verbatim; never read at start, grep on demand
+├── state-archive.mjs              ← `pnpm state:check` / `pnpm state:archive` (cap + archive pipeline)
 ├── app/                           ← Vite + React + TS
 │   ├── src/
 │   │   ├── contracts/
@@ -218,13 +221,13 @@ Pruned: `concentration-map`, `entity-graph`, `geo-panel`, `comparison`, `ring-ga
 ## 9. Session protocol
 
 Every session:
-0. Read STATE.md. It holds the current phase, approved deviations, and open items — treat its entries as approved law equal to this file.
+0. Run `pnpm state:check`; if it fails, run `pnpm state:archive` before anything else and report it. Then read STATE.md (current phase, recent entries, the "Open items" block) and DECISIONS.md (approved deviations and standing rules) — treat both as approved law equal to this file, except DECISIONS lines marked "verify" or "approval not recorded", which are open for Prem. Do not read STATE.archive.md at start; grep it only when history is needed.
 1. State which phase you are in. If unclear from STATE.md + repo state, inspect and report before writing code.
 2. List the files you will create/modify. Only those files.
 3. Build. Consult the Astryx MCP/CLI docs before writing any UI element (rule 5).
 4. Run the gate. Show the evidence (test output, story list, behavior description).
 5. Write a phase report: what shipped, deviations (should be none), proposed tokens/deps awaiting approval, open risks.
-6. Append to STATE.md: date, phase + gate status, decisions approved this session, open items, and one-line raw learnings. Never rewrite history — append only.
+6. Append to STATE.md a dated entry (`## YYYY-MM-DD — title`; the archiver moves dated entries only): phase + gate status, open items, one-line raw learnings. Append each key decision approved this session to DECISIONS.md as one line. Add new open items to STATE.md's "Open items" block and delete the ones this session resolved. Never edit past entries; the only sanctioned move is `pnpm state:archive` (Prem, 2026-11-14), which relocates them verbatim.
 7. Stop.
 
 If you find yourself about to: add a dependency, exceed the file budget, put a hex value in a component, let a component read a store, or "quickly refactor" a neighboring layer — that is the signal to stop and report, not proceed.

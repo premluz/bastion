@@ -31,6 +31,7 @@ export const REFERENCE_EMISSION = /* glsl */ `
   float bsDeep = smoothstep(0.0, 0.22, bsDistance);
   float bsClosed = mix(1.0, 0.6, uOpen);
 ${INNER_WALL_LIGHT}
+  totalEmissiveRadiance *= bsSlotKeep(bsDistance, normal);
 #else
   const float bsDiffusionRange = 0.8;
   const float bsBodyGain = 0.4;
@@ -42,7 +43,7 @@ ${INNER_WALL_LIGHT}
   float bsScatterStrength = uOpticalProfile.z * (bsScatterControl + uSpill + bsBodyGain * uBodyLight);
   // No face-wide veil or orange filter: far from an opening the material keeps its own albedo.
   totalEmissiveRadiance += bsSource * bsScatter * bsAttenuation * bsScatterStrength * bsPath;
-  totalEmissiveRadiance += bsSeamLip(vMonoPos, bsSource);
+  totalEmissiveRadiance += bsSeamLip(vMonoPos, bsSource) + bsSlotCover(vMonoPos, bsDistance);
 #endif
 }
 `;

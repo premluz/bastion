@@ -3,6 +3,7 @@ import { ReferenceLine, XAxis, YAxis } from 'recharts';
 import { Text } from '@astryxdesign/core/Text';
 import type { TooltipContentProps } from 'recharts';
 import type { TimeSeriesProps } from '../../contracts/props/time-series';
+import tooltipStyles from './chartTooltip.module.css';
 
 // Shared recharts craft primitives (Phase 8E) — NOT a registry node, just
 // plain reuse between time-series and bar-series, same precedent as
@@ -225,23 +226,14 @@ export function ChartReferenceLines({
 export function TokenTooltip({ active, payload, label }: TooltipContentProps) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div
-      style={{
-        background: 'var(--surface-2)',
-        border: '1px solid var(--edge)',
-        borderRadius: 'var(--radius-4)',
-        padding: 'var(--space-8)',
-        display: 'grid',
-        gap: 'var(--space-4)',
-      }}
-    >
-      <Text type="supporting" color="secondary">
+    <div className={tooltipStyles.tooltip}>
+      <Text type="supporting" color="primary" weight="semibold">
         {label}
       </Text>
       {payload.map((entry) => (
-        <div key={entry.dataKey as string} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-16)' }}>
-          <Text type="supporting">{entry.name}</Text>
-          <Text type="supporting" hasTabularNumbers>
+        <div key={entry.dataKey as string} className={tooltipStyles.row}>
+          <Text type="supporting" color="secondary">{entry.name}</Text>
+          <Text type="supporting" color="primary" hasTabularNumbers>
             {entry.value}
           </Text>
         </div>

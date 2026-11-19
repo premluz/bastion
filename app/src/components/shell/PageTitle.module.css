@@ -1,0 +1,5 @@
+/* Bare text: on the content (inner) guide, which the page's own inset already draws. */
+.root {
+  margin: 0;
+  color: var(--ink-primary);
+}

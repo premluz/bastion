@@ -1,0 +1,14 @@
+/* Bastion Cobalt Square (2026-11-15, direct request with a mock): Cobalt's colours, glass and component rules unchanged —
+   it is in every Cobalt selector list (theme.bastion-cobalt.css, aura.css, theme.bastion-aura.css, shell.css,
+   heroBalance.module.css) — with squarer corners: the cards and the navigation's buttons are rounded rectangles, not
+   pills and circles. Only shape lives here.
+   `:root:root[...]` outranks aura.css's `:root:is(...)`, which sets the card radius for the Cobalt themes, whatever order
+   the files load in. */
+:root:root[data-theme='bastion-cobalt-square'] {
+  /* Cards: a fixed, smaller corner instead of Aura's concentric icon-plus-padding one. Rows and inner panes that derive
+     from it (card radius less the inset) follow. */
+  --list-card-radius: calc(var(--radius-12) + var(--radius-4));
+  /* The navigation: the round nav buttons, the Home/Explore pill and the + share one corner with the cards. */
+  --nav-button-radius: var(--list-card-radius);
+  --pill-radius: var(--nav-button-radius);
+}

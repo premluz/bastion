@@ -13,7 +13,10 @@ if (family === undefined) throw new Error('Material validation requires a regist
 const appearance = query.get('appearance') === 'dark' ? 'dark' : 'light';
 const innerWallGlow = Number(query.get('inner') ?? 0);
 if (!Number.isFinite(innerWallGlow)) throw new Error('Material validation: "inner" must be a number');
-const material = { family, innerWallGlow, cornerRadius: 0, halo: 0, bodyLight: 0.52, cutLight: query.has('unlit') ? 0 : 0.82 };
+// `radius=<model units>` rounds the edges as real geometry; 0 keeps the square silhouette with its shaded bevel.
+const cornerRadius = Number(query.get('radius') ?? 0);
+if (!Number.isFinite(cornerRadius)) throw new Error('Material validation: "radius" must be a number');
+const material = { family, innerWallGlow, cornerRadius, halo: 0, bodyLight: 0.52, cutLight: query.has('unlit') ? 0 : 0.82 };
 // `orb=<state>` shows one of the app's calibrated states (rest, attention, landing, working, responding) as the app would.
 const orb = query.get('orb');
 if (orb !== null && !(orb in MONOLITH_ORB_STATES)) throw new Error(`Material validation: unknown orb state "${orb}"`);

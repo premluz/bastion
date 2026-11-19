@@ -1,0 +1,7 @@
+/* Quiet, like the pill's inactive destination beside it (MonolithTabs.module.css) and the header's buttons: the one quiet icon ink. */
+.root:not(#\#):not(#\#):not(#\#) {
+  color: var(--icon-ink-quiet);
+}
+@media (hover: hover) {
+  .root:hover:not(#\#):not(#\#):not(#\#) { color: var(--tab-hover-ink); }
+}

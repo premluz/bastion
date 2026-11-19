@@ -24,6 +24,9 @@ type Story = StoryObj<typeof MobileFrame>;
 // stories of one component keep their file order.
 // The same home with the dock's menus as a stack of round buttons and labels, no pane (2026-11-07, direct feedback).
 export const AttentionHomeMonolithRecentStackMenu: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith', homeContent: 'recent', menuVariant: 'stack' } };
+// The same home with Home and Explore on a pill in place of the menu button (holding it opens the actions), the alert
+// floating just above the dock, and the agent home's texture at the top (2026-11-14, direct request with a mock).
+export const TabsHome: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith', homeContent: 'recent', menuVariant: 'stack', dockVariant: 'tabs' } };
 export const Default: Story = {};
 // Agent-first home (2026-10-09): assistant suggestions instead of the coin
 // list, and a sleeping orb dock that wakes in place.

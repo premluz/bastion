@@ -1,11 +1,12 @@
 import type { VariantId, VariantSpec } from '../geometry/types';
 import { angularSlideA } from './angularSlideA';
 import { angularSlideB } from './angularSlideB';
+import { chevronKeystone } from './chevronKeystone';
 import { chevronSlip } from './chevronSlip';
 import { doubleStraight } from './doubleStraight';
 import { stepAngle } from './stepAngle';
 
-export const VARIANTS: readonly VariantSpec[] = [stepAngle, angularSlideA, angularSlideB, doubleStraight, chevronSlip];
+export const VARIANTS: readonly VariantSpec[] = [stepAngle, angularSlideA, angularSlideB, doubleStraight, chevronSlip, chevronKeystone];
 
 export function variantById(id: VariantId): VariantSpec {
   const variant = VARIANTS.find((v) => v.id === id);

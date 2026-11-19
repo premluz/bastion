@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { WEB_LIGHT_DEFAULT, MONOLITH_ORB_STATES, monolithOrbLightForMode, monolithOrbStateForMode } from './appCubeStates';
-import { MIN_CUT_WIDTH } from './settings';
+import { DEFAULT_CUT_WIDTH } from './settings';
 
 const MODE_NAMES = ['dormant', 'attention', 'awakening', 'thinking', 'responding'] as const;
 
 describe('calibrated cube defaults', () => {
   it('matches the selected Studio surface, optical and light controls', () => {
     expect(WEB_LIGHT_DEFAULT.material).toMatchObject({
-      gloss: 1, translucency: 0.59, spectral: 1, cornerRadius: 0, cutWidth: 0.012, roughness: 1,
+      gloss: 1, translucency: 0.59, spectral: 1, cornerRadius: 0, cutWidth: 0.024, roughness: 1,
       reflectance: 0.45, edge: 0.39, grainScale: 2400, grainAmount: 0.95,
       opticalThickness: 0.25, attenuationDistance: 0.5, filmDepth: 0.5, dispersion: 2.45,
       halo: 0.3, core: 0.22, diffusion: 0.15, absorption: 0.6, falloff: 2, glowMode: 'contained',
@@ -44,8 +44,8 @@ describe('calibrated cube defaults', () => {
     }
   });
 
-  it('starts every state on the thinnest seam', () => {
-    for (const state of Object.values(MONOLITH_ORB_STATES)) expect(state.material.cutWidth).toBe(MIN_CUT_WIDTH);
+  it('starts every state on the default seam', () => {
+    for (const state of Object.values(MONOLITH_ORB_STATES)) expect(state.material.cutWidth).toBe(DEFAULT_CUT_WIDTH);
   });
 
   it('a state change owns only light channels, never geometry or surface', () => {

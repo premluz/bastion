@@ -58,3 +58,10 @@
 .deltaDown {
   color: var(--delta-down);
 }
+
+/* Roomy (2026-11-15, direct request with a mock): taller by half again, the contents centred in the extra height. */
+.root[data-roomy] {
+  min-height: calc(var(--space-64) * 2 + var(--space-32));
+  justify-content: center;
+  gap: var(--space-8);
+}
