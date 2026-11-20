@@ -5,7 +5,8 @@ import math
 import bmesh
 import bpy
 
-# A hairline chamfer: wide enough to catch a highlight in a close-up, narrow enough to stay a precise edge.
+# A hairline chamfer: wide enough to catch a highlight in a close-up, narrow enough to stay a precise edge. It keeps
+# the body's own finish: polished against blasted faces, it mirrored the dark room and split each edge into two lines.
 BEVEL_SEGMENTS = 4
 BEVEL_ANGLE = math.radians(30)
 COPLANAR_ANGLE = math.radians(0.5)
@@ -70,13 +71,13 @@ def _merge_coplanar(mesh):
     bm.free()
 
 
-def _bevel(obj, width):
+def _bevel(obj, width, segments=BEVEL_SEGMENTS):
     obj.data.polygons.foreach_set('use_smooth', [True] * len(obj.data.polygons))
     if width <= 0:
         return
     bevel = obj.modifiers.new('edge', 'BEVEL')
     bevel.width = width
-    bevel.segments = BEVEL_SEGMENTS
+    bevel.segments = segments
     bevel.limit_method = 'ANGLE'
     bevel.angle_limit = BEVEL_ANGLE
     # Keeps the large faces flat while the chamfer itself turns smoothly.
@@ -94,10 +95,10 @@ def build_cube(path, variant, bevel, body_material, core_material):
     bpy.context.collection.objects.link(root)
     for piece in cubes[variant]['pieces']:
         obj = _piece_object(piece)
-        _bevel(obj, bevel)
         # A union leaves an empty material slot behind, and faces on an empty slot render as default grey.
         obj.data.materials.clear()
         obj.data.materials.append(body_material)
+        _bevel(obj, bevel)
         obj.parent = root
     bpy.ops.mesh.primitive_cube_add(size=2 * (1 - CORE_RECESS))
     core = bpy.context.active_object

@@ -3,6 +3,7 @@ import bpy
 
 SIGNAL = (1.0, 0.254, 0.022, 1.0)  # brand signal #FF8A29, linear
 GRAPHITE = (0.0194, 0.0185, 0.0176, 1.0)  # brand graphite #262524, linear
+CARBON = (0.0273, 0.0284, 0.0307, 1.0)  # palette carbon #2E2F31, linear
 
 
 def _principled(name):
@@ -50,9 +51,28 @@ def concrete():
     return material
 
 
+FLAKE_SCALE = 1800.0
+FLAKE_TILT = 0.22
+
+
 def carbon():
+    """Black metallic under a deep clear coat: fine flakes tilt the under-layer (the grain), the coat mirrors the studio."""
     material, shader = _principled('Black Carbon')
-    _set(shader, {'Base Color': _grey(0.07), 'Metallic': 0.85, 'Roughness': 0.42, 'Coat Weight': 0.35, 'Coat Roughness': 0.4})
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    _set(shader, {'Base Color': CARBON, 'Metallic': 0.9, 'Roughness': 0.32, 'Coat Weight': 1.0, 'Coat Roughness': 0.05})
+    flakes = nodes.new('ShaderNodeTexVoronoi')
+    flakes.inputs['Scale'].default_value = FLAKE_SCALE
+    links.new(nodes.new('ShaderNodeTexCoord').outputs['Object'], flakes.inputs['Vector'])
+    centre, tilt, lean, unit = (nodes.new('ShaderNodeVectorMath') for _ in range(4))
+    centre.operation, tilt.operation, lean.operation, unit.operation = 'SUBTRACT', 'SCALE', 'ADD', 'NORMALIZE'
+    links.new(flakes.outputs['Color'], centre.inputs[0])
+    centre.inputs[1].default_value = (0.5, 0.5, 0.5)
+    links.new(centre.outputs[0], tilt.inputs[0])
+    tilt.inputs['Scale'].default_value = FLAKE_TILT
+    links.new(nodes.new('ShaderNodeNewGeometry').outputs['Normal'], lean.inputs[0])
+    links.new(tilt.outputs[0], lean.inputs[1])
+    links.new(lean.outputs[0], unit.inputs[0])
+    links.new(unit.outputs[0], shader.inputs['Normal'])
     return material
 
 

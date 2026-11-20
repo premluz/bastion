@@ -1,11 +1,12 @@
 """
 Offline render of the Bastion cube (Cycles). Geometry comes from `pnpm blender:export` (cubes.json beside this file).
 
-  Blender -b --factory-startup -P scene.py -- --material blackChrome --camera hero --out /path/render.png
+  Blender -b --factory-startup -P scene.py -- --material carbon --camera wide --out /path/render.png
 
 Add --save scene.blend to keep an editable scene. Run with --help after the `--` for every option.
 """
 import argparse
+import math
 import os
 import sys
 
@@ -19,24 +20,25 @@ import materials  # noqa: E402
 import stage  # noqa: E402
 
 BLOOM_THRESHOLD = 1.5
-BLOOM_SIZE = 0.35
+BLOOM_SIZE = 0.22
 
 
 def options():
     parser = argparse.ArgumentParser(description='Render the Bastion cube')
-    parser.add_argument('--material', default='blackChrome', choices=sorted(materials.BODIES))
-    parser.add_argument('--variant', default='step-angle', help='seam layout id, as in the live cube')
-    parser.add_argument('--camera', default='hero', choices=sorted(stage.CAMERAS))
-    parser.add_argument('--floor', default='gloss', choices=['none', *sorted(stage.FLOORS)])
+    parser.add_argument('--material', default='carbon', choices=sorted(materials.BODIES))
+    parser.add_argument('--variant', default='chevron-keystone', help='seam layout id, as in the live cube')
+    parser.add_argument('--camera', default='wide', choices=sorted(stage.CAMERAS))
+    parser.add_argument('--floor', default='satin', choices=['none', *sorted(stage.FLOORS)])
     parser.add_argument('--walls', action='store_true', help='two dark walls behind the cube')
-    parser.add_argument('--float', dest='gap', type=float, default=0.35, help='gap between cube and floor, model units')
-    parser.add_argument('--bevel', type=float, default=0.006, help='edge chamfer width; the cube spans 2')
-    parser.add_argument('--seam', type=float, default=40.0, help='emission strength of the light inside the seams')
+    parser.add_argument('--float', dest='gap', type=float, default=0.0, help='gap between cube and floor, model units')
+    parser.add_argument('--turn', type=float, default=0.0, help='degrees the cube is turned about its vertical axis')
+    parser.add_argument('--bevel', type=float, default=0.0012, help='edge chamfer width; the cube spans 2')
+    parser.add_argument('--seam', type=float, default=20.0, help='emission strength of the light inside the seams')
     parser.add_argument('--light', type=float, default=1.0, help='multiplies every studio light')
-    parser.add_argument('--bloom', type=float, default=0.5, help='glow around the seam light; 0 turns it off')
-    parser.add_argument('--samples', type=int, default=256)
-    parser.add_argument('--width', type=int, default=1600)
-    parser.add_argument('--height', type=int, default=2000)
+    parser.add_argument('--bloom', type=float, default=0.3, help='glow around the seam light; 0 turns it off')
+    parser.add_argument('--samples', type=int, default=384)
+    parser.add_argument('--width', type=int, default=1920)
+    parser.add_argument('--height', type=int, default=1080)
     parser.add_argument('--out', required=True, help='PNG path')
     parser.add_argument('--save', help='also save the scene as a .blend at this path')
     arguments = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -90,8 +92,9 @@ def main():
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
     configure_render(scene, opts)
-    cube.build_cube(os.path.join(HERE, 'cubes.json'), opts.variant, opts.bevel,
-                    materials.BODIES[opts.material](), materials.core(opts.seam * materials.CORE_SHARE.get(opts.material, 1.0)))
+    root = cube.build_cube(os.path.join(HERE, 'cubes.json'), opts.variant, opts.bevel, materials.BODIES[opts.material](),
+                           materials.core(opts.seam * materials.CORE_SHARE.get(opts.material, 1.0)))
+    root.rotation_euler.z = math.radians(opts.turn)
     stage.build_room(opts.floor, opts.walls, -1.0 - opts.gap)
     stage.build_lights((0, 0, 0), opts.light)
     stage.build_camera(scene, opts.camera)
