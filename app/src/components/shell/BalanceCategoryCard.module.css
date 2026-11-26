@@ -11,6 +11,7 @@
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
+  padding: var(--balance-card-padding, var(--space-24));
   /* Card's own default variant draws a themed border unconditionally
      (2026-09-16, direct feedback: "no border") — overridden here rather
      than switching Card to variant="transparent", which would also
@@ -24,8 +25,8 @@
   box-shadow: var(--card-light);
 }
 
-.root.glowUp { --glow-color: var(--gain-glow); --glow-strength: var(--tint-medium); }
-.root.glowDown { --glow-color: var(--delta-down); --glow-strength: var(--tint-medium); }
+.root.glowUp { --glow-color: var(--gain-glow); --glow-strength: var(--balance-card-glow, var(--tint-medium)); }
+.root.glowDown { --glow-color: var(--delta-down); --glow-strength: var(--balance-card-glow, var(--tint-medium)); }
 /* A small, low haze in the bottom-left corner at the top-up card's weight (2026-11-10, direct feedback):
    the right side, and above all the top right, keep the card's own colour. */
 .root.glowUp::after, .root.glowDown::after { left: -15%; width: 60%; height: 55%; bottom: -25%; filter: blur(var(--blur-64)); }
@@ -47,9 +48,13 @@
 
 .changeRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
 }
+
+/* The period wraps as one phrase ("this week"), never word by word under the figures. */
+.period { white-space: nowrap; }
 
 .deltaUp {
   color: var(--delta-up);
@@ -61,7 +66,7 @@
 
 /* Roomy (2026-11-15, direct request with a mock): taller by half again, the contents centred in the extra height. */
 .root[data-roomy] {
-  min-height: calc(var(--space-64) * 2 + var(--space-32));
+  min-height: var(--balance-card-min-height, calc(var(--space-64) * 2 + var(--space-32)));
   justify-content: center;
   gap: var(--space-8);
 }

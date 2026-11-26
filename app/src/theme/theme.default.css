@@ -77,6 +77,10 @@
      (file-header comment above) — every other semantic token here stays
      Direction A. */
   --accent-signal: oklch(.78 .14 225);
+  /* Parity (2026-11-24): the shared defaults, unchanged here; theme.bastion.css turns them off. */
+  --home-trend-glow-strength: .5;
+  --balance-card-glow: var(--tint-medium);
+  --dock-alert-due-tone: var(--accent-alert);
   --orb-liquid-blue: var(--accent-signal);
   --orb-liquid-ice: var(--ink-primary);
   --accent-alert: var(--color-error);

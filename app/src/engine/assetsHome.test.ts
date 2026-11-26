@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { backfillForDisplay, resolveInvestmentsPeriodDelta, type PortfolioSeriesPoint } from './assetsHome';
+import { resolveInvestmentsPeriodDelta, type PortfolioSeriesPoint } from './assetsHome';
+import { backfillForDisplay } from './assetDisplaySeries';
 
 const REAL: PortfolioSeriesPoint[] = [
   { t: '2026-09-07', price: 1000 },

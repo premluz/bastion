@@ -13,7 +13,7 @@ export const Default: Story = {
 };
 
 export const WithoutCall: Story = {
-  args: { title: 'Free premium lounge at airports', image: '/images/card03.jpg' },
+  args: { title: 'Free premium lounge at airports', image: '/images/card031.jpg' },
 };
 
 export const Carousel: StoryObj<typeof PromoCarousel> = {
@@ -21,7 +21,7 @@ export const Carousel: StoryObj<typeof PromoCarousel> = {
     <PromoCarousel aria-label="Promotions" variant="bleed">
       <PromoCardBleed title="DeFi opportunities" eyebrow="Lend Earn Grow" cta="Explore" image="/images/hero-promo.jpg" />
       <PromoCardBleed title="Put your idle cash to work at 6.4%" eyebrow="Earn" cta="Learn more" image="/images/card02.jpg" />
-      <PromoCardBleed title="Free premium lounge at airports" eyebrow="Perks" cta="See perks" image="/images/card03.jpg" />
+      <PromoCardBleed title="Free premium lounge at airports" eyebrow="Perks" cta="See perks" image="/images/card031.jpg" />
     </PromoCarousel>
   ),
 };

@@ -10,8 +10,8 @@ import { EarningBadge } from './EarningBadge';
 import { WalletActionRow } from './WalletActionRow';
 import { ActivityGroups } from './ActivityGroups';
 import { LinkChips } from '../nodes/LinkChips';
-import { MONEY_HISTORY } from './moneyHistoryData';
 import { MONEY_PLACEHOLDER } from './moneySummary';
+import { useMoney } from './useMoney';
 import { WALLET_CARDS, type WalletCard } from './cardData';
 import heroBalanceStyles from '../../theme/heroBalance.module.css';
 import styles from './CardDetailPage.module.css';
@@ -75,6 +75,7 @@ export function CardDetailPage({ card, sourceRect, isClosing, onCloseRequest, on
   const cardRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const cardIndex = WALLET_CARDS.findIndex((candidate) => candidate.id === card.id);
+  const money = useMoney();
 
   function onTabClick(event: MouseEvent<HTMLElement>) {
     if (!(event.target instanceof Element)) return;
@@ -155,7 +156,7 @@ export function CardDetailPage({ card, sourceRect, isClosing, onCloseRequest, on
 
         <div className={styles.balanceBlock}>
           <Heading level={1} type="display-1" className={heroBalanceStyles.heroBalance}>
-            ${MONEY_PLACEHOLDER.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            ${money.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </Heading>
           {/* Aura shows only this (aura.css): the APY, token, info icon and estimated annual earnings give way to "Earning N%". */}
           <div className={styles.earningOnly} data-earning-only><EarningBadge rate={MONEY_PLACEHOLDER.earningRate} /></div>
@@ -165,7 +166,7 @@ export function CardDetailPage({ card, sourceRect, isClosing, onCloseRequest, on
             <Icon icon="info" size="sm" color="secondary" />
             <Text type="supporting" color="secondary">· Est. annual</Text>
             <Text type="supporting" weight="semibold" hasTabularNumbers className={styles.apy}>
-              ${MONEY_PLACEHOLDER.annualEarnings.toFixed(2)}
+              ${(money.total * MONEY_PLACEHOLDER.apy / 100).toFixed(2)}
             </Text>
           </div>
         </div>
@@ -177,7 +178,7 @@ export function CardDetailPage({ card, sourceRect, isClosing, onCloseRequest, on
         </div>
 
         {tab === 'transactions' ? (
-          <ActivityGroups entries={MONEY_HISTORY} />
+          <ActivityGroups entries={money.history} />
         ) : (
           // No real card-benefits content exists in the universe seed
           // (cashbackPercent is the only authored benefit, already shown

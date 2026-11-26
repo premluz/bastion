@@ -4,7 +4,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  padding: var(--space-12) var(--space-8) var(--space-12) var(--space-16);
+  margin-inline: var(--page-pane-outset);
+  padding: var(--space-12) var(--space-8) var(--space-12) var(--shell-pane-inset);
   border-radius: var(--list-card-radius);
   border: var(--shell-edge-width) solid var(--card-rim);
   background: var(--list-card-fill-raised);

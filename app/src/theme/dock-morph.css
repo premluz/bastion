@@ -152,7 +152,6 @@
 :root:active-view-transition-type(from-monolith) [data-dock-item='mic'] {
   animation-delay: calc(var(--dock-input-in-delay) + var(--dock-item-stagger));
 }
-:root:active-view-transition-type(from-monolith) [data-dock-item='voice'],
 :root:active-view-transition-type(from-monolith) [data-dock-item='send'] {
   animation-delay: calc(var(--dock-input-in-delay) + var(--dock-item-stagger) * 2);
 }

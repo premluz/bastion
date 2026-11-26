@@ -17,11 +17,16 @@ import '../app/src/theme/theme.bastion-pastel.css';
 import '../app/src/theme/theme.bastion-cobalt.css';
 import '../app/src/theme/theme.bastion-cobalt-light.css';
 import '../app/src/theme/theme.bastion-cobalt-square.css';
+import '../app/src/theme/theme.bastion-aura-square.css';
+import '../app/src/theme/theme.bastion-aura-steady.css';
 import '../app/src/theme/aura.css';
 // Theme-agnostic mobile shell tokens (sizing/motion aliases shared by every
 // registered theme) — loaded here rather than from a component so the shell
 // has its chrome tokens regardless of which components a story mounts.
 import '../app/src/theme/shell.css';
+import '../app/src/theme/shell-layout.css';
+import '../app/src/theme/shell-deck.css';
+import '../app/src/theme/shell-motion.css';
 import '../app/src/theme/material.liquid.css';
 import { startSafeAreaPadding } from '../app/src/engine/stores/safeAreaPaddingStore';
 import { startSubtleCents } from '../app/src/engine/stores/subtleCentsStore';
@@ -54,6 +59,8 @@ const preview: Preview = {
           { value: 'bastion', title: 'bastion' },
           { value: 'bastion-light', title: 'bastion-light' },
           { value: 'bastion-aura', title: 'bastion-aura' },
+          { value: 'bastion-aura-square', title: 'bastion-aura-square' },
+          { value: 'bastion-aura-steady', title: 'bastion-aura-steady' },
           { value: 'bastion-aura-light', title: 'bastion-aura-light' },
           { value: 'bastion-pastel', title: 'bastion-pastel' },
           { value: 'bastion-cobalt', title: 'bastion-cobalt' },

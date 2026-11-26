@@ -1,18 +1,17 @@
-import walletsJson from '../../universe/wallets.json';
 import profilesJson from '../../universe/assetProfiles.json';
 import { AssetRowPropsSchema } from '../contracts/props/asset-row';
 import { ProminentAssetCardPropsSchema } from '../contracts/props/prominent-asset-card';
 import { resolveEntityDetail } from './entityDetail';
 import { exploreAssetProps } from './exploreScenes';
+import { holdingOf } from './ledger/selectors';
+import { currentLedger } from './stores/ledgerStore';
 
 // An asset's own page (2026-11-06, direct request with references): one asset, read from wherever the prototype holds it —
 // the wallet (what the user owns, at what cost), the universe (its live price), Explore (its listing: price, market cap,
 // volume) and its profile (what it is, and the assistant's line on it). Owned or not decides the page's mode.
 
-interface WalletRecord { holdings: { entityId: string; quantity: number; costBasis: number }[] }
 interface AssetProfile { name?: string; about?: string; network?: string; marketCap?: string; volume?: string; insight?: string }
 
-const holdings = Object.values(walletsJson as Record<string, WalletRecord>)[0]?.holdings ?? [];
 const profiles = profilesJson as Record<string, AssetProfile>;
 
 export interface AssetPosition {
@@ -45,7 +44,7 @@ export interface AssetDetail {
 
 /** What the wallet holds, in its own order: the pickers' list (Send, Trade). */
 export function walletAssetIds(): string[] {
-  return holdings.map((holding) => holding.entityId);
+  return currentLedger().holdings.filter((holding) => holding.quantity > 0).map((holding) => holding.assetId);
 }
 
 export function parseMoney(text: string): number | undefined {
@@ -61,8 +60,8 @@ function listing(id: string) {
 }
 
 function positionFor(id: string, price: number, dayChangePercent: number): AssetPosition | undefined {
-  const holding = holdings.find((candidate) => candidate.entityId === id);
-  if (!holding) return undefined;
+  const holding = holdingOf(currentLedger(), id);
+  if (!holding || holding.quantity <= 0) return undefined;
   const value = holding.quantity * price;
   const cost = holding.quantity * holding.costBasis;
   const previousValue = value / (1 + dayChangePercent / 100);

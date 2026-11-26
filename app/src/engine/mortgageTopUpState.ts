@@ -6,7 +6,7 @@ import { parseConfirmation } from './voiceConfirmation';
 // layer, which the engine may not import).
 export const TOP_UP_DEMO = {
   repaymentCents: 124000, accountCents: 105000, sendingMs: 3000,
-  sources: { money: { label: 'Money balance', balanceCents: 347545 }, usdc: { label: 'USDC', balanceCents: 95000 } },
+  sources: { money: { label: 'Money balance', balanceCents: 347545 }, usdc: { label: 'USDC', balanceCents: 60134 } },
 } as const;
 export const shortfallCents = TOP_UP_DEMO.repaymentCents - TOP_UP_DEMO.accountCents;
 

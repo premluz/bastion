@@ -1,5 +1,6 @@
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { resolveAssetsHomeSummary } from '../../engine/assetsHome';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { AssetsHomeHeader } from './AssetsHomeHeader';
 import { AssetsHomeList } from './AssetsHomeList';
 import { ContentGroup } from '../nodes/ContentGroup';
@@ -35,6 +36,8 @@ export function AssetsHomePage({ onSelectMoney, onSelectInvestments }: AssetsHom
   // onClick would be the exact "clickable but does nothing" bug this was
   // built to fix — but its destination is a placeholder honestly scoped
   // to this page until a real asset-detail screen exists to open instead.
+  // Follows the ledger: the engine reads it non-reactively, so a Confirm re-renders this only through the subscription.
+  useLedgerStore((state) => state.ledger);
   const summary = resolveAssetsHomeSummary();
 
   return (

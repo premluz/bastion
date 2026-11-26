@@ -1,0 +1,128 @@
+/* Mobile shell tokens, part of shell.css (split 2026-11-20): insets, safe area, header, dock and composer. */
+:root {
+  /* Vertical room a scrolling card row leaves for its cards' outer shadow (PromoCarousel, edge); themes whose
+     cards cast one size it (aura.css). */
+  --carousel-shadow-room: 0px;
+  --shell-inset: var(--space-16);
+  /* Browser previews report zero for supported env() insets. Keep the
+     requested iPhone safe-area visible there; larger native insets win. */
+  --shell-safe-area-preview-top: 59px;
+  --shell-safe-area-preview-bottom: 34px;
+  --shell-safe-area-top: max(env(safe-area-inset-top, 0px), var(--shell-safe-area-preview-top));
+  --shell-safe-area-bottom: max(env(safe-area-inset-bottom, 0px), var(--shell-safe-area-preview-bottom));
+  /* The dock's bottom clearance from the safe area (2026-11-05, direct feedback: with safe padding on, only slightly more than
+     with it off): half of it, counted once by the dock and once by its row, so the buttons stand a little above the
+     off position instead of a whole home indicator above it. 0 when the switch is off. */
+  --dock-safe-bottom: calc(var(--shell-safe-area-bottom) / 2);
+  /* 20px, revised up from an earlier same-day 16px pass (2026-09-16,
+     direct feedback: "increase shell gap" then "increase shell gap to
+     20px") — this token drives spacing across the shell (header, action
+     rows, Money/wallet page sections, and more), so this is a global
+     increase, not scoped to any one screen. */
+  --shell-gap: var(--space-24);
+  --shell-label-gap: var(--space-4);
+  --shell-control-size: var(--space-48);
+  /* An amount being entered, and its confirmation (2026-11-07, direct feedback: smaller than the 64 px it was; one size
+     for both). */
+  --amount-entry-size: calc(var(--text-24) * 2);
+  /* Where that amount stands under a step's header, on the amount step and its confirmation alike, so moving between the
+     two leaves it in place (2026-11-07, direct feedback: a seamless step). */
+  --amount-entry-top: var(--space-48);
+  --shell-muted-mic-angle: -45deg;
+  --shell-nav-height: calc(var(--space-64) + var(--space-24));
+  /* Header's own rendered height (2026-09-14, live-measured: 64px at
+     414px width) — needed once .header became an absolute overlay
+     rather than a flex row, since .page/.content now must reserve this
+     much top padding themselves instead of getting it for free from
+     flow. Composed of the same tokens .header's own padding already
+     uses: one --shell-inset top/bottom (32px total) plus the 32px tall
+     content row (Avatar small + TextInput, both shorter than
+     --shell-control-size). Not derived from --shell-control-size
+     itself — the header's content row measures shorter than the 48px
+     control size token, so reusing that token here would overstate it. */
+  /* The header's top padding grows to the status bar / notch (max(inset,
+     safe-area-top), MobileFrame.module.css), so the page reserve must follow. */
+  --shell-header-height: calc(max(var(--shell-inset), var(--shell-safe-area-top)) + var(--shell-inset) + var(--shell-search-height));
+  /* 2026-09-30, direct feedback: "search on top should be larger" — the
+     full control size, up from Astryx's 32px md field. The header row's
+     height (above) now follows it. */
+  --shell-search-height: var(--shell-control-size);
+  /* Header glass (2026-09-30, direct feedback: search and avatar "should
+     have bg blur") — the shared 12px surface blur read as tint, not glass.
+     A deeper blur with a saturation lift is the liquid-glass read. Deepened
+     again to the cards' blur (2026-10-10, direct feedback with a reference). */
+  --shell-header-backdrop: blur(var(--blur-40)) saturate(1.4);
+  /* Liquid-glass press (2026-09-30): hover presses in, a click presses
+     further and fast, release springs back on the bounciest spring so it
+     swells past rest before settling — larger, then smaller. */
+  --press-hover-scale: .95;
+  /* Show touches (Settings): a 44px fingertip — Apple's minimum touch
+     target — washed in primary ink at 16% with a 2px ring at 50%, so it reads
+     on dark and light themes alike. Down: 150ms in from 80%; release: 250ms
+     out while growing to 125%. */
+  --touch-dot-size: calc(var(--space-48) - var(--space-4));
+  --touch-fill: color-mix(in oklab, var(--ink-primary) 16%, transparent);
+  --touch-ring: color-mix(in oklab, var(--ink-primary) 50%, transparent);
+  --touch-ring-width: var(--space-2);
+  --touch-down-duration: var(--duration-150);
+  --touch-down-from-scale: .8;
+  --touch-release-duration: var(--duration-250);
+  --touch-release-to-scale: 1.25;
+  /* Dock ⇄ composer morph (theme/dock-morph.css): icons stagger out one
+     table-stagger apart, the glass bar starts once the first has gone and
+     rides the soft spring, the other side's icons stagger in as it settles
+     (nav returns earlier, while the bar is still contracting). */
+  --dock-morph-duration: var(--duration-480);
+  --dock-morph-ease: var(--ease-spring-soft);
+  --dock-morph-blur: var(--blur-8);
+  --dock-item-duration: var(--duration-120);
+  --dock-item-in-duration: var(--duration-200);
+  --dock-item-stagger: var(--motion-table-stagger);
+  --dock-item-scale: .8;
+  /* Composer ⇄ orb (conversation mode): the bar rounds fully and drops
+     into the sphere on a decisive deceleration, no bounce; the orb itself
+     surfaces late in that travel. */
+  --orb-morph-duration: var(--duration-480);
+  /* The voice-mode monolith fades out live before the composer returns (dockMorph.ts reads this). */
+  --monolith-leave-duration: var(--duration-250);
+  --orb-morph-ease: var(--ease-float);
+  /* Surfaces from a quarter of the travel and finishes with it, so it
+     overlaps the bar's fade — a later start left an empty frame between. */
+  --orb-reveal-delay: calc(var(--dock-bar-delay) + var(--orb-morph-duration) / 4);
+  --orb-reveal-duration: calc(var(--orb-morph-duration) * 3 / 4);
+  --dock-bar-delay: var(--dock-item-duration);
+  --dock-input-in-delay: calc(var(--dock-bar-delay) + var(--dock-morph-duration) / 2);
+  --dock-nav-in-delay: calc(var(--dock-bar-delay) + var(--dock-morph-duration) / 3);
+  --press-active-scale: .88;
+  /* A card under the pointer (2026-11-07, direct feedback): a slight lean in, the full press kept for the press itself. */
+  --press-card-hover-scale: .98;
+  /* A whole card pressed (2026-11-20, direct feedback: the button's dip was too deep on a card): a shallow dip past the lean. */
+  --press-card-active-scale: .96;
+  --press-in-duration: var(--duration-120);
+  --press-in-ease: var(--ease-decel);
+  --press-release-duration: var(--duration-550);
+  --press-release-ease: var(--ease-spring-pop);
+  /* Shade under the header that page content scrolls beneath, the top
+     twin of the dock's own fade (2026-09-30). Translucent rather than a
+     solid --shell-fade so the glass search still has content to blur. */
+  --shell-header-shade-height: calc(var(--shell-header-height) + var(--shell-fade-height));
+  --shell-header-shade: linear-gradient(to bottom,
+    color-mix(in oklab, var(--surface-0) 88%, transparent),
+    color-mix(in oklab, var(--surface-0) 72%, transparent) 55%,
+    transparent);
+  /* Corner glow painted above that shade — tall enough that the theme's
+     --shell-ambient ellipses keep their proportions. */
+  --shell-ambient-height: calc(var(--shell-header-shade-height) * 2);
+  /* Composer mode's own occupied bottom height (2026-09-14, direct
+     feedback: last transcript message sat behind the nav/quick-actions
+     row and the expanded composer input — screenshot showed "Paul
+     Morgan" cut off, ~200px hidden). --shell-nav-height alone only
+     covers the collapsed dock; composer mode also grows the pill quick-
+     actions row and the composer input above it, which --shell-nav-
+     height was never sized for. */
+  --shell-composer-height: calc(var(--shell-nav-height) + var(--space-64) + var(--space-48));
+  --shell-edge-width: var(--hairline-width);
+  --shell-focus-width: var(--space-2);
+  --shell-focus-offset: var(--space-4);
+  --shell-radius: var(--radius-12);
+}

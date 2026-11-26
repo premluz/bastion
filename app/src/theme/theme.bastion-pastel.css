@@ -32,6 +32,10 @@
      the agent's voice still read; the orb's liquid keeps a warm champagne body
      with enough chroma to show against a light page. */
   --accent-signal: oklch(.6 .17 54);
+  /* Parity (2026-11-24): the shared defaults, unchanged here; theme.bastion.css turns them off. */
+  --home-trend-glow-strength: .5;
+  --balance-card-glow: var(--tint-medium);
+  --dock-alert-due-tone: var(--accent-alert);
   --orb-liquid-blue: oklch(.7 .15 55);
   --orb-liquid-ice: oklch(.8 .11 61.5);
   --presence: oklch(.42 .06 58);

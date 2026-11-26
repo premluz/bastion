@@ -1,0 +1,37 @@
+.panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: var(--shell-edge-width) solid var(--edge);
+  border-radius: var(--radius-16);
+  background: var(--surface-1);
+}
+
+/* A card's proportions at thumbnail size: matte black, one hairline copper slit across it, nothing else. */
+.thumb {
+  position: relative;
+  display: block;
+  width: var(--space-48);
+  aspect-ratio: 1.586;
+  border: var(--shell-edge-width) solid var(--edge);
+  border-radius: var(--radius-4);
+  background: var(--surface-0);
+}
+
+.slit {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  /* Twice the hairline: at half a pixel the copper blurs to grey. */
+  height: calc(var(--shell-edge-width) * 2);
+  background: var(--accent-signal);
+}
+
+.name {
+  display: grid;
+  min-width: 0;
+}
+
+.manage { border-radius: var(--radius-full); }

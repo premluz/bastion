@@ -4,6 +4,7 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { Item } from '@astryxdesign/core/Item';
 import { CheckIcon, ChevronDownIcon, CreditCardIcon, DevicePhoneMobileIcon } from '@heroicons/react/24/outline';
 import { amountText, amountValue, pressKey } from '../../engine/amountInput';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { AmountDisplay } from './AmountDisplay';
 import { AmountKeypad } from './AmountKeypad';
 import { formatUsd } from './assetFormat';
@@ -22,14 +23,20 @@ const METHODS = [
 ] as const;
 type Method = (typeof METHODS)[number];
 
-// Add cash (2026-11-06, after the references'): an amount on the keypad or a preset, and how to pay for it. Simulated:
-// Continue says what would have been added, and no money moves (CLAUDE.md §1).
+// Add cash (2026-11-06, after the references'): an amount on the keypad or a preset, and how to pay for it. Continue adds it
+// to the current account on the simulated ledger (2026-11-20; CLAUDE.md §1).
 export function AddCashFlow({ onClose }: { onClose: () => void }) {
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState<Method>(METHODS[0]);
   const [isChoosing, setIsChoosing] = useState(false);
   const value = amountValue(amount);
-  const add = () => { notifyShell(`Simulated: ${formatUsd(value)} added with ${method.label}. No money moved.`); onClose(); };
+  const run = useLedgerStore((state) => state.run);
+  const add = () => {
+    const result = run({ type: 'add-cash', amountCents: Math.round(value * 100), method: method.label });
+    if (!result.ok) { notifyShell(result.reason); return; }
+    notifyShell(`${formatUsd(value)} added with ${method.label}.`);
+    onClose();
+  };
   return <>
     <FlowStep header={{ title: 'Add cash', leading: 'close', onLeadingClick: onClose }}
       footer={<>

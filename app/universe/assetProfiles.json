@@ -46,8 +46,6 @@
     "name": "Toncoin",
     "about": "Toncoin is the native token of The Open Network, a blockchain originally designed by Telegram, now built into the messenger's wallet and mini apps.",
     "network": "TON",
-    "marketCap": "$5.2M",
-    "volume": "$3.7M",
     "insight": "TON surged on a wave of new wallet sign-ups inside Telegram; moves this large often reverse quickly."
   },
   "lisk": {

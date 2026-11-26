@@ -1,5 +1,8 @@
 /* The same surface as the transfer card, without its accent light (2026-10-21, direct feedback). */
-.card:global(.astryx-card) { padding: var(--approval-inset); background: var(--approval-pane); border: var(--approval-edge-width) solid var(--approval-edge); outline: none; box-shadow: var(--card-light); border-radius: var(--approval-radius); }
+.card:global(.astryx-card) { position: relative; padding: var(--approval-inset); background: var(--approval-pane); border: var(--approval-edge-width) solid var(--approval-edge); outline: none; box-shadow: none; border-radius: var(--approval-radius); }
+/* What the agent proposes carries the brand's slit as its top edge (2026-11-24, design review), in place of the top-lit
+   wash: one copper hairline along the straight part of the edge, clear of the corners. */
+.card:global(.astryx-card)::before { content: ''; position: absolute; top: calc(-1 * var(--approval-edge-width)); inset-inline: var(--approval-radius); height: calc(var(--shell-edge-width) * 2); background: var(--accent-signal); pointer-events: none; }
 .header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--approval-gap); margin-bottom: var(--approval-gap); padding: var(--approval-prompt-inset) var(--approval-prompt-inset) 0; }
 .prompt { display: block; min-height: var(--approval-line-height); }
 .card :global(.astryx-radio-list-item) { background: var(--approval-option-fill); border-radius: var(--approval-option-radius); padding: var(--approval-option-inset); margin-bottom: var(--approval-option-gap); cursor: pointer; }

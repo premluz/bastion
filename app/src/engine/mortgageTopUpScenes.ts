@@ -19,7 +19,7 @@ const units = (cents: number) => (cents / 100).toLocaleString('en-US', { maximum
 // Both ends are the user's own accounts (2026-10-31, direct feedback): drawn as their icons, not as people.
 const ACCOUNTS: Record<TopUpSource, PaymentParty> = { money: { name: 'Money', icon: 'wallet' }, usdc: { name: 'USDC', icon: 'coin' } };
 
-/** The confirmation shows the two ends and the amount; the rest folds under "Transfer details" (2026-11-07, direct feedback:
+/** The confirmation shows the two ends and the amount; the rest is listed under "Transfer details" (2026-11-07, direct feedback:
  *  arrival and fee there, with more fields). A move between the user's own accounts lands at once and costs nothing;
  *  paying from USDC adds its conversion. */
 const topUpDetails = (source: TopUpSource, amountCents: number) => [

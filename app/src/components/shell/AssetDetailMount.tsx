@@ -1,13 +1,16 @@
 import { useMemo } from 'react';
 import { resolveAssetDetail } from '../../engine/assetDetail';
 import { useAssetDetailStore } from '../../engine/stores/assetDetailStore';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { AssetDetailPage } from './AssetDetailPage';
 import { AssetTradeActions } from './AssetTradeActions';
 import { ROOT_DOCK, type DockContext } from './dockContext';
 
 function useOpenAsset() {
   const assetId = useAssetDetailStore((state) => state.assetId);
-  return useMemo(() => (assetId ? resolveAssetDetail(assetId) : undefined), [assetId]);
+  const ledger = useLedgerStore((state) => state.ledger);
+  // `ledger` in the deps: the page's position and value change when a trade or send is confirmed under it.
+  return useMemo(() => (assetId ? resolveAssetDetail(assetId) : undefined), [assetId, ledger]);
 }
 
 /** The dock: while an asset page is open in the monolith dock, its way back and its trade actions beside it; else the page

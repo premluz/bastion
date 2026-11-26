@@ -68,7 +68,7 @@
    panel drifts up on a spring that overshoots a little (liquid-dom's menu: stiffness 144, damping 14), the text is
    revealed in place by a growing clip rather than scaled, and the items follow from the trigger outward, blurring into
    focus. */
-:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light']) {
+:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light']) {
   --liquid-pop-duration: var(--duration-550);
   --liquid-pop-grow-ease: var(--ease-spring-soft);
   --liquid-pop-drift: var(--space-16);

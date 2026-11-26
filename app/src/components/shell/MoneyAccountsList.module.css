@@ -1,0 +1,57 @@
+/* A flat matte panel with a hairline edge (2026-11-24, Money brief): no glass, no gradient, no glow. */
+.panel {
+  display: grid;
+  border: var(--shell-edge-width) solid var(--edge);
+  border-radius: var(--radius-16);
+  background: var(--surface-1);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+}
+
+.row + .row { border-top: var(--shell-edge-width) solid var(--edge); }
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: var(--space-40);
+  height: var(--space-40);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.flag {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  display: grid;
+  min-width: 0;
+}
+
+.amount { text-align: end; }
+
+.viewAll {
+  justify-self: center;
+  margin-block-end: var(--space-8);
+  color: var(--ink-secondary);
+}
+
+/* Coin marks fill the disc as the flag does, so every row's icon reads the same size. */
+.logo > * {
+  width: 100%;
+  height: 100%;
+}

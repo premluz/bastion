@@ -6,6 +6,7 @@ import type { TimeSeriesProps } from '../../contracts/props/time-series';
 import { ChartBleedAxes, ChartReferenceLines, TokenTooltip } from './chartCraft';
 import { getChartRevealAnimation } from './chartReveal';
 import { Metric } from './Metric';
+import { renderExtremes } from './ChartExtremes';
 import glowStyles from '../../theme/glow.module.css';
 
 // Signal hue for the primary series only (node-vocabulary.md) — additional
@@ -53,7 +54,9 @@ export function TimeSeries({
   xTickFormatter,
   airy,
   hideXAxis,
-}: TimeSeriesProps & { xTicks?: string[]; xTickFormatter?: (value: string, index: number) => string; airy?: boolean; hideXAxis?: boolean }) {
+  showExtremes,
+  extremesFormatter,
+}: TimeSeriesProps & { xTicks?: string[]; xTickFormatter?: (value: string, index: number) => string; airy?: boolean; hideXAxis?: boolean; extremesFormatter?: (value: number) => string }) {
   const gradientId = useId();
   // Read once per mount, not per-render — the theme value doesn't change
   // mid-render, and this is a real (if cheap) DOM style read. See
@@ -170,6 +173,7 @@ export function TimeSeries({
               animationEasing={reveal.animationEasing}
             />
           )}
+          {showExtremes && primary && renderExtremes(primary.points, extremesFormatter ?? String)}
           {data.series.slice(1).map((line, index) => {
             const dash = SERIES_DASH[index + 1];
             return (

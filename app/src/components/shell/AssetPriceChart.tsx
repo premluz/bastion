@@ -68,7 +68,7 @@ export function AssetPriceChart({ detail }: { detail: AssetDetail }) {
       )}
       <TrendChart series={series.daily} intraday={series.intraday} intradayFine={liveSeries}
         periods={[period.trend]} activePeriod={period.trend}
-        onPeriodChange={() => {}} hidePeriodSelector bleedHeight={CHART_HEIGHT} airy hideXAxis quiet />
+        onPeriodChange={() => {}} hidePeriodSelector bleedHeight={CHART_HEIGHT} airy hideXAxis quiet showExtremes extremesFormatter={formatUsd} />
       <PeriodTimeline options={PERIODS} activeId={period.id} onSelect={setPeriod} />
     </div>
   </>;

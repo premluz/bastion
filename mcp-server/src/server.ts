@@ -67,7 +67,7 @@ function textResult(text: string, isError = false) {
 }
 
 function buildServer(): McpServer {
-  const server = new McpServer({ name: "merlin-mcp-server", version: "1.0.0" });
+  const server = new McpServer({ name: "bastion-mcp-server", version: "1.0.0" });
   const universe = loadUniverse();
 
   server.registerTool(
@@ -176,5 +176,5 @@ const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse
 
 httpServer.listen(PORT, () => {
   // eslint-disable-next-line no-console
-  console.log(`Merlin MCP server listening on http://localhost:${PORT} (MCP: /mcp, app SSE: /events)`);
+  console.log(`Bastion MCP server listening on http://localhost:${PORT} (MCP: /mcp, app SSE: /events)`);
 });

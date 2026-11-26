@@ -1,7 +1,7 @@
 @import '../../theme/home-landing.css';
 /* TotalTrend.tsx: laid over the total's row from the page (CalmHomePage.module.css places it). */
 .root {
-  --trend-color: var(--delta-up);
+  --trend-color: var(--home-trend-up);
   --trend-glow: var(--gain-glow);
   /* The charts' own line weight (TimeSeries draws 2px), not a hairline (2026-11-08, direct feedback: the same weight as the
      Investments and asset pages). */
@@ -9,7 +9,7 @@
   position: absolute;
   pointer-events: none;
 }
-.root[data-trend='down'] { --trend-color: var(--delta-down); --trend-glow: var(--delta-down); }
+.root[data-trend='down'] { --trend-color: var(--home-trend-down); --trend-glow: var(--delta-down); }
 
 /* One clock for the draw (2026-11-09, direct feedback: the line draws and its glow comes in with it): 0 → 1 as the line
    runs out, and both the line's clip and the glow's reveal are computed from it, so they cannot drift apart. */

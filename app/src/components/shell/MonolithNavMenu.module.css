@@ -5,10 +5,10 @@
   box-shadow: none;
 }
 :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#) {
-  border: var(--shell-edge-width) solid var(--card-rim);
-  border-radius: var(--list-card-radius);
-  background: var(--list-card-fill-raised);
-  box-shadow: var(--card-light);
+  border: var(--shell-edge-width) solid var(--floating-card-rim, var(--card-rim));
+  border-radius: var(--floating-card-radius);
+  background: var(--floating-card-fill, var(--list-card-fill-raised));
+  box-shadow: var(--floating-card-light, var(--card-light));
   backdrop-filter: var(--list-card-backdrop);
   transform-origin: 0 100%;
 }
@@ -28,7 +28,7 @@
   gap: var(--space-12);
   padding-inline: var(--space-16);
   border: 0;
-  border-radius: calc(var(--list-card-radius) - var(--space-8));
+  border-radius: calc(var(--floating-card-radius) - var(--space-8));
   box-shadow: none;
   color: var(--ink-primary);
 }
@@ -58,7 +58,7 @@
    feedback: the selected colour was off-brand). Same treatment as a focused field. */
 .stack .menu .item[aria-current='page'] .circle:not(#\#):not(#\#):not(#\#) {
   background: var(--glass-sheen) padding-box, linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box, var(--glass-edge-accent, var(--glass-edge)) border-box;
-  box-shadow: var(--glass-shadow), 0 0 0 var(--shell-edge-width) oklch(from var(--accent-signal) l c h / .45);
+  box-shadow: var(--glass-shadow), 0 0 0 var(--shell-edge-width) color-mix(in oklab, var(--accent-signal) 45%, transparent);
   color: var(--color-icon-accent, var(--accent-signal));
 }
 
@@ -70,7 +70,7 @@
    into focus from the trigger outward. The panel as a whole drifts up a little. Start menus grow from the left corner,
    end menus from the right. The glass leaves the panel's own box for the layer, so the panel itself has no fill, edge or
    blur to animate. */
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#) {
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#) {
   isolation: isolate;
   border-color: transparent;
   background: none;
@@ -78,15 +78,15 @@
   backdrop-filter: none;
   animation: liquid-drift var(--liquid-pop-duration) var(--liquid-pop-drift-ease) both;
 }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover))::before {
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover))::before {
   content: '';
   position: absolute;
   inset: calc(var(--shell-edge-width) * -1);
   z-index: -1;
-  border: var(--shell-edge-width) solid var(--card-rim);
-  border-radius: var(--list-card-radius);
-  background: var(--list-card-fill-raised);
-  box-shadow: var(--card-light);
+  border: var(--shell-edge-width) solid var(--floating-card-rim, var(--card-rim));
+  border-radius: var(--floating-card-radius);
+  background: var(--floating-card-fill, var(--list-card-fill-raised));
+  box-shadow: var(--floating-card-light, var(--card-light));
   backdrop-filter: var(--list-card-backdrop);
   transform-origin: 0 100%;
   pointer-events: none;
@@ -95,42 +95,42 @@
     liquid-pane-height var(--liquid-pop-duration) var(--liquid-pane-height-ease) both,
     liquid-fade var(--liquid-pop-fade-duration) var(--ease-decel) both;
 }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popoverEnd:global(.astryx-popover))::before { transform-origin: 100% 100%; }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .popover:global(.astryx-popover) {
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popoverEnd:global(.astryx-popover))::before { transform-origin: 100% 100%; }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .popover:global(.astryx-popover) {
   animation: liquid-reveal-start var(--liquid-pop-duration) var(--liquid-pop-grow-ease) both;
 }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .popoverEnd:global(.astryx-popover) { animation-name: liquid-reveal-end; }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .popoverEnd:global(.astryx-popover) { animation-name: liquid-reveal-end; }
 /* Width and height on two properties (scale and transform compose), so each axis has its own spring (apple-design §3). */
 @keyframes liquid-pane-width { from { scale: var(--liquid-pane-from-x) 1; } }
 @keyframes liquid-pane-height { from { transform: scaleY(var(--liquid-pane-from-y)); } }
 @keyframes liquid-reveal-start {
   from { clip-path: inset(calc(100% - var(--pill-toggle-size)) calc(100% - var(--pill-toggle-size)) 0 0 round calc(var(--pill-toggle-size) / 2)); }
-  to { clip-path: inset(0 round var(--list-card-radius)); }
+  to { clip-path: inset(0 round var(--floating-card-radius)); }
 }
 @keyframes liquid-reveal-end {
   from { clip-path: inset(calc(100% - var(--pill-toggle-size)) 0 0 calc(100% - var(--pill-toggle-size)) round calc(var(--pill-toggle-size) / 2)); }
-  to { clip-path: inset(0 round var(--list-card-radius)); }
+  to { clip-path: inset(0 round var(--floating-card-radius)); }
 }
 @keyframes liquid-drift { from { translate: 0 var(--liquid-pop-drift); } }
 @keyframes liquid-fade { from { opacity: 0; } }
 
 /* The items come from the trigger outward (the last row, nearest it, first), each blurring into focus. */
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item {
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item {
   animation: liquid-item-in var(--duration-200) var(--motion-enter-ease) both;
   animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 4);
 }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(1) { animation-delay: var(--liquid-pop-item-delay); }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(2) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger)); }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(3) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 2); }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(4) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 3); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(1) { animation-delay: var(--liquid-pop-item-delay); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(2) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger)); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(3) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 2); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(4) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 3); }
 @keyframes liquid-item-in { from { opacity: 0; translate: 0 var(--space-8); filter: blur(var(--blur-8)); } }
 
 /* Reduced motion: the pane fades in, nothing stretches, drifts, clips or blurs. */
 @media (prefers-reduced-motion: reduce) {
-  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#),
-  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .popover:global(.astryx-popover),
-  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .menu .item { animation: none; }
-  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover))::before { animation: liquid-fade var(--liquid-pop-fade-duration) var(--ease-decel) both; }
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#),
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .popover:global(.astryx-popover),
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item { animation: none; }
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover))::before { animation: liquid-fade var(--liquid-pop-fade-duration) var(--ease-decel) both; }
 }
 
 /* Held (useLongPress), the button shows no callout or text selection. */
@@ -144,7 +144,7 @@
   backdrop-filter: none;
 }
 :global(div):has(> .stack:global(.astryx-popover)):not(#\#):not(#\#):not(#\#)::before { content: none; }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'])) .stack:global(.astryx-popover) { animation: none; }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .stack:global(.astryx-popover) { animation: none; }
 
 /* Closing (MonolithNavigation, 2026-11-07, direct feedback): the reverse of the way in — the item farthest from the
    trigger leaves first, each sinking and blurring away, and the pane fades with them while the scrim does. */

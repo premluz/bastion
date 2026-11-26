@@ -8,7 +8,7 @@
   min-height: 0;
   text-align: center;
 }
-/* The one thing on the screen, at the amount steps' shared size (shell.css --amount-entry-size), which the confirmation
+/* The one thing on the screen, at the amount steps' shared size (shell-layout.css --amount-entry-size), which the confirmation
    repeats. Tracking follows the size (tokens.base.css --tracking-dynamic). */
 .amount {
   font-size: var(--amount-entry-size);
@@ -20,3 +20,6 @@
 }
 .amount[data-empty='true'] { color: var(--ink-muted); }
 .suffix { font-size: var(--text-24); color: var(--ink-secondary); }
+/* Over a limit: the amount and its caption read as risk (red-ochre, the colour-role decision). */
+.amount[data-over='true'] { color: var(--accent-alert); }
+.root[data-over='true'] > :not(output) { color: var(--accent-alert); }

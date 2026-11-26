@@ -1,0 +1,50 @@
+/* Bastion Aura Square (2026-11-21, direct request: "make aura rounded cards, but also make aura theme square, panes without
+   much glass glow"): Aura's colours and component rules unchanged — it is in every Aura selector list (theme.bastion-aura.css,
+   aura.css, shell.css, heroBalance.module.css, MonolithNavMenu.module.css, material.liquid.css) — with the small corner Aura
+   carried on 2026-11-20 and matte panes. Aura itself keeps the concentric round cards. Only shape and material live here.
+   `:root:root[...]` outranks aura.css's `:root:is(...)`, which sets the card radius for the Aura themes, whatever order the
+   files load in. Aura Steady (theme.bastion-aura-steady.css) builds on this, so it shares the selector. */
+:root:root:is([data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady']) {
+  /* Tight content, round chrome: the cards that scroll with the page take a small corner; what floats over it (the nav
+     menu, the alert above the dock) keeps the concentric one, and the navigation stays full round. Rows inside a card
+     follow its radius less the inset, never below --inner-radius-floor. */
+  --floating-card-radius: calc(var(--list-accessory-size) / 2 + var(--aura-card-padding));
+  --list-card-radius: var(--shell-radius);
+  /* Matte panes: solid surface-1, no glass blur or inner highlight, a hairline edge, no green/red corner glow. */
+  --list-card-fill-raised: var(--surface-1);
+  --list-card-fill-clear: var(--surface-1);
+  --list-card-backdrop: none;
+  --card-light: none;
+  --card-rim: var(--edge);
+  --balance-card-glow: 0;
+
+  /* Clean and flat throughout (2026-11-22, direct feedback with a reference: "squary non glassy, Linear style clean"):
+     no glass anywhere. What floats over scrolling content (the composer, fields, the nav pill, +, bell, the nav menu, the
+     alert above the dock) is told from it by a hairline border and a cast shadow — elevation, not
+     blur or inner light — on the cards' own fill (2026-11-22, direct feedback: the nav read as a different shade). */
+  --glass-fill: var(--surface-1);
+  --glass-fill-clear: var(--surface-1);
+  --glass-sheen: none;
+  --glass-edge: linear-gradient(var(--edge-highlight), var(--edge-highlight));
+  --glass-shadow: 0 var(--space-8) var(--space-24) color-mix(in oklab, var(--color-shadow) 50%, transparent);
+  --shell-header-backdrop: none;
+  --pane-surface: var(--surface-1-solid);
+  --tab-active-fill: var(--surface-2);
+  --tab-active-edge: none;
+  /* No presence glow on the composer's edge, and no ambient colour in the page's top corners. */
+  --composer-glow: 0 0 0 0 transparent;
+  --shell-ambient: none;
+  /* The floating cards (MonolithNavMenu, DockAlert): the same fill, hairline and shadow. */
+  --floating-card-fill: var(--surface-1);
+  --floating-card-rim: var(--edge-highlight);
+  --floating-card-light: 0 var(--space-12) var(--space-32) var(--color-shadow);
+  /* Icon discs are a plain solid step, not a translucent one. */
+  --list-accessory-fill: var(--surface-2);
+}
+
+/* No warm light over the tabs home's bottom (2026-11-22, direct feedback): it is painted over the dock, so it tinted the
+   solid nav and alert a different colour from the cards. Outranks theme.bastion-aura.css's rule for the tabs dock. */
+:root:root:is([data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady']) [data-dock='tabs'] {
+  --home-halo-strength: 0;
+  --home-halo-fill: none;
+}

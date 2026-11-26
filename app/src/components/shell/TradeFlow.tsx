@@ -5,6 +5,7 @@ import { IconButton } from '@astryxdesign/core/IconButton';
 import { Text } from '@astryxdesign/core/Text';
 import { AdjustmentsHorizontalIcon, ArrowsUpDownIcon } from '@heroicons/react/24/outline';
 import type { FlowParams } from '../../engine/stores/flowStore';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { AmountKeypad } from './AmountKeypad';
 import { AssetPicker } from './AssetPicker';
 import { formatQuantity, formatUsd } from './assetFormat';
@@ -20,8 +21,8 @@ import styles from './TradeFlow.module.css';
 const SHARES = [{ label: '25%', fraction: 0.25 }, { label: '50%', fraction: 0.5 }, { label: 'Max', fraction: 1 }] as const;
 
 // Trade (2026-11-06, after the references'): what is paid over what is received, a flip between them, the amount on the
-// keypad or as a share of the holding, and settings. Simulated: Review says what the trade would have been; no order is
-// placed (CLAUDE.md §1).
+// keypad or as a share of the holding, and settings. Review swaps on the simulated ledger at the quoted rate (2026-11-20)
+// and says what was done (CLAUDE.md §1).
 export function TradeFlow({ params, onClose }: { params: FlowParams; onClose: () => void }) {
   const trade = useTrade(params);
   const [picking, setPicking] = useState<'pay' | 'receive' | null>(null);
@@ -43,9 +44,14 @@ export function TradeFlow({ params, onClose }: { params: FlowParams; onClose: ()
 function TradeForm({ trade, onPick, onSettings, onClose }: { trade: ReturnType<typeof useTrade>; onPick: (side: 'pay' | 'receive') => void;
   onSettings: () => void; onClose: () => void }) {
   const { quote } = trade;
+  const run = useLedgerStore((state) => state.run);
   const review = () => {
     if (!quote) return;
-    notifyShell(`Simulated: ${formatQuantity(Number(trade.amount), trade.pay.symbol)} for ≈ ${formatQuantity(Number(quote.receiveAmount.toPrecision(6)), trade.receive.symbol)}. No trade was placed.`);
+    const paid = { assetId: trade.pay.id, symbol: trade.pay.symbol, quantity: Number(trade.amount), price: trade.pay.price };
+    const received = { assetId: trade.receive.id, symbol: trade.receive.symbol, quantity: quote.receiveAmount, price: trade.receive.price };
+    const result = run({ type: 'swap', pay: paid, receive: received });
+    if (!result.ok) { notifyShell(result.reason); return; }
+    notifyShell(`Swapped ${formatQuantity(paid.quantity, paid.symbol)} for ${formatQuantity(Number(quote.receiveAmount.toPrecision(6)), received.symbol)}.`);
     onClose();
   };
   return <FlowStep header={{ title: 'Trade', leading: 'close', onLeadingClick: onClose,

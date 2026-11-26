@@ -51,7 +51,17 @@ Values below name their token; the token is the source of truth. The reference t
 
 ## Layout
 
-- **Home (`CalmHomePage`).** 20 px side margins, 16 px between cards, 28 px between sections.
+- **Home (`CalmHomePage`).** Cards on the outer guide, 16 px between cards and between sections (`--calm-card-gap`,
+  2026-11-05), 40 px from the total to the cards. (Corrected 2026-11-20: this line said 20 px margins and 28 px sections.)
+- **Two side guides on every screen** (2026-11-08 rule, applied to flows, Settings and detail pages 2026-11-20): panes stand
+  on the outer guide (`--page-pane-edge`, 8 px); everything else, including a pane's contents, starts on the inner guide
+  (`--page-inset`, 33 px). Content padded to the inner guide reaches the outer one with `--page-pane-outset` and puts
+  its contents back with `--shell-pane-inset`. Buttons that stand where the dock does (a flow's close, its keypad and
+  primary action) use `--dock-edge-inset`.
+  Cobalt square sets its own guides (24 / 41 px) through `--page-pane-edge` and `--shell-pane-inset`; every screen follows.
+- **Vertical rhythm.** Between a page's sections `--shell-gap` (24 px); under a section heading only the heading's own
+  12 px (`SectionHeading`), never that plus a section gap; inside a flow 16 px (compact, keypad screens); Investments keeps
+  24 px extra before its category tabs (2026-10-12, direct feedback).
   The promotion sits directly under the account tiles (2026-11-05); the gap from the promotion to the alert equals
   the gap from the alert to the insights.
 - **Header.** The greeting sits at the avatar's level (`HomeGreeting`): small, regular weight. No date line

@@ -1,7 +1,10 @@
 import type { AssetDetail } from './assetDetail';
+import { CONTACTS } from './ledger/seed';
+import { CURRENT_ACCOUNT_ID, MORTGAGE_ACCOUNT_ID, accountCents } from './ledger/selectors';
+import { currentLedger } from './stores/ledgerStore';
 
 // Actions (2026-11-07, direct feedback with references): not a search of the app but of what the user can do — send,
-// transfer, pay, add, buy — each a short journey ending on a confirmation. Simulated: nothing here moves money (CLAUDE.md §1).
+// transfer, pay, add, buy — each a short journey ending on a confirmation, whose Confirm runs on the simulated ledger (CLAUDE.md §1).
 
 export type ActionCategory = 'move' | 'pay' | 'invest';
 /** The pictures an action can carry; the shell maps each to its icon. */
@@ -31,18 +34,15 @@ export const ACTION_CATEGORIES = [
 export type ActionFilter = (typeof ACTION_CATEGORIES)[number]['id'];
 
 // The prototype's people and accounts: the transactions' and scenarios' own names, so every surface agrees.
-export const ACCOUNTS: readonly Account[] = [
-  { id: 'current', name: 'Current account', icon: 'wallet', balance: 3475.45, canSend: true },
-  { id: 'usdc', name: 'USDC', icon: 'coin', balance: 950, canSend: true },
-  { id: 'mortgage', name: 'Mortgage account', icon: 'house', balance: 1050, canSend: false },
+const ACCOUNT_LIST: readonly Omit<Account, 'balance'>[] = [
+  { id: CURRENT_ACCOUNT_ID, name: 'Current account', icon: 'wallet', canSend: true },
+  { id: 'usdc', name: 'USDC', icon: 'coin', canSend: true },
+  { id: MORTGAGE_ACCOUNT_ID, name: 'Mortgage account', icon: 'house', canSend: false },
 ];
-export const PAYEES: readonly Payee[] = [
-  { id: 'ana', name: 'Ana Lim', kind: 'person', detail: 'Bastion user' }, { id: 'dane', name: 'Dane Twelly', kind: 'person', detail: 'Bastion user' },
-  { id: 'daniel-smith', name: 'Daniel Smith', kind: 'person', detail: 'Bastion user' }, { id: 'daniel-jones', name: 'Daniel Jones', kind: 'person', detail: 'Bastion user' },
-  { id: 'priya', name: 'Priya Nair', kind: 'person', detail: 'Bastion user' }, { id: 'paul', name: 'Paul Moreau', kind: 'person', detail: 'Bastion user' },
-  { id: 'power', name: 'City Power', kind: 'biller', detail: 'Electricity' }, { id: 'mobile', name: 'Mobile plan', kind: 'biller', detail: 'Phone' },
-  { id: 'council', name: 'Council tax', kind: 'biller', detail: 'Local tax' },
-];
+/** The user's accounts with what each holds now, read from the ledger (2026-11-20). */
+export const userAccounts = (): Account[] => ACCOUNT_LIST.map((account) => ({ ...account, balance: accountCents(currentLedger(), account.id) / 100 }));
+/** Everyone the user has paid or can pay (universe/contacts.json). */
+export const PAYEES: readonly Payee[] = Object.values(CONTACTS).map(({ id, name, kind, detail }) => ({ id, name, kind, detail }));
 
 /** Before anything is typed: the actions used most, in that order. */
 export const MOST_USED: readonly WalletAction[] = [
@@ -86,7 +86,7 @@ export function matchActions(query: string, assets: { tradable: AssetDetail[]; h
   const payees = PAYEES.filter((payee) => matches(payee.name));
   const people = payees.filter((payee) => payee.kind === 'person').map(payAction);
   const billers = payees.filter((payee) => payee.kind === 'biller').map(payAction);
-  const accounts = ACCOUNTS.filter((account) => account.id !== 'current' && matches(account.name)).map(transferAction);
+  const accounts = userAccounts().filter((account) => account.id !== CURRENT_ACCOUNT_ID && matches(account.name)).map(transferAction);
   const buys = assets.tradable.filter(assetMatches).map((asset) => tradeAction('buy', asset));
   const sells = assets.held.filter(assetMatches).map((asset) => tradeAction('sell', asset));
   const swaps = assets.held.filter(assetMatches).map(swapAction);

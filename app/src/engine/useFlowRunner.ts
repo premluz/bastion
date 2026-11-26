@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useBalanceStore } from './stores/balanceStore';
+import type { LedgerCommand } from './ledger/commands';
+import { useLedgerStore } from './stores/ledgerStore';
 
 // One scenario's behaviour, as pure functions (2026-10-09): the runner below
 // owns the per-message state, the timers and dispatch for any scenario.
@@ -9,9 +10,9 @@ export interface ScenarioKind<R, S, A> {
   tick: (state: S, now: number) => S;
   /** When the state next changes on its own, or null while it waits on the user. */
   deadline: (state: S) => number | null;
-  /** What the flow has taken out of the Money balance once it has landed, in cents, or null while it has not (or never
-   *  will). Recorded once per flow, so the home can roll its figures down by it (stores/balanceStore.ts). */
-  outflowCents?: (state: S) => number | null;
+  /** What the flow does to the ledger once it has landed, or null while it has not (or never will). Run once per flow
+   *  (2026-11-20), so every balance — and the home's roll-down (stores/balanceStore.ts) — follows it. */
+  commit?: (state: S) => LedgerCommand | null;
 }
 
 // Runs every message's flow of one scenario kind side by side, so one thread
@@ -36,16 +37,18 @@ export function useFlowRunner<R, S, A>(requests: readonly { id: number; request?
     return () => clearTimeout(timer);
   }, [flows, kind]);
   const recorded = useRef(new Set<number>());
-  const recordOutflow = useBalanceStore((state) => state.recordOutflow);
+  const run = useLedgerStore((state) => state.run);
   useEffect(() => {
-    if (!kind.outflowCents) return;
+    if (!kind.commit) return;
     for (const [id, state] of Object.entries(flows)) {
-      const cents = kind.outflowCents(state);
-      if (cents === null || recorded.current.has(Number(id))) continue;
+      const command = kind.commit(state);
+      if (command === null || recorded.current.has(Number(id))) continue;
       recorded.current.add(Number(id));
-      recordOutflow(cents);
+      // The scenario has already shown its success, so a refusal here is a mismatch between its script and the ledger.
+      const result = run(command);
+      if (!result.ok) console.error(`Scenario flow ${id} landed, but the ledger refused its ${command.type}: ${result.reason}`);
     }
-  }, [flows, kind, recordOutflow]);
+  }, [flows, kind, run]);
   const dispatch = (id: number, action: A) => setFlows((current) => {
     const state = current[id];
     return state === undefined ? current : { ...current, [id]: kind.apply(state, action, Date.now()) };

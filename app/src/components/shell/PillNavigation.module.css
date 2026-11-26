@@ -139,7 +139,7 @@
   border: 0;
   padding: 0;
   cursor: pointer;
-  background: var(--scrim, rgb(0 0 0 / 0.4));
+  background: var(--scrim);
   backdrop-filter: blur(var(--scrim-blur));
   animation: pill-scrim-in var(--duration-200) var(--motion-enter-ease) both;
 }

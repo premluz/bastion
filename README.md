@@ -1,84 +1,58 @@
-# Meridian
+# Bastion
 
-Project-agnostic starter: tooling, design-system foundation, and a visual-
-regression pipeline, built on Astryx (Meta's React/StyleX design system).
-Ships no product. Duplicate this repo per project; nothing here should
-assume a specific consumer.
+A high-fidelity, mobile-only prototype of a simulated wallet app: money,
+investments, an explore feed, send/receive/trade flows, and an assistant.
+Nothing is real. Every balance, price and transaction comes from a local,
+deterministic ledger, and no funds or wallets are ever touched.
+
+Interfaces are JSON scenes rendered through a component registry, an engine
+inherited from Merlin. `CLAUDE.md` is the law for this repo; read it first.
 
 ## Quickstart
 
 ```
-<duplicate this repo, rename package.json's "name" (root, minimum)>
 pnpm i
-pnpm exec playwright install chromium   # one-time, needed for test:visual
-pnpm storybook                          # → localhost:6006
-pnpm test:visual                        # 6/6 should pass, unmodified
+pnpm dev                                  # the app → localhost:5173
+pnpm storybook                            # → localhost:6006
+pnpm exec playwright install chromium     # one-time, for test:visual
 ```
 
-`pnpm dev` boots Vite without error but serves nothing — `app/src` has no
-entry point yet by design; Phase 1 ships the token/component foundation,
-not an app shell. Nothing above should need a manual fix. If it does,
-that's a defect in the canvas — fix it here, not in the clone.
+## Packages (pnpm workspace)
 
-## Token architecture (`app/src/theme/`)
+| Package | What it is |
+|---|---|
+| `app/` | The app: Vite + React 19 + TypeScript strict, Astryx. Entry `app/src/main.tsx`. iOS wrapper (Capacitor) in `app/ios/`. |
+| `mcp-server/` | MCP tools `list_scenes`, `get_scene`, `push_scene`, `query_data`, plus an SSE broadcast. `pnpm --filter mcp-server dev`. |
+| `monolith/` | `@bastion/monolith`, the 3D cube used as the assistant orb, and its offline Blender pipeline. |
+| `brand-studio/` | Internal tool for tuning the monolith. `pnpm --filter brand-studio dev`. |
 
-Three tiers, strictly cascading. Components consume semantic tokens only
-(`--surface-*`, `--ink-*`, `--accent-*`, ...) — never Astryx variables
-directly, never raw `hex`/`rgb()`/`hsl()` — gated by `pnpm lint:tokens`
-(chained into `pnpm verify`); color is OKLCH or a `var()` reference,
-nothing else.
+## Commands
 
-| File | Tier | Rule |
-|---|---|---|
-| `tokens.base.css` | Primitives | Raw scales only — spacing, radii, type, motion, z-depth, blur, opacity. Never referenced by components directly. |
-| `theme.default.css` | Semantic | Pure pass-through — every token resolves *to* an Astryx variable. Zero Meridian-authored color. |
-| `theme.ops-dark.css`, `theme.glass.css` | Semantic | ◆ owned themes — Meridian OKLCH values (see `tokens-spec.md`), scheme-locked (`color-scheme: dark`). |
-| `astryx-bridge.md` | — | Every semantic↔Astryx mapping, both directions, logged. Read before touching any theme file. |
+| Command | Does |
+|---|---|
+| `pnpm build` | Type-check and build the app to `app/dist` (what Vercel deploys). |
+| `pnpm test` | Unit tests (vitest): contracts, bindings, resolver, ledger. |
+| `pnpm lint:tokens` | No raw colour outside theme files, and every token present in every theme file. |
+| `pnpm test:visual` | Playwright screenshot specs against Storybook (`tests/visual/`). |
+| `pnpm verify` | `state:check` + `lint:tokens` + `test:visual`. |
+| `pnpm state:check` / `state:archive` | Keep `STATE.md` under its cap by moving old entries to `STATE.archive.md`. |
+| `pnpm ios:sync` / `ios:open` | Build, sync and open the iOS project. |
 
-**Theme axes**, independent `data-*` attributes on root:
-- `data-theme`: `default \| ops-dark \| glass` — `default` lets Astryx's own
-  palette and light/dark switching flow through unmodified; `ops-dark`/
-  `glass` are Meridian's fixed dark registers and ignore the viewer's
-  OS/browser scheme entirely.
-- `data-astryx-theme`: `neutral \| stone` — which Astryx stock preset loads.
-- Storybook toolbar only: `astryxScheme` (dark\|light) exercises Astryx's
-  own scheme switching — meaningful only under `theme=default`; ops-dark/
-  glass are scheme-locked and ignore it.
+## Themes (`app/src/theme/`)
 
-Adding a theme = adding one mapping file, zero component changes. If a
-component needs to change to support a new theme, that's an architecture
-defect — report it, don't patch around it.
+Three tiers, strictly cascading: primitives (`tokens.base.css`), semantic
+tokens per theme file, then component tokens only where no semantic token
+fits. Components read semantic tokens only, never Astryx variables or raw
+colour. Every Astryx mapping is logged in `astryx-bridge.md`.
 
-Astryx itself: check its CLI (`pnpm exec astryx docs <topic>`, `astryx
-component <Name>`) before writing any UI element. Wrap components, never
-fork them.
+The theme is the `data-theme` attribute on the root; switching it is live and
+remounts nothing. Settings offers Bastion, Aura, Liquid, Pastel and Cobalt,
+each in dark and light. Adding a theme is one new mapping file; if a component
+has to change for it, that is an architecture defect.
 
-## Visual regression
+## Where things are written down
 
-`@playwright/test`'s native `toHaveScreenshot()` against Storybook's
-`iframe.html` — no extra dependency. Specs in `tests/visual/*.spec.ts`,
-baselines committed alongside code. Every component ships its story *and*
-its baseline in the same change, never after.
-
-New or changed baseline: `pnpm exec playwright test --update-snapshots`,
-then actually look at the resulting screenshot before accepting it — a
-green diff proves pixel-stability, not correctness.
-
-## Governance
-
-- **`CLAUDE.md`** — law for this repo. Rules, closed dependency list,
-  structure, session protocol. Global `~/.claude/CLAUDE.md` guardrails
-  apply beneath it; this file wins on conflict.
-- **`tokens-spec.md`** — the ◆ color/token spec. Implement verbatim.
-  Missing value → stop and ask, never invent.
-- **`STATE.md`** — append-only memory, read at the start of every session:
-  - *Approved decisions* — durable rulings, one line each, dated.
-  - *Raw learnings* — mid-session observations that haven't earned a rule
-    yet. Cleared only by a promotion review: promote into `CLAUDE.md`
-    (global or project), keep as documentation near the relevant code, or
-    delete if already fully encoded elsewhere.
-  - *Session log* — what happened, gate results, open items.
-
-Downstream projects duplicate this repo and bring their own `CLAUDE.md`.
-Improvements made downstream get back-ported here deliberately, never
-automatically.
+- **`CLAUDE.md`**: rules, closed dependency list, locked structure, session protocol.
+- **`DECISIONS.md`**: decisions still in force, one line each. Read at session start.
+- **`STATE.md`**: session log and open items, capped; older entries live in `STATE.archive.md`.
+- **`tokens-spec.md`**, **`design-system.md`**, **`motion-language.md`**: the visual language.

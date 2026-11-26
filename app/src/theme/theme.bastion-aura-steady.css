@@ -1,0 +1,34 @@
+/* Bastion Aura Steady (2026-11-21, direct request with a design review: "implement these as new theme on square one"):
+   Aura Square's colours, corners and matte cards (it shares theme.bastion-aura-square.css and every Aura selector list),
+   made steady whatever the market does. Depth lives only in the cube and the hero image; everything else is flat matte (Aura Square's own flat floating layer, 2026-11-22).
+   Copper means the agent, so it marks the agent's action and nothing ambient. `:root:root:root[...]` outranks Aura
+   Square's `:root:root:is(...)` and Aura's own blocks, whatever order the files load in. */
+:root:root:root[data-theme='bastion-aura-steady'] {
+  /* No market-coloured haze behind the home's total: a red home on a down day makes anxiety. */
+  --home-trend-glow-strength: 0;
+  /* A private bank, not a trading app: the home line is neutral and only the change figures carry direction. Full red and
+     green stay on the trading screens, where direction is the point. */
+  --home-trend-up: var(--ink-secondary);
+  --home-trend-down: var(--ink-secondary);
+
+  /* The alert's action is the screen's main one and the agent's, so it carries the copper; the due icon steps out of the
+     brand colour's way, and the copper hairline marks the alert as the agent's. */
+  --dock-alert-action-fill: transparent;
+  --dock-alert-action-ink: var(--accent-signal);
+  --dock-alert-action-edge: var(--accent-signal);
+  --dock-alert-due-tone: var(--ink-secondary);
+  --dock-alert-due-rim: var(--accent-signal);
+
+  /* Tighter cards whose side margins meet the alert and the navigation: Cobalt Square's one ~24px margin and 16px inner
+     padding, with the page guides following them. */
+  --dock-edge-inset: var(--space-24);
+  --balance-card-padding: var(--space-16);
+  --page-pane-edge: var(--space-24);
+  --shell-pane-inset: var(--space-16);
+  --balance-card-min-height: 0;
+}
+
+:root:root:root[data-theme='bastion-aura-steady'] [data-home-content='recent'] {
+  --calm-card-edge: var(--space-24);
+  --calm-flush-inset: calc(var(--space-24) + var(--space-16) + var(--shell-edge-width));
+}

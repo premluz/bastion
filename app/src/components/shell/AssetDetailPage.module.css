@@ -63,7 +63,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: max(var(--shell-inset), var(--shell-safe-area-top)) var(--shell-inset) var(--space-8);
+  padding: max(var(--shell-inset), var(--shell-safe-area-top)) var(--page-inset) var(--space-8);
 }
 .headerActions { display: flex; gap: var(--space-8); }
 
@@ -71,9 +71,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--shell-gap);
-  padding: 0 var(--shell-inset) var(--shell-inset);
+  padding: 0 var(--page-inset) var(--shell-inset);
   /* The chart reaches the screen's edges by cancelling this inset (theme/bleed.module.css). */
-  --pane-inset: var(--shell-inset);
+  --pane-inset: var(--page-inset);
 }
 /* The chart's central glow is positioned, so plain blocks after it are positioned too to stay above it. */
 .body > :not(.chartBlock) { position: relative; z-index: 1; }
@@ -119,7 +119,7 @@
   }
 }
 
-.insight { display: flex; flex-direction: column; gap: var(--space-8); margin-block-start: var(--space-16); }
+.insight { display: flex; flex-direction: column; gap: var(--space-8); }
 .insightSource { --color-text-secondary: var(--ink-muted); display: inline-flex; align-items: center; gap: var(--space-4); }
 
 /* Without the dock's room, the trade actions close the page, the dock's own row in miniature. */

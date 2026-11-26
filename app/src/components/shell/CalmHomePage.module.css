@@ -43,7 +43,7 @@
   --heading-chevron-gap: var(--space-4);
 }
 .root[data-variant='recent'] .accounts {
-  gap: var(--calm-card-edge);
+  gap: min(var(--calm-card-edge), var(--calm-card-gap));
   margin-inline: calc(var(--calm-card-edge) - var(--calm-inset));
 }
 

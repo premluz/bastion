@@ -66,7 +66,7 @@
 .tab[aria-selected='true'] {
   color: var(--tab-active-ink);
 }
-/* Hover: the main nav's (shell.css --tab-hover-ink, --press-hover-scale). */
+/* Hover: the main nav's (shell.css --tab-hover-ink, shell-layout.css --press-hover-scale). */
 @media (hover: hover) {
   .tab:not([aria-selected='true']):hover > *:not(#\#):not(#\#):not(#\#) { color: var(--tab-hover-ink); }
   .tab:not([aria-selected='true']):hover { scale: var(--press-hover-scale); }

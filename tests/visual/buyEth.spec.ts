@@ -12,7 +12,7 @@ for (const currency of ['USDT', 'USDC']) {
     await expect(flow.getByText('Thinking...', { exact: true })).toBeVisible();
     await expect(flow.getByText('Thinking...', { exact: true })).not.toHaveCSS('animation-name', 'none');
     await expect(flow.getByRole('radio', { name: currency, exact: true })).toBeVisible();
-    await expect(flow.locator('header').getByText('Got it. Which would you like to fund it with?', { exact: true })).toBeVisible();
+    await expect(flow.locator('header').getByText('Which would you like to fund it with?', { exact: true })).toBeVisible();
     await flow.getByRole('radio', { name: currency, exact: true }).click();
     await expect(flow.getByText(`Perfect. You want to use your ${currency} balance.`, { exact: true })).toBeVisible();
     await expect(flow.getByText('Finding best price...', { exact: true })).toBeVisible();

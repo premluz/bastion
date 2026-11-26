@@ -10,7 +10,7 @@
   .press:hover:not(#\#):not(#\#):not(#\#) { scale: var(--press-card-hover-scale); }
 }
 .press:active:not(#\#):not(#\#):not(#\#) {
-  scale: var(--press-active-scale);
+  scale: var(--press-card-active-scale);
   transition-duration: var(--press-in-duration);
   transition-timing-function: var(--press-in-ease);
 }

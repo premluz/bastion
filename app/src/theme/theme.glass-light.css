@@ -89,6 +89,10 @@
      so each still carries against a light surface. The dark themes' .78 L
      signal would wash out here; this is the same colour, correctly lit. */
   --accent-signal: oklch(.55 .15 225);
+  /* Parity (2026-11-24): the shared defaults, unchanged here; theme.bastion.css turns them off. */
+  --home-trend-glow-strength: .5;
+  --balance-card-glow: var(--tint-medium);
+  --dock-alert-due-tone: var(--accent-alert);
   --orb-liquid-blue: oklch(.55 .17 220);
   --orb-liquid-ice: oklch(.72 .10 220);
   --accent-alert: oklch(.52 .21 25);

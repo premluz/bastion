@@ -6,8 +6,8 @@
     "holdings": [
       { "entityId": "eth", "quantity": 1.2, "costBasis": 2100.00 },
       { "entityId": "sol", "quantity": 8, "costBasis": 120.00 },
-      { "entityId": "usdc", "quantity": 950, "costBasis": 1.00 },
-      { "entityId": "usdt", "quantity": 400, "costBasis": 1.00 },
+      { "entityId": "usdt", "quantity": 1850, "costBasis": 1.00, "bucket": "money" },
+      { "entityId": "usdc", "quantity": 601.34, "costBasis": 1.00, "bucket": "money" },
       { "entityId": "gala", "quantity": 6500, "costBasis": 0.021 }
     ]
   }

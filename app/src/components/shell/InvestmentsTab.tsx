@@ -8,16 +8,17 @@ import { LinkChips } from '../nodes/LinkChips';
 import { AssetsHomeList } from './AssetsHomeList';
 import { AllocationBar } from './AllocationBar';
 import { PeriodTimeline } from './PeriodTimeline';
+import { INVESTMENTS_PERIOD_LABELS } from './periodLabels';
 import {
   resolveAssetsHomeSummary,
   resolveInvestmentsSeries,
   resolveInvestmentsPeriodDelta,
   investmentsPeriodHasCoverage,
-  backfillForDisplay,
-  densifyForDisplay,
   INVESTMENTS_PERIODS,
   type InvestmentsPeriod,
 } from '../../engine/assetsHome';
+import { backfillForDisplay, densifyForDisplay } from '../../engine/assetDisplaySeries';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { MoneyText } from '../trail/MoneyText';
 import { countUpStart } from '../trail/countUp';
 import { formatSignedAmount, formatUsd } from './BalanceTotal';
@@ -93,6 +94,8 @@ const CATEGORY_CHIPS = [
 export function InvestmentsTab() {
   const [period, setPeriod] = useState<InvestmentsPeriod>(DEFAULT_PERIOD);
   const [category, setCategory] = useState('all');
+  // Follows the ledger: the engine reads it non-reactively, so a Confirm re-renders this only through the subscription.
+  useLedgerStore((state) => state.ledger);
   const summary = resolveAssetsHomeSummary();
   const series = resolveInvestmentsSeries();
   const hasCoverage = investmentsPeriodHasCoverage(period);
@@ -126,6 +129,7 @@ export function InvestmentsTab() {
               <MoneyText text={formatSignedAmount(periodDelta.changeAbs)} />
             </Text>
             <TrendDelta value={periodDelta.changePercent} />
+            <Text type="supporting" color="secondary">{INVESTMENTS_PERIOD_LABELS[period]}</Text>
           </div>
         ) : (
           <Text type="supporting" color="secondary">—</Text>
@@ -149,7 +153,9 @@ export function InvestmentsTab() {
             before it gets here. */}
         <TrendChart series={displaySeries} periods={['YTD']} activePeriod="YTD" onPeriodChange={() => {}} bleedHeight={AIRY_CHART_HEIGHT} airy hideXAxis />
         {/* The timeframes sit in a row beneath the chart, the asset page's own switcher (2026-11-10, direct request: no dropdown). */}
-        <PeriodTimeline options={PERIOD_OPTIONS} activeId={period} onSelect={(option) => setPeriod(option.id)} />
+        <div className={styles.timelineSlot}>
+          <PeriodTimeline options={PERIOD_OPTIONS} activeId={period} onSelect={(option) => setPeriod(option.id)} />
+        </div>
       </div>
 
       {SHOW_ALLOCATION && summary.rows.length > 0 && (

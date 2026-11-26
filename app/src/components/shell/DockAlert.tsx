@@ -28,10 +28,8 @@ export function DockAlert({ queue, onScenario }: DockAlertProps) {
       <ClickableCard key={item.id} className={styles.root} padding={0} onClick={open} data-attention-kind={item.kind} data-attention-item={item.id}
         label={`${item.title}${item.action ? `, ${item.action}` : ''}${isProcessing ? ', in progress' : ''}`}>
         <span className={styles.mark}><Icon icon={ATTENTION_ICON[item.kind]} size="sm" /></span>
-        <span className={styles.text}>
-          <Text type="body" className={styles.title}>{item.title}</Text>
-          {item.action && <Text type="supporting" color="secondary" className={styles.action}>{item.action}</Text>}
-        </span>
+        <Text type="supporting" className={styles.title}>{item.title}</Text>
+        {item.action && <span className={styles.action}>{item.action}</span>}
       </ClickableCard>
     </MagicBorder>
   </div>;

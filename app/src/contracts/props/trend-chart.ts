@@ -51,5 +51,7 @@ export const TrendChartPropsSchema = z.object({
   // classes/CSS variables. false/omitted (every existing usage) keeps the
   // glow exactly as before.
   quiet: z.boolean().optional(),
+  // Opt-in, default off: passed to time-series's showExtremes (end-point dot, high and low labels).
+  showExtremes: z.boolean().optional(),
 });
 export type TrendChartProps = z.infer<typeof TrendChartPropsSchema>;

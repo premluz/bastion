@@ -294,6 +294,8 @@ export function TrendChart({
   hidePeriodSelector,
   bleedHeight,
   quiet,
+  showExtremes,
+  extremesFormatter,
   activePeriod: controlledPeriod,
   onPeriodChange,
   airy,
@@ -306,6 +308,8 @@ export function TrendChart({
   // instead of ending on a clipped edge.
   airy?: boolean;
   hideXAxis?: boolean;
+  // Money formatting for the high/low labels, a function so it stays out of the scene-validated props.
+  extremesFormatter?: (value: number) => string;
 }) {
   const isControlled = controlledPeriod !== undefined && onPeriodChange !== undefined;
   const [internalPeriod, setInternalPeriod] = useState(periods.at(-1) ?? DEFAULT_PERIOD);
@@ -433,6 +437,8 @@ export function TrendChart({
             xTickFormatter={xTickFormatter}
             {...(airy ? { airy } : {})}
             {...(hideXAxis ? { hideXAxis } : {})}
+            {...(showExtremes ? { showExtremes } : {})}
+            {...(extremesFormatter ? { extremesFormatter } : {})}
           />
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { Text } from '@astryxdesign/core/Text';
+import styles from './TrendDelta.module.css';
 
 interface TrendDeltaProps {
   value: number;
@@ -22,15 +23,26 @@ interface TrendDeltaProps {
 // props went with it rather than staying as dead code). The dollar figure
 // survives only on Entity Detail's own AssetPriceHeader, which is a
 // separate component with the room for it.
+export type DeltaTone = 'up' | 'down' | 'flat';
+
+// Tone is decided on the value as displayed (two decimals): a +0.004 reads
+// "0.00%", so it must be neutral, not a gain (colour roles: sage = positive,
+// red-ochre = negative, neutral ink = no change).
+export function deltaTone(value: number): DeltaTone {
+  const rounded = Number(value.toFixed(2));
+  if (rounded === 0) return 'flat';
+  return rounded > 0 ? 'up' : 'down';
+}
+
 export function TrendDelta({ value }: TrendDeltaProps) {
-  const isUp = value >= 0;
-  const sign = value > 0 ? '+' : '';
-  const color = isUp ? 'var(--delta-up)' : 'var(--delta-down)';
+  const tone = deltaTone(value);
+  const sign = tone === 'up' ? '+' : '';
+  const text = tone === 'flat' ? (0).toFixed(2) : value.toFixed(2);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
-      <Text type="supporting" style={{ color }} hasTabularNumbers>
+    <div className={styles.root}>
+      <Text type="supporting" className={styles[tone]} hasTabularNumbers>
         {sign}
-        {value.toFixed(2)}%
+        {text}%
       </Text>
     </div>
   );

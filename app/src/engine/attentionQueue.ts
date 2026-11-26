@@ -35,7 +35,7 @@ export const ATTENTION_ITEMS: AttentionItem[] = [
     detail: '$190 needed for today’s repayment.', question: 'How would you like to cover this?', task: 'Topping up mortgage account', scenario: 'mortgage-top-up',
     options: [{ value: 'money', label: 'Transfer from Money' }, { value: 'investments', label: 'Transfer from investments' },
       { value: 'external', label: 'Use external account' }] },
-  { id: 'paul', kind: 'request', eyebrow: 'Payment request', title: 'Paul requested $50 for coffee.', detail: 'Sent today · via P2P',
+  { id: 'paul', kind: 'request', eyebrow: 'Payment request', title: 'Paul requested $50 for coffee.', action: 'Pay or decline', detail: 'Sent today · via P2P',
     question: 'How would you like to respond?', task: 'Paying Paul $50',
     options: [{ value: 'money', label: 'Pay from Money' }, { value: 'usdt', label: 'Pay from USDT' }, { value: 'decline', label: 'Decline' }] },
 ];

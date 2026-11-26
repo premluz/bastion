@@ -1,3 +1,14 @@
 .total { display: grid; gap: var(--space-4); }
 .label { display: flex; align-items: center; gap: var(--space-4); }
 .eye:not(#\#):not(#\#):not(#\#) { color: var(--ink-secondary); background: none; box-shadow: none; border-color: transparent; }
+/* Tap target of 44 px (a11y): the 28 px icon button keeps its look; an invisible box centred on it takes the taps. */
+.eye { position: relative; }
+.eye::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  width: var(--list-accessory-size);
+  height: var(--list-accessory-size);
+  transform: translate(-50%, -50%);
+}

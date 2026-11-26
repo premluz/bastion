@@ -16,6 +16,8 @@ INSET = 0.008
 SMOOTH_SHARE = 1 / 500
 # The window at each station spans the slit's height in the wide shots, so a station cannot land on its dim edge.
 SLIT_WINDOW_SHARE = 0.004
+# How far outside the cube's left edge the backdrop is read.
+BACKDROP_OFFSET_SHARE = 0.02
 SLIT_STATIONS = (0.06, 0.2, 0.35, 0.5, 0.65, 0.8, 0.94)
 _H = spec.HALF
 # Cube-local faces as (origin, edge u, edge v); the visible sides are the local -y (lit) and -x faces.
@@ -84,6 +86,19 @@ def _faces(scene, camera, display, lift):
             continue
         values = luma[mask]
         print(f'MEASURE {name}: brightest {values.max():.3f}  darkest {values.min():.3f}  mean {values.mean():.3f}')
+    _backdrop(scene, camera, luma)
+
+
+def _backdrop(scene, camera, luma):
+    """The background beside the dark side's outer edge, at three heights: what that face has to stand out from."""
+    levels = []
+    for height in (0.1, 0.2, 0.3):
+        x, y = _project(scene, camera, (-_H, _H, height), luma.shape)
+        column = int(x - luma.shape[1] * BACKDROP_OFFSET_SHARE)
+        if 0 <= column < luma.shape[1] and 0 <= int(y) < luma.shape[0]:
+            levels.append(f'{luma[int(y), column]:.3f}')
+    if levels:
+        print(f"MEASURE backdrop beside dark side: {'  '.join(levels)}")
 
 
 def _kelvin(rgb):
@@ -116,7 +131,7 @@ def _slit(scene, camera, display, linear):
 def geometry():
     """Read from the built meshes with the lid down, not from the spec they were built from."""
     lid, body = bpy.data.objects['lid'].data, bpy.data.objects['body'].data
-    linings = [bpy.data.objects[f'{name} lining'].data for name in ('lid', 'body')]
+    linings = [obj.data for obj in bpy.data.objects if obj.type == 'MESH' and obj.name.split()[0] in ('lid', 'body') and obj.name not in ('lid', 'body')]
     points = [vertex.co for mesh in (lid, body, *linings) for vertex in mesh.vertices]
     size = [max(p[axis] for p in points) - min(p[axis] for p in points) for axis in range(3)]
     on_face = lambda mesh: [v.co.z for v in mesh.vertices if max(abs(v.co.x), abs(v.co.y)) > spec.HALF - 1e-6]

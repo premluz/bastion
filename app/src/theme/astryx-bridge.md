@@ -679,6 +679,11 @@ the app never sets one), while `--color-background-inverted` resolves through `l
 `color-scheme`. Under Bastion's dark themes that made the surface white as well: blank toasts, including the prototype
 notice. Pinning the toast's scheme keeps surface and text on the same side in every theme.
 
+**Removed 2026-11-23.** The toast's text now follows the app's dark/light mode (measured: `rgb(23 23 23)` in dark,
+white in light), so the pin left the dark themes with dark text on the pinned dark surface, contrast 1.0. Without it
+Astryx's own inversion holds: a light toast with dark text on the dark themes (17.9), a dark toast with white text on
+the light ones.
+
 ## Liquid material (2026-11-06)
 
 `theme/material.liquid.css`, keyed on `:root[data-material='liquid']` beside Aura's `data-theme` (engine/appearance.ts

@@ -1,13 +1,8 @@
-/* The network chips scroll sideways in one row, reaching the screen's edges (the references' own). */
-.chips {
-  display: flex;
-  gap: var(--space-8);
-  margin-inline: calc(var(--shell-inset) * -1);
-  padding-inline: var(--shell-inset);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.chip:not(#\#):not(#\#):not(#\#) { flex: none; border-radius: var(--radius-full); }
+/* The network tabs are Explore's (LinkChips, ExploreComponents.module.css .tabs), scrolling sideways to the screen's
+   edges. That track cancels --page-inset and puts its first label on it; shifting this wrapper by the chip's own label
+   padding, with a local --page-inset that far past the flow's (FlowLayer .body, --flow-inset), lands the first pill on
+   the field's edge, as in Actions (ActionsFlow.module.css). */
+.networks { --page-inset: calc(var(--flow-inset) + var(--space-16)); padding-inline-start: var(--space-16); }
 
 .list { display: flex; flex-direction: column; }
 /* The shared list row (shell.css --list-row-*): rounded, so a pressed row is its own shape. */

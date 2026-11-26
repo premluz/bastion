@@ -88,7 +88,6 @@
 .root[open] .composerBody :global(.astryx-chat-composer > div) { view-transition-name: dock-bar; }
 .root[open] .composerBody :global(.astryx-chat-composer-input) { view-transition-name: dock-input-1; }
 .root[open] .composerBody [data-dock-item='mic'] { view-transition-name: dock-input-2; }
-.root[open] .composerBody [data-dock-item='voice'] { view-transition-name: dock-input-3; }
 .root[open] .composerBody :global(.astryx-chat-send-button) { view-transition-name: dock-input-4; }
 
 @keyframes composer-enter {

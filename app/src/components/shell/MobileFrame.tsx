@@ -118,7 +118,7 @@ export function MobileFrame(props: MobileFrameProps) {
   // The tabs dock (2026-11-14) floats the alert above itself (DockAlert); the page keeps only the list.
   const isTabsDock = isMonolithDock && props.dockVariant === 'tabs';
   const attentionSection = <AttentionSection queue={attention} onSuggestion={glow.ask} showQueue={!isTabsDock} showList={!isTabsDock}
-    onScenario={(item) => glow.askAlert(item.id)} hasRecent={props.homeContent === 'recent'} onOpenTransactions={state.openMoney} />;
+    onScenario={(item) => glow.askAlert(item.id)} hasRecent={props.homeContent === 'recent'} onOpenTransactions={state.openMoneyActivity} />;
   const composerScrollRef = useAutoScrollBottom();
   const conversationScrollRef = useAutoScrollBottom();
   return (
@@ -140,7 +140,7 @@ export function MobileFrame(props: MobileFrameProps) {
           {isHome ? (
             <main key="home" className={styles.page} aria-label="Home" tabIndex={0}>
               {isMonolithDock ? <CalmHomePage onSelectMoney={state.openMoney} onSelectInvestments={state.openInvestments} isReceding={glow.isOpen}
-                attention={attentionSection} variant={props.homeContent ?? 'insights'} hasTexture={isTabsDock} />
+                attention={attentionSection} variant={props.homeContent ?? 'insights'} hasTexture={isTabsDock && config.home.texture} />
                 : hasAgentPage ? <AgentHomePage onSelectMoney={state.openMoney} onSelectInvestments={state.openInvestments}
                 onSuggestion={isGlowHome ? glow.ask : agent.ask} isReceding={isAgentHome ? agent.isWorking : glow.isOpen} heroBleed={isGlowHome}
                 {...(isAttentionHome ? { attention: attentionSection } : {})} />
@@ -148,7 +148,7 @@ export function MobileFrame(props: MobileFrameProps) {
             </main>
           ) : state.activeTab === 'assets' ? (
             <main key="assets" className={styles.page} aria-label="Wallet" tabIndex={0} {...pageRecede}>
-              <MoneyPage tab={state.walletTab} onTabChange={state.setWalletTab} onCardOpen={state.openCard} showTabSwitch={!isGlowHome} hasTitle={isTabsDock} />
+              <MoneyPage tab={state.walletTab} onTabChange={state.setWalletTab} onCardOpen={state.openCard} showTabSwitch={!isGlowHome} hasTitle={isTabsDock} isActivityFocused={state.isActivityFocused} />
             </main>
           ) : state.activeTab === 'markets' ? (
             <main key="markets" className={styles.page} aria-label="Explore" tabIndex={0} onClick={explore.onClick} data-scene-page {...pageRecede}>

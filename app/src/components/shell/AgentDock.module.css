@@ -97,7 +97,8 @@
   flex-direction: column;
   justify-content: safe flex-end;
   gap: var(--shell-gap);
-  padding: var(--shell-header-height) var(--shell-inset) calc(var(--agent-dock-height) + var(--thread-reserve, 0px));
+  /* The pages' side guide, as GlowDock's thread (2026-11-24, design review). */
+  padding: var(--shell-header-height) var(--page-inset) calc(var(--agent-dock-height) + var(--thread-reserve, 0px));
   overflow-y: auto;
   overflow-wrap: anywhere;
   mask: var(--shell-transcript-mask);

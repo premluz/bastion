@@ -35,7 +35,9 @@
      selection / brand; sage = positive; red-ochre = risk; champagne-white =
      intelligence / agent presence. Since 2026-10-21 the accent is Signal orange FF8A29
      and the orb's light Glow FFC08A (see the palette note at the top). */
-  --accent-signal: oklch(.749 .173 54.1);
+  /* Copper, not signal orange (2026-11-24, design review: the button orange was brighter and more saturated than the cube's
+     lit seam, so the two read as different materials); supersedes the 2026-10-21 Signal orange for the interface. */
+  --accent-signal: oklch(.7 .125 52);
   --orb-liquid-blue: oklch(.8 .135 58);
   --orb-liquid-ice: oklch(.853 .1 61.5);
   --presence: oklch(.86 .045 70);
@@ -79,10 +81,11 @@
   --glass-fill: oklch(.215 .005 268 / .55);
   /* See-through (2026-10-21, direct feedback): under a third opaque so the page's warm
      glow reads through the blur in the nav, popover and cards. */
-  --glass-fill-clear: oklch(.215 .005 268 / .3);
+  /* Matte controls (2026-11-24, design review: the nav pill, plus and bell were glassy beside flat cards): the raised
+     surface, opaque, under a plain hairline; supersedes the see-through fill and the 2026-10-23 inner light. */
+  --glass-fill-clear: var(--surface-1);
   --glass-sheen: none;
-  /* A lighter rim than the hairline dividers, a touch brighter at the top. */
-  --glass-edge: linear-gradient(transparent, transparent);
+  --glass-edge: linear-gradient(var(--edge), var(--edge));
   /* Cards' rim as real border colours (top, sides, bottom), 2026-10-11: under a
      translucent fill a background-painted rim (--glass-edge) shows through the
      whole pane and greys it. */
@@ -91,7 +94,7 @@
   /* Inner light instead of borders (2026-10-23, direct feedback with a reference): controls get a
      bright 1px top line, darker 1px sides, a faint bottom reflection and a soft inner glow; cards
      a top highlight and a broad soft glow under their top edge. No visible stroke. */
-  --glass-shadow: inset -1px 0 1px oklch(0 0 0 / .2), inset 1px 0 1px oklch(0 0 0 / .2), inset 0 -1px 1px oklch(.951 .009 78.3 / .2), inset 0 1px 1px oklch(.951 .009 78.3 / .2), inset 0 -4px 4px oklch(.951 .009 78.3 / .04), inset 0 4px 4px oklch(.951 .009 78.3 / .04);
+  --glass-shadow: none;
   --card-light: inset 0 -1px 1px oklch(.951 .009 78.3 / .1), inset 0 1px 1px oklch(.951 .009 78.3 / .2), inset 0 -4px 4px oklch(.951 .009 78.3 / .08), inset 0 28px 40px oklch(.951 .009 78.3 / .08);
   --hero-image-wash: brightness(.6);
   /* The phone's backdrop (2026-10-30, Bastion Pastel's pastel field): the page colour here. */
@@ -120,9 +123,11 @@
   --halo-fill:
     radial-gradient(130% 85% at 50% 100%, oklch(.853 .1 61.5 / .2), oklch(.853 .1 61.5 / .1) 35%, oklch(.853 .1 61.5 / .04) 65%, transparent 100%),
     linear-gradient(to top, oklch(.8 .135 58 / .1), oklch(.8 .135 58 / .03) 40%, transparent 65%);
-  --shell-ambient:
-    radial-gradient(72% 84% at 100% 0%, oklch(.55 .12 54 / .09), transparent 72%),
-    radial-gradient(55% 68% at 0% 0%, oklch(.5 .02 268 / .05), transparent 72%);
+  /* One neutral base (2026-11-24, design review and Money brief): no coloured wash at the top, no diagonal sheen, only a
+     very faint warm tint at the very bottom. */
+  --shell-ambient: none;
+  --home-halo-strength: 1;
+  --home-halo-fill: radial-gradient(120% 60% at 50% 100%, oklch(.6 .06 54 / .06), transparent 80%);
   --shading-light: oklch(.951 .009 78.3 / .04);
   --shading-dark: oklch(0 0 0 / .18);
   --shadow-low: 0px 1px 1px oklch(0 0 0 / .16), 0px 1px 4px oklch(0 0 0 / .16);
@@ -131,7 +136,11 @@
   --spec-alpha: 0;
   --spec-radius: var(--spec-radius-lg);
   --surface-opacity: 1;
-  --canvas-backdrop: linear-gradient(155deg, oklch(.273 .006 271.2 / .16), transparent 38%);
+  --canvas-backdrop: none;
+  /* No green haze (2026-11-24, design review): green means "market up" on a figure, never a wash of light. */
+  --home-trend-glow-strength: 0;
+  --balance-card-glow: 0;
+  --dock-alert-due-tone: var(--ink-secondary);
   /* The glow's plasma adds light to the ambient glow behind it. */
   --glow-blend: screen;
   --approval-option-fill: var(--surface-2);
@@ -262,11 +271,12 @@
 :is([data-theme='bastion'], [data-theme='bastion-light']) [data-eyebrow]:not(#\#):not(#\#):not(#\#),
 :is([data-theme='bastion'], [data-theme='bastion-light']) [data-eyebrow] :is(span, a, button):not(#\#):not(#\#):not(#\#) {
   font-family: var(--font-inter);
-  font-size: var(--text-10);
+  /* 11 px in the secondary ink: 10 px muted measured ~3.9:1, under the 4.5:1 small-text minimum (a11y audit 2026-11-19). */
+  font-size: var(--text-11);
   font-weight: 400;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
 }
 
 /* The lit glass's top edge on a dark page (shell.css --emitter-*): a white line bright enough for light glass reads as a

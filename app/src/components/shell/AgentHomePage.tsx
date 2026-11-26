@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text } from '@astryxdesign/core/Text';
 import { resolveAssetsHomeSummary } from '../../engine/assetsHome';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { greetingFor, USER_FIRST_NAME } from './greeting';
 import { AssetsHomeHeader } from './AssetsHomeHeader';
 import { HomePromos } from './HomePromos';
@@ -26,6 +27,8 @@ export interface AgentHomePageProps {
 // home, but the coin list gives way to what the assistant suggests looking
 // at next. A suggestion is a request: it wakes the assistant on it.
 export function AgentHomePage({ onSelectMoney, onSelectInvestments, onSuggestion, isReceding = false, heroBleed = false, attention }: AgentHomePageProps) {
+  // Follows the ledger: the engine reads it non-reactively, so a Confirm re-renders this only through the subscription.
+  useLedgerStore((state) => state.ledger);
   const summary = resolveAssetsHomeSummary();
   return (
     <div className={`${homeStyles.root} ${styles.root}`} data-receding={isReceding ? '' : undefined} data-hero={heroBleed ? '' : undefined}

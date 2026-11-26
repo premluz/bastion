@@ -22,6 +22,14 @@
   align-items: center;
   border: 0;
   box-shadow: none;
+  position: relative;
+}
+/* Tap target of 44 px (a11y): the 32 px link's hit area grows by an invisible box; the heading's margin below keeps it off the content. */
+.heading .headingLink::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((var(--space-32) - var(--list-accessory-size)) / 2);
 }
 .heading .headingLink:not(#\#):not(#\#):not(#\#) { gap: var(--heading-chevron-gap, var(--space-8)); }
 .heading .headingLink :is(span, svg):not(#\#):not(#\#):not(#\#) { align-self: center; }
@@ -38,6 +46,7 @@
 .name { display: flex; align-items: center; gap: var(--space-4); min-width: 0; max-width: 100%; }
 .name > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge { font-size: var(--text-12); color: var(--ink-secondary); background: var(--surface-3); border-radius: var(--radius-8); padding: var(--space-2) var(--space-4); white-space: nowrap; }
+.badgeRisk { color: var(--delta-down); background: var(--delta-down-bg); }
 .row { width: 100%; min-width: 0; }
 /* Hover takes the shape of the Money and Investments recent-activity rows (ActivityGroups.module.css). */
 .row:not(#\#):not(#\#):not(#\#) {
@@ -100,7 +109,7 @@
   text-decoration: none;
 }
 .chipWrap[aria-current='page'] .chip { background: var(--tab-active-fill); color: var(--tab-active-ink); }
-/* Hover: the main nav's (shell.css --tab-hover-ink, --press-hover-scale). */
+/* Hover: the main nav's (shell.css --tab-hover-ink, shell-layout.css --press-hover-scale). */
 .chip { transition: scale var(--press-release-duration) var(--press-release-ease), color var(--motion-enter-duration) var(--motion-enter-ease); }
 @media (hover: hover) {
   .chipWrap:not([aria-current='page']) .chip:hover { color: var(--tab-hover-ink); scale: var(--press-hover-scale); }

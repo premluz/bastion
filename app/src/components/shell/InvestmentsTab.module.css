@@ -30,3 +30,10 @@
   /* Room before the category tabs (2026-10-12, direct feedback), on top of the page's own gap. */
   margin-block-end: var(--space-24);
 }
+
+/* The chart bleeds out by the pane's inset on its bottom and sides, which pulled the selector up over the line: this slot
+   cancels that and sets the selector back on the page's own side margins, in normal flow beneath the chart. */
+.timelineSlot {
+  margin-block-start: var(--pane-inset, 0px);
+  padding-inline: var(--pane-inset, 0px);
+}

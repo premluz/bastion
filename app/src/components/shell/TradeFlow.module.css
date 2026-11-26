@@ -22,7 +22,8 @@
   flex-direction: column;
   gap: var(--space-8);
   /* Tighter on a short screen, so both cards stay whole above the keypad. */
-  padding: clamp(var(--space-8), 1.6dvh, var(--space-16)) var(--space-24);
+  margin-inline: var(--page-pane-outset);
+  padding: clamp(var(--space-8), 1.6dvh, var(--space-16)) var(--shell-pane-inset);
   border-radius: var(--list-card-radius);
   border: var(--shell-edge-width) solid var(--card-rim);
   background: var(--list-card-fill-raised);

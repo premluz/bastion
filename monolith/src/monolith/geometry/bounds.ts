@@ -10,6 +10,8 @@ export interface BoundSpec {
   readonly mode: 'cut' | 'free';
   /** Free bounds only: how far, in cut widths, the cell reaches past `d`. */
   readonly reach: number;
+  /** Cut bounds only: this slot's width as a share of the cut width, so a secondary slot can run finer. */
+  readonly gauge: number;
 }
 
 const AXES: Record<'x' | 'y' | 'z', Vec3> = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
@@ -25,16 +27,16 @@ function flip(spec: { n: Vec3; d: number }): { n: Vec3; d: number } {
 }
 
 /** The piece sits on the low side of the cut plane dot(dir, p) = d. */
-export const below = (dir: Direction, d: number): BoundSpec => ({ ...unit(dir, d), mode: 'cut', reach: 0 });
+export const below = (dir: Direction, d: number, gauge = 1): BoundSpec => ({ ...unit(dir, d), mode: 'cut', reach: 0, gauge });
 /** The piece sits on the high side of the cut plane dot(dir, p) = d. */
-export const above = (dir: Direction, d: number): BoundSpec => ({ ...flip(unit(dir, d)), mode: 'cut', reach: 0 });
+export const above = (dir: Direction, d: number, gauge = 1): BoundSpec => ({ ...flip(unit(dir, d)), mode: 'cut', reach: 0, gauge });
 /** Internal seam: the cell ends at dot(dir, p) <= d (+ reach cut widths). */
-export const lo = (dir: Direction, d: number, reach = 0): BoundSpec => ({ ...unit(dir, d), mode: 'free', reach });
+export const lo = (dir: Direction, d: number, reach = 0): BoundSpec => ({ ...unit(dir, d), mode: 'free', reach, gauge: 1 });
 /** Internal seam: the cell starts at dot(dir, p) >= d (− reach cut widths). */
-export const hi = (dir: Direction, d: number, reach = 0): BoundSpec => ({ ...flip(unit(dir, d)), mode: 'free', reach });
+export const hi = (dir: Direction, d: number, reach = 0): BoundSpec => ({ ...flip(unit(dir, d)), mode: 'free', reach, gauge: 1 });
 
 export function resolveBound(spec: BoundSpec, cutWidth: number): BoundPlane {
-  const shift = spec.mode === 'cut' ? -cutWidth / 2 : spec.reach * cutWidth;
+  const shift = spec.mode === 'cut' ? (-cutWidth * spec.gauge) / 2 : spec.reach * cutWidth;
   return { n: spec.n, d: spec.d + shift, kind: spec.mode };
 }
 

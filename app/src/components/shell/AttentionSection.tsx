@@ -4,7 +4,7 @@ import { CaughtUpCard } from './CaughtUpCard';
 import { PromoCarousel } from './PromoCarousel';
 import { SuggestionList } from './SuggestionList';
 import { RecentTransactions } from './RecentTransactions';
-import { MONEY_HISTORY } from './moneyHistoryData';
+import { useMoney } from './useMoney';
 import { PULSE_ITEMS } from '../../engine/attentionQueue';
 import { config } from '../../config';
 import { preloadScenarioNodes } from '../../registry/registry';
@@ -38,6 +38,7 @@ export interface AttentionSectionProps {
 }
 
 export function AttentionSection({ queue, onSuggestion, onScenario, hasRecent = false, onOpenTransactions, showQueue = true, showList = true }: AttentionSectionProps) {
+  const { history } = useMoney();
   // Every card opens a sheet of choices (the question card) or a scenario in the assistant; loaded now, they are in the
   // first frame, so the sheet opens at its final height and the card travels to where the conversation really starts,
   // instead of both jumping when the code arrives (2026-10-26 and 2026-10-31, direct feedback).
@@ -57,7 +58,7 @@ export function AttentionSection({ queue, onSuggestion, onScenario, hasRecent = 
       {/* Insights (2026-10-31, direct feedback): the plain list, no pane — the same rows as the assistant's landing — every row tappable. */}
       {showList && <div className={styles.pulse}>
         <div data-recede-step="1">
-          {hasRecent ? <RecentTransactions entries={MONEY_HISTORY.slice(0, RECENT_COUNT)} onOpen={onOpenTransactions} />
+          {hasRecent ? <RecentTransactions entries={history.slice(0, RECENT_COUNT)} onOpen={onOpenTransactions} />
             : <SuggestionList items={PULSE_ITEMS} warnings={warnings} onSuggestion={onSuggestion} />}
         </div>
       </div>}

@@ -1,0 +1,5 @@
+/* The search field with its Paste pill beside it; the field takes the width the pill leaves. */
+.field { display: flex; align-items: center; gap: var(--space-8); }
+.input { flex: 1; min-width: 0; }
+/* As tall as the field beside it (SearchFlow.module.css .field, the app's one search field). */
+.paste:not(#\#):not(#\#):not(#\#) { flex: none; min-height: var(--dock-context-button-size); border-radius: var(--radius-full); }

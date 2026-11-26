@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { ShieldCheckIcon } from '@heroicons/react/24/outline';
 import styles from './VirtualCardPlaceholder.module.css';
 
+// `image` is still accepted so CardDetailPage/CardDeck call sites compile, but the art is CSS-drawn and the photo is no longer rendered.
 export interface VirtualCardPlaceholderProps { lastFourDigits: string; image?: string }
 
 // Placeholder card art (2026-09-15, direct feedback: "Card asset will
@@ -12,12 +13,9 @@ export interface VirtualCardPlaceholderProps { lastFourDigits: string; image?: s
 // "VISA" is set as plain text rather than a fabricated network logo. All
 // of this is meant to be swapped for real art/logos once provided; no
 // numbers here are real card data.
-// With `image` (2026-10-06, real card photos) the art is a full-bleed <img>
-// under the same brand/digits overlay; the gradient remains the fallback.
-export function VirtualCardPlaceholder({ lastFourDigits, image }: VirtualCardPlaceholderProps) {
+export function VirtualCardPlaceholder({ lastFourDigits }: VirtualCardPlaceholderProps) {
   return (
     <div className={styles.root}>
-      {image && <img className={styles.art} src={image} alt="" />}
       <div className={styles.content}>
         <div className={styles.design}>
           <div className={styles.topRow}>

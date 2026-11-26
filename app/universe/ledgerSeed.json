@@ -1,0 +1,52 @@
+{
+  "cashCents": 102411,
+  "mortgageCents": 105000,
+  "historyDays": 90,
+  "randomSeed": 20261120,
+  "recent": [
+    { "daysAgo": 0, "time": "09:12", "kind": "deposit", "title": "Deposited", "detail": "Transak", "status": "confirmed", "moneyCents": 100000, "legs": [], "category": "other" },
+    { "daysAgo": 1, "time": "19:45", "kind": "sent", "title": "To Ana Lim", "detail": "Have fun", "status": "pending", "moneyCents": -200, "legs": [], "counterparty": { "name": "Ana Lim", "contactId": "ana" } },
+    { "daysAgo": 1, "time": "13:58", "kind": "sent", "title": "To Dane Twelly", "detail": "Have fun", "status": "pending", "moneyCents": -50, "legs": [], "counterparty": { "name": "Dane Twelly", "contactId": "dane" } },
+    { "daysAgo": 1, "time": "09:20", "kind": "card", "title": "Club Rainbow", "detail": "Singapore", "status": "confirmed", "moneyCents": -100, "legs": [], "counterparty": { "name": "Club Rainbow", "logo": "/logos/logoipsum-381.svg" }, "category": "entertainment" },
+    { "daysAgo": 2, "time": "17:05", "kind": "card", "title": "NTUC FairPrice", "detail": "Groceries", "status": "confirmed", "moneyCents": -4620, "legs": [], "counterparty": { "name": "NTUC FairPrice", "logo": "/logos/logoipsum-374.svg" }, "category": "groceries" },
+    { "daysAgo": 2, "time": "08:30", "kind": "card", "title": "Singapore Airlines", "detail": "Travel", "status": "confirmed", "moneyCents": -31240, "legs": [], "counterparty": { "name": "Singapore Airlines", "logo": "/logos/logoipsum-394.svg" }, "category": "travel" },
+    { "daysAgo": 3, "time": "14:15", "kind": "received", "title": "From Priya Nair", "detail": "Rent split", "status": "confirmed", "moneyCents": 42500, "legs": [], "counterparty": { "name": "Priya Nair", "contactId": "priya" } },
+    { "daysAgo": 4, "time": "20:00", "kind": "card", "title": "Zara", "detail": "Shopping", "status": "confirmed", "moneyCents": -8990, "legs": [], "counterparty": { "name": "Zara", "logo": "/logos/logoipsum-396.svg" }, "category": "shopping" }
+  ],
+  "recurring": [
+    { "kind": "received", "name": "Northwind Labs", "detail": "Salary", "dayOfMonth": 25, "amountCents": 420000, "category": "other", "logo": "/logos/logoipsum-11.svg" },
+    { "kind": "bill", "name": "Harbour Lettings", "detail": "Rent", "dayOfMonth": 1, "amountCents": -145000, "contactId": "landlord" },
+    { "kind": "bill", "name": "Pulse Gym", "detail": "Membership", "dayOfMonth": 2, "amountCents": -5900, "contactId": "gym" },
+    { "kind": "buy", "name": "Bought ETH", "detail": "Recurring buy", "dayOfMonth": 3, "amountCents": -10000, "asset": { "assetId": "eth", "symbol": "ETH", "priceUsd": 3150 } },
+    { "kind": "bill", "name": "Mobile plan", "detail": "Phone", "dayOfMonth": 5, "amountCents": -3500, "contactId": "mobile" },
+    { "kind": "card", "name": "Streamly", "detail": "Subscription", "dayOfMonth": 8, "amountCents": -1599, "category": "entertainment", "logo": "/logos/logoipsum-23.svg" },
+    { "kind": "bill", "name": "Fibrelink", "detail": "Broadband", "dayOfMonth": 9, "amountCents": -4500, "contactId": "broadband" },
+    { "kind": "bill", "name": "City Power", "detail": "Electricity", "dayOfMonth": 12, "amountCents": -7200, "variance": 0.25, "contactId": "power" },
+    { "kind": "bill", "name": "Council tax", "detail": "Local tax", "dayOfMonth": 15, "amountCents": -12800, "contactId": "council" },
+    { "kind": "bill", "name": "Clearwater", "detail": "Water", "dayOfMonth": 18, "amountCents": -3100, "variance": 0.2, "contactId": "water" },
+    { "kind": "card", "name": "Cloudbox", "detail": "Storage plan", "dayOfMonth": 19, "amountCents": -299, "category": "other", "logo": "/logos/logoipsum-357.svg" },
+    { "kind": "bill", "name": "Shieldwell", "detail": "Home insurance", "dayOfMonth": 20, "amountCents": -2650, "contactId": "insurance" }
+  ],
+  "merchants": [
+    { "name": "Greenleaf Market", "detail": "Groceries", "category": "groceries", "logo": "/logos/logoipsum-359.svg", "perWeek": 1.5, "minCents": 1800, "maxCents": 9500 },
+    { "name": "NTUC FairPrice", "detail": "Groceries", "category": "groceries", "logo": "/logos/logoipsum-374.svg", "perWeek": 0.8, "minCents": 1200, "maxCents": 6000 },
+    { "name": "Corner Grind", "detail": "Coffee", "category": "entertainment", "logo": "/logos/logoipsum-365.svg", "perWeek": 3, "minCents": 450, "maxCents": 900 },
+    { "name": "Noodle House", "detail": "Dining", "category": "entertainment", "logo": "/logos/logoipsum-368.svg", "perWeek": 1, "minCents": 1400, "maxCents": 3800 },
+    { "name": "Pasta Fresca", "detail": "Dining", "category": "entertainment", "logo": "/logos/logoipsum-370.svg", "perWeek": 0.5, "minCents": 3500, "maxCents": 9000 },
+    { "name": "Metro Transit", "detail": "Transport", "category": "travel", "logo": "/logos/logoipsum-376.svg", "perWeek": 2, "minCents": 180, "maxCents": 450 },
+    { "name": "Northline Taxi", "detail": "Transport", "category": "travel", "logo": "/logos/logoipsum-383.svg", "perWeek": 0.6, "minCents": 1100, "maxCents": 3200 },
+    { "name": "Atlas Outfitters", "detail": "Shopping", "category": "shopping", "logo": "/logos/logoipsum-386.svg", "perWeek": 0.3, "minCents": 2900, "maxCents": 14000 },
+    { "name": "Zara", "detail": "Shopping", "category": "shopping", "logo": "/logos/logoipsum-396.svg", "perWeek": 0.2, "minCents": 3900, "maxCents": 12000 },
+    { "name": "Harbor Books", "detail": "Shopping", "category": "shopping", "logo": "/logos/logoipsum-407.svg", "perWeek": 0.3, "minCents": 1200, "maxCents": 4500 },
+    { "name": "Lumen Cinema", "detail": "Entertainment", "category": "entertainment", "logo": "/logos/logoipsum-411.svg", "perWeek": 0.3, "minCents": 1400, "maxCents": 3200 },
+    { "name": "Club Rainbow", "detail": "Singapore", "category": "entertainment", "logo": "/logos/logoipsum-381.svg", "perWeek": 0.2, "minCents": 100, "maxCents": 1500 },
+    { "name": "Wellpoint Pharmacy", "detail": "Health", "category": "other", "logo": "/logos/logoipsum-413.svg", "perWeek": 0.4, "minCents": 600, "maxCents": 3500 },
+    { "name": "Singapore Airlines", "detail": "Travel", "category": "travel", "logo": "/logos/logoipsum-394.svg", "perWeek": 0.04, "minCents": 18000, "maxCents": 62000 },
+    { "name": "Bayview Hotels", "detail": "Travel", "category": "travel", "logo": "/logos/logoipsum-417.svg", "perWeek": 0.05, "minCents": 14000, "maxCents": 38000 }
+  ],
+  "peerToPeer": {
+    "sentPerWeek": 0.8, "receivedPerWeek": 0.4, "minCents": 500, "maxCents": 9000,
+    "notes": ["Dinner", "Coffee", "Drinks", "Taxi share", "Groceries", "Concert tickets", "Birthday gift", "Brunch", "Movie night", "Thanks!"]
+  },
+  "topUps": { "perWeek": 0.15, "name": "Transak", "minCents": 20000, "maxCents": 100000 }
+}

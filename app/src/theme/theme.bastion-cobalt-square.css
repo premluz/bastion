@@ -8,7 +8,27 @@
   /* Cards: a fixed, smaller corner instead of Aura's concentric icon-plus-padding one. Rows and inner panes that derive
      from it (card radius less the inset) follow. */
   --list-card-radius: calc(var(--radius-12) + var(--radius-4));
+  /* Matte cards: solid surface-1, no glass blur or inner highlight, hairline edge, no green/red corner glow. */
+  --list-card-fill-raised: var(--surface-1);
+  --list-card-fill-clear: var(--surface-1);
+  --list-card-backdrop: none;
+  --card-light: none;
+  --card-rim: var(--edge);
+  --balance-card-glow: 0;
+  /* One side margin (~24px) for panels and dock, reduced card inner padding to match, and modest equal top/bottom padding. */
+  --dock-edge-inset: var(--space-24);
+  --balance-card-padding: var(--space-16);
+  /* The page guides (shell.css --page-pane-edge / --page-inset) from that margin and padding, so every screen keeps the
+     home's 24 / 41 px lines, not only the home (2026-11-20, spacing pass). */
+  --page-pane-edge: var(--space-24);
+  --shell-pane-inset: var(--space-16);
+  --balance-card-min-height: 0;
   /* The navigation: the round nav buttons, the Home/Explore pill and the + share one corner with the cards. */
   --nav-button-radius: var(--list-card-radius);
   --pill-radius: var(--nav-button-radius);
+}
+
+:root:root[data-theme='bastion-cobalt-square'] [data-home-content='recent'] {
+  --calm-card-edge: var(--space-24);
+  --calm-flush-inset: calc(var(--space-24) + var(--space-16) + var(--shell-edge-width));
 }

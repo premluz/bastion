@@ -18,8 +18,13 @@ import './theme/theme.bastion-pastel.css';
 import './theme/theme.bastion-cobalt.css';
 import './theme/theme.bastion-cobalt-light.css';
 import './theme/theme.bastion-cobalt-square.css';
+import './theme/theme.bastion-aura-square.css';
+import './theme/theme.bastion-aura-steady.css';
 import './theme/aura.css';
 import './theme/shell.css';
+import './theme/shell-layout.css';
+import './theme/shell-deck.css';
+import './theme/shell-motion.css';
 import './theme/material.liquid.css';
 import { MobileFrame } from './components/shell/MobileFrame';
 import { startAppearance } from './engine/stores/appearanceStore';
@@ -31,9 +36,9 @@ import { startSubtleCents } from './engine/stores/subtleCentsStore';
 // (CLAUDE.md §2.1). Theme is set statically on <html> in index.html
 // (data-theme="bastion"); every other registered theme stays loaded so a
 // theme switch remains a pure attribute change.
-// The deployed app opens on the attention home with the Bastion monolith, the recent transactions and the stack menu,
-// matching Shell/MobileFrame's AttentionHomeMonolithRecentStackMenu story (2026-11-07, direct request); the assets home
-// stays available as MobileFrame's default for Storybook.
+// The deployed app opens on the tabs home: the attention home with the Bastion monolith and Home/Explore on the dock's
+// pill, matching Shell/MobileFrame's TabsHome story (2026-11-19, direct request; supersedes the stack-menu home of
+// 2026-11-07, which stays as the AttentionHomeMonolithRecentStackMenu story). The assets home stays MobileFrame's default.
 startAppearance();
 startTooltips();
 startSafeAreaPadding();
@@ -42,6 +47,6 @@ const root = document.getElementById('root');
 if (!root) throw new Error('index.html is missing its #root mount point.');
 createRoot(root).render(
   <StrictMode>
-    <MobileFrame homeVariant="attention" orbVariant="monolith" homeContent="recent" menuVariant="stack" />
+    <MobileFrame homeVariant="attention" orbVariant="monolith" homeContent="recent" menuVariant="stack" dockVariant="tabs" />
   </StrictMode>,
 );

@@ -1,13 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { backfillForDisplay, densifyForDisplay, resolveAssetsHomeSummary, resolveInvestmentsSeries } from '../../engine/assetsHome';
+import { resolveAssetsHomeSummary, resolveInvestmentsSeries } from '../../engine/assetsHome';
+import { backfillForDisplay, densifyForDisplay } from '../../engine/assetDisplaySeries';
 import { homeAccounts } from '../../engine/homeAccounts';
-import { afterOutflow, useBalanceStore } from '../../engine/stores/balanceStore';
+import { useBalanceStore } from '../../engine/stores/balanceStore';
 import { BalanceTotal } from './BalanceTotal';
 import { BalanceCategoryCard } from './BalanceCategoryCard';
 import { HomePromos } from './HomePromos';
 import { PageDots } from './PageDots';
+import { EARNING_RATE_PERIOD_LABEL, INVESTMENTS_PERIOD_LABELS } from './periodLabels';
 import { TotalTrend } from './TotalTrend';
 import { MONEY_PLACEHOLDER } from './moneySummary';
+import { useMoney } from './useMoney';
 import agentStyles from './AgentHomePage.module.css';
 import styles from './CalmHomePage.module.css';
 
@@ -41,12 +44,13 @@ export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, a
   // After a transfer (2026-11-09, direct request), the Money balance and the total roll down by what was sent, where the user
   // sees it: behind the assistant the home keeps the figures it last showed, and they roll as it comes back (MoneyText rolls a
   // changed figure); a home that lands fresh turns its reels from those figures instead of counting up to the new ones.
-  const outflowCents = useBalanceStore((state) => state.outflowCents);
-  const shownOutflowCents = useBalanceStore((state) => state.shownOutflowCents);
+  // The balance is the ledger's (2026-11-20), so any journey that moved money moves these figures too.
+  const money = useMoney().total;
+  const shownMoney = useBalanceStore((state) => state.shownMoney) ?? money;
   const markShown = useBalanceStore((state) => state.markShown);
-  useEffect(() => { if (!isReceding) markShown(); }, [isReceding, outflowCents, markShown]);
-  const accounts = homeAccounts(afterOutflow(MONEY_PLACEHOLDER.value, isReceding ? shownOutflowCents : outflowCents), summary.totalValue);
-  const shown = outflowCents === shownOutflowCents ? null : homeAccounts(afterOutflow(MONEY_PLACEHOLDER.value, shownOutflowCents), summary.totalValue);
+  useEffect(() => { if (!isReceding) markShown(money); }, [isReceding, money, markShown]);
+  const accounts = homeAccounts(isReceding ? shownMoney : money, summary.totalValue);
+  const shown = money === shownMoney ? null : homeAccounts(shownMoney, summary.totalValue);
   const [isHidden, setIsHidden] = useState(false);
   const totalProps = { label: 'Total assets', value: accounts.total, isHidden, onToggleHidden: () => setIsHidden((value) => !value), level: 2,
     countFrom: shown?.total } as const;
@@ -59,9 +63,9 @@ export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, a
         <div className={styles.trend}><TotalTrend values={trendSeries().map((point) => point.price + accounts.money)} isUp={summary.changeAbs >= 0} /></div>
       </div> : <BalanceTotal {...totalProps} recedeStep="6" />}
       <div className={styles.accounts} data-recede-step="5">
-        <BalanceCategoryCard label="Money" value={accounts.money} changeAbs={MONEY_PLACEHOLDER.earnedAbs} changePercent={MONEY_PLACEHOLDER.earningRate}
+        <BalanceCategoryCard label="Money" value={accounts.money} changePercent={MONEY_PLACEHOLDER.earningRate} periodLabel={EARNING_RATE_PERIOD_LABEL}
           glow isMasked={isHidden} hasChevron={variant === 'recent'} isRoomy={hasTexture} countFrom={shown?.money} onClick={onSelectMoney} />
-        <BalanceCategoryCard label="Investments" value={accounts.investments} changeAbs={summary.changeAbs} changePercent={summary.changePercent}
+        <BalanceCategoryCard label="Investments" value={accounts.investments} changeAbs={summary.changeAbs} changePercent={summary.changePercent} periodLabel={INVESTMENTS_PERIOD_LABELS['7D']}
           glow isMasked={isHidden} hasChevron={variant === 'recent'} isRoomy={hasTexture} onClick={onSelectInvestments} />
       </div>
       {hasTexture && <div className={styles.dots} data-recede-step="4"><PageDots count={CARD_PAGES} activeIndex={0} /></div>}

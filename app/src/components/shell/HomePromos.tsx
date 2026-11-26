@@ -24,7 +24,7 @@ const PROMOS: readonly Promo[] = [
   { id: 'idle-cash', title: 'Put your idle cash to work at 6.4%',
     bleed: { image: '/images/card02.jpg', cta: 'Learn more', eyebrow: 'Earn' } },
   { id: 'lounge', title: 'Free premium lounge at airports', icon: '🎁',
-    bleed: { image: '/images/card03.jpg', cta: 'See perks', eyebrow: 'Perks' } },
+    bleed: { image: '/images/card031.jpg', cta: 'See perks', eyebrow: 'Perks' } },
 ];
 
 // Shared by both homes (2026-10-09). `card` is the framed one-at-a-time card

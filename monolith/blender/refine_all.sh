@@ -2,7 +2,7 @@
 # Renders the five refine stills and the two scene files into the folder given as the argument, with their MEASURE lines.
 set -eu
 OUT="${1:?usage: refine_all.sh <output folder>}"
-VERSION="${2:-v04}"
+VERSION="${2:-v05}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
 # The brief's small size: the closed wide still, scaled so its longer side is this many pixels.

@@ -7,11 +7,13 @@ import { useTooltipsStore } from '../../engine/stores/tooltipsStore';
 import { useSafeAreaPaddingStore } from '../../engine/stores/safeAreaPaddingStore';
 import { useSubtleCentsStore } from '../../engine/stores/subtleCentsStore';
 import { useAppearanceStore } from '../../engine/stores/appearanceStore';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { PALETTES, PALETTE_LABELS, isPalette } from '../../engine/appearance';
 import type { HistoryEntry } from '../../contracts/props/history-item';
 import type { AccountScreen, PreviewAccount } from './accountTypes';
 import { formatHistoryAmount } from './accountHistory';
 import { InstallAppRow } from './InstallAppRow';
+import { notifyShell } from './PrototypeNotice';
 import styles from './AccountPages.module.css';
 
 const copy: Partial<Record<AccountScreen, [string, string]>> = {
@@ -30,6 +32,7 @@ export function AccountInfoPage({ screen, account, entry, update }: {
   const safeAreaPadding = useSafeAreaPaddingStore();
   const subtleCents = useSubtleCentsStore();
   const appearance = useAppearanceStore();
+  const resetLedger = useLedgerStore((state) => state.reset);
   return <div className={styles.body}>
     {screen === 'addresses' && <><Text color="secondary">Demo addresses for {account.name}</Text>
       <Item className={styles.row} label="Ethereum" description="0x7c0e…afd3" />
@@ -52,6 +55,9 @@ export function AccountInfoPage({ screen, account, entry, update }: {
       <Switch label="Safe area padding" description="Keep content clear of the status bar, Dynamic Island, and home indicator."
         value={safeAreaPadding.enabled} onChange={safeAreaPadding.setEnabled} />
       <InstallAppRow />
+      {/* The simulation carries on between launches (2026-11-20); this puts balances, holdings and activity back to the seed. */}
+      <Item className={styles.row} label="Reset demo data" description="Put balances, holdings and activity back to the start."
+        onClick={() => { resetLedger(); notifyShell('Demo data reset.'); }} />
     </>}
     {screen === 'transaction' && entry && <>
       <Text type="display-1">{formatHistoryAmount(entry) || entry.title}</Text>

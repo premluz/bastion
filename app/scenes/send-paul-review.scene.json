@@ -44,7 +44,7 @@
         "id": "send-acknowledgement",
         "type": "text-block",
         "props": {
-          "text": "Got it, I have everything I need."
+          "text": "I have everything I need."
         }
       },
       {

@@ -3,7 +3,8 @@ EDGE = 0.4
 HALF = EDGE / 2
 TURN_DEGREES = 45.0  # the local (-x, -y) corner faces the camera
 
-BEVEL = 0.0004
+# Wide enough to hold a rim highlight: at 0.4 mm it was under a pixel in the wide shots.
+BEVEL = 0.001
 LIP_CHAMFER = 0.001
 # The copper lining starts this far in from the outer faces; the lips in front of it are black.
 COPPER_SETBACK = 0.0015
@@ -29,21 +30,31 @@ PLUG_CLEARANCE = 0.00005
 # No sight line under 45 degrees reaches the bed.
 CHANNEL_WIDTH = 0.004
 CHANNEL_DEPTH = 0.009
+# A second strip, low on the channel's wall under the plug: it fills the cove from deeper down, so the slit glows
+# from within on top of what the copper reflects. Like the bed, nothing under 45 degrees sees it.
+SLIT_STRIP_HEIGHT = 0.003
 # From the slit's back wall to the first terrace: v03's land plus the channel that used to lie here.
 CHANNEL_LAND = 0.007
 
 TERRACES = 5
 TERRACE_STEP = 0.001
 TERRACE_RATIO = 0.8
-# Width of the chamfer's face; it is cut at 45 degrees.
+# Width of the chamfer's face. The face is crowned into a quarter round: a flat 45 degree face shows a low camera
+# only what is straight above it, the black underside; a round always has a line that mirrors the strip.
 TERRACE_CHAMFER = 0.0008
-TERRACE_CHAMFER_LEG = TERRACE_CHAMFER / 2 ** 0.5
+TERRACE_CHAMFER_RADIUS = TERRACE_CHAMFER * 2 / 3.141592653589793
+TERRACE_CHAMFER_SEGMENTS = 8
 TERRACE_OUTER = HALF - SLIT_DEPTH - CHANNEL_LAND
 
-# The well's floor is the emitter. At this depth no camera within 14 degrees of level sees it across the mouth.
-WELL_DEPTH = 0.032
-WELL_LIP = 0.0015
-WELL_UNDERCUT = 0.006
+# The interior's one light: a strip on the inner face of a rail under the lid's plug. Closed, the rail sits in a
+# narrow channel in the land; lifted, it rises with the lid and its light crosses the cube level or falling, straight
+# onto the step edges that face it. A strip fixed in the channel can only throw light upward, and the black underside
+# returns almost none of it. No camera above the gap can see the rail's inner face.
+INTERIOR_CHANNEL_FROM_TERRACE = 0.0025
+INTERIOR_CHANNEL_WIDTH = 0.002
+INTERIOR_CHANNEL_DEPTH = 0.002
+RAIL_CLEARANCE = 0.0005
+RAIL_HEIGHT = 0.001
 
 # Index marks sit on the second terrace, against its inner edge, where they can be seen under the lifted lid.
 TICK_TERRACE = 2
@@ -58,7 +69,7 @@ TICK_END_MARGIN = 0.002
 
 
 def terrace_radius(index):
-    """Outer half-extent of step `index`; index TERRACES is the mouth of the well."""
+    """Outer half-extent of step `index`, counted from 0 at the land."""
     return TERRACE_OUTER * TERRACE_RATIO ** index
 
 

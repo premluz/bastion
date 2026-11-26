@@ -1,15 +1,21 @@
-.body { display: flex; flex-direction: column; gap: var(--account-section-gap); padding: var(--shell-inset); }
-.options { display: flex; flex-direction: column; gap: var(--shell-gap); padding: var(--shell-inset); }
+.body { display: flex; flex-direction: column; gap: var(--account-section-gap); padding: var(--shell-inset) var(--page-inset); }
+.options { display: flex; flex-direction: column; gap: var(--shell-gap); padding: var(--shell-inset) var(--page-inset); }
+/* The theme switcher's track is a filled surface: on the outer guide with the panes, which also gives its five labels
+   the width they need (2026-11-20). */
+.body > :global(.astryx-segmented-control) { margin-inline: var(--page-pane-outset); }
 .group, .rows { display: flex; flex-direction: column; gap: var(--shell-label-gap); }
 .row:global(.astryx-item), .card {
   background: var(--surface-2);
   border-radius: var(--shell-radius);
   padding: var(--account-row-inset);
   min-height: var(--shell-control-size);
+  /* On the page's outer guide, its text back on the inner one (shell.css --page-pane-outset; no edge on these). */
+  margin-inline: var(--page-pane-outset);
+  padding-inline: calc(var(--page-inset) - var(--page-pane-edge));
 }
 .card { display: flex; flex-direction: column; gap: var(--shell-gap); }
-.accountRow { display: flex; align-items: center; gap: var(--shell-label-gap); background: var(--surface-2); border-radius: var(--shell-radius); padding: var(--shell-label-gap); }
-.selectAccount:global(.astryx-button) { flex: 1; min-width: 0; justify-content: flex-start; min-height: var(--shell-control-size); }
+.accountRow { display: flex; align-items: center; gap: var(--shell-label-gap); background: var(--surface-2); border-radius: var(--shell-radius); padding: var(--shell-label-gap); margin-inline: var(--page-pane-outset); }
+.selectAccount:global(.astryx-button) { flex: 1; min-width: 0; justify-content: flex-start; min-height: var(--shell-control-size); padding-inline-start: calc(var(--page-inset) - var(--page-pane-edge) - var(--shell-label-gap)); }
 .identity { display: flex; align-items: center; gap: var(--shell-gap); text-align: left; }
 .stack { display: flex; flex-direction: column; gap: var(--shell-label-gap); min-width: 0; }
 .selection { color: var(--accent-signal); }
@@ -19,9 +25,10 @@
 .detail { display: flex; align-items: baseline; justify-content: space-between; gap: var(--shell-gap); }
 .detail > :last-child { overflow-wrap: anywhere; text-align: right; }
 .history { display: flex; flex-direction: column; min-height: 100%; }
-.filters { position: sticky; top: 0; z-index: 1; background: var(--surface-0); padding: 0 var(--shell-inset) var(--shell-inset); overflow-x: auto; flex-shrink: 0; }
-.historyBody { display: flex; flex-direction: column; gap: var(--account-section-gap); padding: var(--shell-inset) var(--shell-inset) var(--shell-fade-height); }
+.filters { position: sticky; top: 0; z-index: 1; background: var(--surface-0); padding: 0 var(--page-inset) var(--shell-inset); overflow-x: auto; flex-shrink: 0; }
+.historyBody { display: flex; flex-direction: column; gap: var(--account-section-gap); padding: var(--shell-inset) var(--page-inset) var(--shell-fade-height); }
 .historyGroup { display: flex; flex-direction: column; gap: var(--shell-gap); }
-.historyRows { display: flex; flex-direction: column; gap: var(--shell-label-gap); padding: var(--shell-label-gap); border-radius: var(--shell-radius); background: var(--surface-1); }
+/* On the outer guide; the rows' own inset (HistoryItem, --account-row-inset) puts their text back on the inner one. */
+.historyRows { display: flex; flex-direction: column; gap: var(--shell-label-gap); padding: var(--shell-label-gap) calc(var(--page-inset) - var(--page-pane-edge) - var(--account-row-inset)); margin-inline: var(--page-pane-outset); border-radius: var(--shell-radius); background: var(--surface-1); }
 .status { min-height: var(--shell-control-size); color: var(--ink-secondary); }
 .body button, .accountRow button { min-height: var(--shell-control-size); }

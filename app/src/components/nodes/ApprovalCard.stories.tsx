@@ -51,7 +51,7 @@ function Interactive(args: ApprovalCardProps) {
 
 const meta: Meta<typeof ApprovalCard> = {
   title: 'Nodes/ApprovalCard', component: ApprovalCard, render: (args) => <Interactive {...args} />,
-  args: ApprovalCardPropsSchema.parse({ questionId: 'funding', prompt: 'Got it. Which would you like to fund it with?', options: [
+  args: ApprovalCardPropsSchema.parse({ questionId: 'funding', prompt: 'Which would you like to fund it with?', options: [
     { value: 'USDC', label: 'USDC', description: 'Your balance is 812.22 USDC' },
     { value: 'USDT', label: 'USDT', description: 'Your balance is 912.76 USDT' },
   ] }),

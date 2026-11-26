@@ -1,11 +1,14 @@
 /* Account chrome follows the current shell cascade; safe-one is the review target. */
 :root {
-  --account-page-offset: 74%;
-  --account-page-scale: var(--shell-recede-scale-far);
-  --account-page-opacity: var(--shell-recede-opacity);
-  --account-page-radius: calc(var(--shell-radius) * 2);
-  --account-page-mask: linear-gradient(to bottom, var(--surface-2), transparent 70%);
-  --account-menu-width: 70%;
+  /* The page slides aside as a card stacked over the menu (2026-11-21, direct feedback with a reference): kept at nearly
+     full size and opacity, lifted by a soft cast shadow and a hairline, instead of shrinking and fading behind it. */
+  --account-page-offset: 82%;
+  --account-page-scale: .96;
+  --account-page-opacity: 1;
+  --account-page-radius: calc(var(--shell-radius) * 3);
+  --account-page-mask: transparent;
+  --account-page-shadow: 0 0 0 var(--shell-edge-width) var(--edge), calc(var(--space-8) * -1) 0 var(--space-40) var(--color-shadow);
+  --account-menu-width: 78%;
   --account-menu-top: var(--space-48);
   --account-menu-duration: var(--duration-320);
   --account-menu-ease: var(--motion-enter-ease);

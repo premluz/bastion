@@ -8,3 +8,4 @@ type Story = StoryObj<typeof AssetRow>;
 export const Owned: Story = {};
 export const Market: Story = { args: { variant: 'market', marketCap: '$322.4B', volume: '$18.2B' } };
 export const LongName: Story = { args: { variant: 'market', name: 'Hewlett Packard Enterprise Company', marketCap: '$83B', volume: '$39M', badge: '10x' } };
+export const RiskBadge: Story = { args: { variant: 'market', entityId: 'xmr', name: 'Monero', symbol: 'XMR', marketCap: '$3.0B', volume: '$96.3M', badge: 'Risky', badgeTone: 'risk' } };

@@ -105,10 +105,16 @@
   flex-direction: column;
   justify-content: safe flex-end;
   gap: var(--shell-gap);
-  padding: var(--shell-header-height) var(--shell-inset) var(--thread-reserve, 0px);
+  padding: var(--shell-header-height) var(--page-inset) var(--thread-reserve, 0px); /* pages' guide (2026-11-24 review) */
   overflow-y: auto;
   overflow-wrap: anywhere;
-  mask: var(--shell-transcript-mask);
+  /* The shared transcript mask, with its top fade pushed below the history button: the button is a sibling, not a descendant, so masking the thread keeps its glass blur. */
+  mask: linear-gradient(to bottom,
+    transparent, transparent var(--dock-thread-top-clear),
+    var(--surface-0) calc(var(--dock-thread-top-clear) + var(--shell-mask-span)),
+    var(--surface-0) calc(100% - var(--shell-mask-inset) - var(--shell-mask-span)),
+    transparent calc(100% - var(--shell-mask-inset)), transparent)
+    0 0 / 100% 100% no-repeat;
   animation: glow-thread-in var(--agent-thread-duration) var(--motion-enter-ease) var(--agent-thread-delay) both;
 }
 .composer {
@@ -171,7 +177,6 @@
 .composer :global(.astryx-chat-composer > div) { view-transition-name: dock-bar; }
 .composer :global(.astryx-chat-composer-input) { view-transition-name: dock-input-1; }
 .composer [data-dock-item='mic'] { view-transition-name: dock-input-2; }
-.composer [data-dock-item='voice'] { view-transition-name: dock-input-3; }
 .composer :global(.astryx-chat-send-button) { view-transition-name: dock-input-4; }
 
 @keyframes glow-thread-in { from { opacity: 0; translate: 0 var(--space-16); } }

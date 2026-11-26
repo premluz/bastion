@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { amountText, amountValue, pressKey, type KeypadKey } from '../../engine/amountInput';
 import { resolveAssetDetail, type AssetDetail } from '../../engine/assetDetail';
 import type { FlowParams } from '../../engine/stores/flowStore';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { quoteTrade } from '../../engine/tradeQuote';
 import { heldAssets, tradableAssets } from '../../engine/walletAssets';
 
@@ -26,6 +27,8 @@ function initialSides({ assetId, side }: FlowParams): { pay: AssetDetail; receiv
 
 // The Trade journey's state (2026-11-06): the two assets, the amount typed (always in the paid asset), and its quote.
 export function useTrade(params: FlowParams) {
+  // Follows the ledger: the engine reads it non-reactively, so a Confirm re-renders this only through the subscription.
+  useLedgerStore((state) => state.ledger);
   const [sides, setSides] = useState(() => initialSides(params));
   const [amount, setAmount] = useState('');
   const held = sides.pay.position?.quantity ?? 0;

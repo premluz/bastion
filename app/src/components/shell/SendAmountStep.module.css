@@ -1,0 +1,19 @@
+/* Chip and unit swap sit around the amount, which is flex: 1 and so centres itself between them. */
+.recipient {
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+.swap {
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+/* The swap is a tap target of its own, at the row accessory's size rather than the small icon button's. */
+.swapButton:not(#\#):not(#\#):not(#\#) {
+  width: var(--list-accessory-size);
+  height: var(--list-accessory-size);
+  min-width: var(--list-accessory-size);
+  min-height: var(--list-accessory-size);
+  border-radius: var(--radius-full);
+}

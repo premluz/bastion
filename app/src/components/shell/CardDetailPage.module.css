@@ -46,14 +46,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: max(var(--shell-inset), var(--shell-safe-area-top)) var(--shell-inset) var(--space-8);
+  padding: max(var(--shell-inset), var(--shell-safe-area-top)) var(--page-inset) var(--space-8);
 }
 
 .body {
   display: flex;
   flex-direction: column;
   gap: var(--shell-gap);
-  padding: 0 var(--shell-inset) var(--shell-inset);
+  padding: 0 var(--page-inset) var(--shell-inset);
 }
 /* The way back is at the bottom, in the dock (2026-10-30): the header keeps only Add card, on the right, and the page
    ends clear of the dock so its last rows can be scrolled above the back button. */
@@ -69,10 +69,9 @@
    escape hatch AssetsHomeHeader's own --glow-color/--glow-strength
    already uses, just via direct style writes here instead of a custom
    property (no static CSS rule could express these). */
+/* The card is the page's pane: it stands on the outer guide, as panes do everywhere (shell.css --page-pane-outset). */
 .cardStage {
-  align-self: center;
-  width: 100%;
-  max-width: 360px;
+  margin-inline: var(--page-pane-outset);
   /* VirtualCardPlaceholder's own .root is height:100% of whatever box
      hosts it (by design — CardDeck provides the height itself elsewhere)
      — same real ID-1 card ratio CardDeck.module.css's own .card uses, so

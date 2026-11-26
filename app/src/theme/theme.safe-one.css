@@ -50,6 +50,10 @@
      restrained but modern"): same hues, chroma roughly halved, lightness
      eased, so accents read as ink with a tint rather than glowing. */
   --accent-signal: oklch(.7 .11 285);
+  /* Parity (2026-11-24): the shared defaults, unchanged here; theme.bastion.css turns them off. */
+  --home-trend-glow-strength: .5;
+  --balance-card-glow: var(--tint-medium);
+  --dock-alert-due-tone: var(--accent-alert);
   --orb-liquid-blue: oklch(.82 .16 210);
   --orb-liquid-ice: oklch(.94 .055 220);
   --accent-alert: oklch(.66 .12 25);

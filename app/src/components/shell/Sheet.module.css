@@ -19,7 +19,7 @@
   border: 0;
   padding: 0;
   cursor: pointer;
-  background: var(--scrim, rgb(0 0 0 / 0.4));
+  background: var(--scrim);
   backdrop-filter: blur(var(--scrim-blur));
   animation: sheet-scrim-in var(--sheet-enter-duration) var(--sheet-enter-ease) both;
 }
@@ -125,7 +125,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  padding: var(--space-8) var(--shell-inset);
+  padding: var(--space-8) var(--sheet-header-inset, var(--shell-inset));
 }
 
 .headerSide {
@@ -157,7 +157,8 @@
 .headerTitle[data-title-state='busy'] {
   animation: sheet-title-reveal var(--duration-480) var(--ease-standard) both, sheet-title-shimmer var(--motion-shimmer-duration) linear infinite;
 }
-.headerTitle[data-title-state='done'] { --sheet-title-highlight: var(--accent-ok); }
+/* Done lands in the plain ink (2026-11-24, design review): green means a market moved up, never that a step finished. */
+.headerTitle[data-title-state='done'] { --sheet-title-highlight: var(--ink-primary); }
 @keyframes sheet-title-reveal {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }

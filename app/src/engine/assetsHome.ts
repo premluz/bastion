@@ -1,10 +1,13 @@
-import walletsJson from '../../universe/wallets.json';
 import { resolveEntityDetail } from './entityDetail';
+import { investmentHoldings } from './ledger/selectors';
+import { currentLedger } from './stores/ledgerStore';
 
 interface UniverseWalletHolding {
   entityId: string;
   quantity: number;
   costBasis: number;
+  /** 'money' for cash-like holdings counted under Money; absent for investments. */
+  bucket?: string;
 }
 
 interface UniverseWalletRecord {
@@ -14,7 +17,11 @@ interface UniverseWalletRecord {
   holdings: UniverseWalletHolding[];
 }
 
-const wallets = Object.values(walletsJson as Record<string, UniverseWalletRecord>);
+// The dollar stablecoins are Money's, not Investments' (2026-11-19, direct decision): they stay in the wallet so Send,
+// Trade and Search can find and spend them, and are left out of every Investments figure resolved here. The holdings are
+// the ledger's as they stand (2026-11-20), so a buy, sell or swap shows here at once.
+const wallets = (): Pick<UniverseWalletRecord, 'holdings'>[] => [{ holdings: investmentHoldings(currentLedger())
+  .map((holding) => ({ entityId: holding.assetId, quantity: holding.quantity, costBasis: holding.costBasis })) }];
 
 export interface AssetHomeRow {
   entityId: string;
@@ -57,7 +64,7 @@ export interface PortfolioSeriesPoint {
 // wallets list. Empty wallets/holdings resolve to an honest zero-row
 // summary rather than a crash.
 export function resolveAssetsHomeSummary(): AssetsHomeSummary {
-  const wallet = wallets[0];
+  const wallet = wallets()[0];
   if (!wallet) return { totalValue: 0, changeAbs: 0, changePercent: 0, rows: [] };
 
   let totalValue = 0;
@@ -96,7 +103,7 @@ export function resolveAssetsHomeSummary(): AssetsHomeSummary {
 // uses — so the aggregate total still reconciles with totalValue above,
 // just without a real history to plot for that one holding's share.
 export function resolveInvestmentsSeries(): PortfolioSeriesPoint[] {
-  const wallet = wallets[0];
+  const wallet = wallets()[0];
   if (!wallet) return [];
 
   const seriesHoldings = wallet.holdings
@@ -167,95 +174,4 @@ export function resolveInvestmentsPeriodDelta(period: InvestmentsPeriod, series:
   const changeAbs = last.price - first.price;
   const changePercent = first.price !== 0 ? (changeAbs / first.price) * 100 : 0;
   return { changeAbs, changePercent };
-}
-
-// Deterministic per-series PRNG (mulberry32) — same technique
-// AssetTrendGlyph.tsx's own seededRandom already uses for its generated
-// walk, reused here rather than re-derived.
-export function seededRandom(seed: string): () => number {
-  let h = 1779033703 ^ seed.length;
-  for (let i = 0; i < seed.length; i += 1) {
-    h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
-    h = (h << 13) | (h >>> 19);
-  }
-  return () => {
-    h = Math.imul(h ^ (h >>> 16), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    h ^= h >>> 16;
-    return (h >>> 0) / 4294967296;
-  };
-}
-
-// DISPLAY-ONLY history (2026-10-12, direct feedback: the portfolio axis should
-// run in months, from a few months back to the current one): the real series
-// only spans a week, so this prepends `weeks` weekly points of seeded random-walk
-// history ending exactly on the first real point's price. Like densifyForDisplay
-// it is never a data source — the headline and delta still come from the real
-// series (resolveInvestmentsPeriodDelta never sees it).
-export function backfillForDisplay(series: PortfolioSeriesPoint[], seed: string, weeks = 26): PortfolioSeriesPoint[] {
-  const first = series[0];
-  if (!first || weeks < 1) return series;
-  const random = seededRandom(seed);
-  const firstTime = new Date(first.t).getTime();
-  const weekMs = 7 * 86_400_000;
-  const history: PortfolioSeriesPoint[] = [];
-  let price = first.price;
-  for (let week = 1; week <= weeks; week += 1) {
-    // Walking backwards: each earlier week drifts a little around the later one.
-    price = Math.max(price * (1 + (random() - 0.5) * 0.12), first.price * 0.2);
-    history.unshift({ t: new Date(firstTime - week * weekMs).toISOString(), price });
-  }
-  return [...history, ...series];
-}
-
-// DISPLAY-ONLY texture, never a data source (2026-09-16, direct feedback
-// against a reference chart: "need more mocked points to be more like
-// this chart not so smooth" — the reference is AssetTrendGlyph's own
-// procedurally-generated glyph, explicitly sanctioned in ITS OWN comment
-// for a context with "no real data to hold"). The Investments chart is
-// not that context — its headline/delta stay computed from the real
-// 7-point series untouched (resolveInvestmentsPeriodDelta above never
-// calls this) — so this function inserts noisy interpolated steps
-// BETWEEN each real consecutive point while landing exactly ON every
-// real point's own real price at its own real date. The line's overall
-// shape (start, end, every real day's real value) stays truthful; only
-// the path connecting them gains texture, the same way a real price
-// chart has intra-day movement a daily close-only series can't show.
-// stepsBetween defaults to enough points that a 7-point week reads as
-// dozens of points, matching the reference's own ~48-point density.
-export function densifyForDisplay(series: PortfolioSeriesPoint[], seed: string, stepsBetween = 6): PortfolioSeriesPoint[] {
-  if (series.length < 2) return series;
-  const random = seededRandom(seed);
-  const result: PortfolioSeriesPoint[] = [];
-  for (let i = 0; i < series.length - 1; i += 1) {
-    const from = series[i]!;
-    const to = series[i + 1]!;
-    result.push(from);
-    const span = to.price - from.price;
-    // Noise scaled to this segment's own real move, never a fixed absolute wiggle.
-    const noiseScale = Math.max(Math.abs(span), Math.abs(from.price) * 0.01) * 0.35;
-    const fromTime = new Date(from.t).getTime();
-    const toTime = new Date(to.t).getTime();
-    // A spline through the real points (2026-11-08, direct feedback with a reference: softer changes, not sharp): each
-    // segment leaves along its neighbours' slope (Catmull-Rom), so a turn rounds off instead of breaking at the real point,
-    // as a straight line plus per-segment ripples did (2026-11-06). One faint swell per segment keeps it from looking drawn.
-    const slopeFrom = (to.price - (series[i - 1] ?? from).price) / 2;
-    const slopeTo = ((series[i + 2] ?? to).price - from.price) / 2;
-    const swell = (random() - 0.5) * noiseScale * 0.5;
-    for (let step = 1; step <= stepsBetween; step += 1) {
-      const t = step / (stepsBetween + 1);
-      const hermite = (2 * t ** 3 - 3 * t ** 2 + 1) * from.price + (t ** 3 - 2 * t ** 2 + t) * slopeFrom
-        + (-2 * t ** 3 + 3 * t ** 2) * to.price + (t ** 3 - t ** 2) * slopeTo;
-      const interpolated = hermite + swell * Math.sin(Math.PI * t);
-      // A real, valid interpolated TIMESTAMP (not a suffixed string) —
-      // TrendChart's own axis logic (formatAxisLabel, granularityForPeriod,
-      // unitLabel) all parse `t` as a real date; an invalid one would
-      // corrupt tick labels for these synthetic points specifically. Only
-      // the PRICE at this timestamp is synthetic texture; the x-position
-      // it's plotted at is real time between two real, honest readings.
-      result.push({ t: new Date(fromTime + (toTime - fromTime) * t).toISOString(), price: interpolated });
-    }
-  }
-  result.push(series[series.length - 1]!);
-  return result;
 }

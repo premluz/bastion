@@ -13,11 +13,14 @@ import styles from './BalanceCategoryCard.module.css';
 interface BalanceCategoryCardProps {
   label: string;
   value: number;
-  changeAbs: number;
+  /** Left out when the tile shows its rate alone (Money: the percentage, no amount; 2026-11-19, direct request). */
+  changeAbs?: number;
   changePercent: number;
   // When set, an "Earning N%" pill replaces the change row (2026-10-06,
   // direct feedback, Money tile on Home).
   earningRate?: number;
+  /** The span the percentage covers, in words, beside it ("a year" for an earning rate). */
+  periodLabel?: string;
   // A subtle bottom glow in the change's own colour (2026-10-23, direct feedback: Investments tile on Home).
   glow?: boolean;
   /** Balances hidden (the home's eye toggle): the figure reads as dots. */
@@ -42,12 +45,12 @@ interface BalanceCategoryCardProps {
 // className/padding/onClick actually apply as a real interactive
 // surface (confirmed earlier this session Card spreads ...props,
 // unlike RadioList).
-export function BalanceCategoryCard({ label, value, changeAbs, changePercent, earningRate, glow = false, isMasked = false, hasChevron = false, isRoomy = false, countFrom, onClick }: BalanceCategoryCardProps) {
-  const isUp = changeAbs >= 0;
+export function BalanceCategoryCard({ label, value, changeAbs, changePercent, earningRate, periodLabel, glow = false, isMasked = false, hasChevron = false, isRoomy = false, countFrom, onClick }: BalanceCategoryCardProps) {
+  const isUp = (changeAbs ?? changePercent) >= 0;
   // The balance counts up to itself as the home lands (MoneyText's countFrom), like the total above it.
   const text = formatUsd(value);
   return (
-    <Card className={`${styles.root}${onClick ? ` ${pressStyles.press}` : ''}${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped} ${isUp ? styles.glowUp : styles.glowDown}` : ''}`} padding={6} data-roomy={isRoomy ? '' : undefined} {...(onClick ? { onClick } : {})}>
+    <Card className={`${styles.root}${onClick ? ` ${pressStyles.press}` : ''}${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped} ${isUp ? styles.glowUp : styles.glowDown}` : ''}`} padding={0} data-roomy={isRoomy ? '' : undefined} {...(onClick ? { onClick } : {})}>
       <div className={styles.labelRow}>
         {/* supporting, not label (2026-09-13 follow-up, direct feedback:
             "crypto and money labels in balances smaller") — one step down
@@ -60,10 +63,11 @@ export function BalanceCategoryCard({ label, value, changeAbs, changePercent, ea
         <MoneyText text={isMasked ? '••••••' : text} {...(isMasked ? {} : { countFrom: formatUsd(countFrom ?? countUpStart(value)) })} />
       </Text>
       {earningRate !== undefined ? <EarningBadge rate={earningRate} /> : <div className={styles.changeRow}>
-        {!isRoomy && <Text type="supporting" hasTabularNumbers className={isUp ? styles.deltaUp : styles.deltaDown}>
+        {!isRoomy && changeAbs !== undefined && <Text type="supporting" hasTabularNumbers className={isUp ? styles.deltaUp : styles.deltaDown}>
           <MoneyText text={formatSignedAmount(changeAbs)} />
         </Text>}
         <TrendDelta value={changePercent} />
+        {periodLabel !== undefined && <Text type="supporting" color="secondary" className={styles.period}>{periodLabel}</Text>}
       </div>}
     </Card>
   );

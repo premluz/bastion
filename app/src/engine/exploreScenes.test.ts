@@ -36,4 +36,8 @@ describe('Explore scene composition', () => {
     expect(scene.layout.children?.map((node) => node.props?.value)).toEqual(['$5,370.00', '$12.34']);
     expect(scene.layout.children?.map((node) => node.props?.selected)).toEqual([true, false]);
   });
+  it('rounds the float tail ledger arithmetic leaves on a quantity', () => {
+    const scene = ownedAssetsScene([{ entityId: 'eth', name: 'Ethereum', symbol: 'ETH', value: 537, quantity: 0.3 - 0.1, deltaPercent: 0 }]);
+    expect(scene.layout.children?.map((node) => node.props?.quantity)).toEqual(['0.2']);
+  });
 });

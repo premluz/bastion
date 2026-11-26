@@ -66,6 +66,8 @@ export const TimeSeriesPropsSchema = z.object({
   // own real min/max of the plotted data) instead. Every existing usage
   // keeps the current [0, 'auto'] behavior unchanged.
   yAutoScale: z.boolean().optional(),
+  // Opt-in, default off: a dot on the last value and labels on the line's high and low (the asset page's chart).
+  showExtremes: z.boolean().optional(),
   data: SeriesDataSetSchema.refine((d) => d.series.length <= 3, {
     message: "time-series supports at most 3 series lines",
   }),

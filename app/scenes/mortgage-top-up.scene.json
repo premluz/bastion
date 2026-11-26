@@ -77,7 +77,7 @@
             {
               "value": "usdc",
               "label": "USDC",
-              "description": "950 USDC, converted to USD at no fee"
+              "description": "601.34 USDC, converted to USD at no fee"
             }
           ]
         }
@@ -86,7 +86,7 @@
         "id": "top-up-acknowledgement",
         "type": "text-block",
         "props": {
-          "text": "Got it. Here’s the top-up."
+          "text": "Here’s the top-up."
         }
       },
       {

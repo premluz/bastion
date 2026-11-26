@@ -10,8 +10,9 @@
   border-radius: var(--radius-full);
   background: var(--edge);
 }
-/* The current page is the accent, and wider than the others. */
+/* The current page is the primary ink, and wider than the others: the accent is kept for actions that move money
+   (2026-11-24, design review). */
 .dot[data-active='true'] {
   width: var(--space-16);
-  background: var(--accent-signal);
+  background: var(--ink-primary);
 }

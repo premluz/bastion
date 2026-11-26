@@ -1,34 +1,50 @@
-/* The floating alert (DockAlert.tsx): the cards' raised glass (fill, rim, light, blur) on a lower pane, two lines. */
+/* The floating alert (DockAlert.tsx): one slim pill line — icon, message on the left, round action pill on the right. */
 .press { display: grid; }
 .frame { display: grid; --magic-border-radius: var(--dock-alert-radius); }
 
-.root:not(#\#):not(#\#) {
+.root:not(#\#):not(#\#):not(#\#):not(#\#) {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-8);
   min-width: 0;
   min-height: var(--dock-alert-height);
-  padding-inline: var(--space-16);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
   border-radius: var(--dock-alert-radius);
-  border: var(--shell-edge-width) solid;
-  border-color: var(--card-rim);
-  background: var(--list-card-fill-raised);
-  backdrop-filter: var(--list-card-backdrop);
-  box-shadow: var(--card-light);
+  /* The assistant's bar's material (theme.bastion.css .astryx-chat-composer > div, GlowDock.module.css), so the banner and
+     the "Ask anything" bar read as one object (2026-11-25, Prem: same size, height etc. as the assistant's search). */
+  border: var(--shell-edge-width) solid transparent;
+  background: var(--glass-sheen) padding-box, linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box, var(--glass-edge) border-box;
+  backdrop-filter: var(--shell-header-backdrop);
+  box-shadow: var(--glass-shadow);
   cursor: pointer;
 }
-/* The kind's colour on its mark only: the line itself stays quiet (the attention cards' tones, AttentionCard.module.css). */
-.root { --dock-alert-tone: var(--accent-info); }
-.root[data-attention-kind='due'] { --dock-alert-tone: var(--accent-alert); }
-.root[data-attention-kind='review'] { --dock-alert-tone: var(--delta-up); }
+/* Every kind's mark in the quiet ink (2026-11-24, design review: the blue person and the red warning belonged to no colour
+   system); the words say what it is. A theme may still tone the due mark (--dock-alert-due-tone). */
+.root { --dock-alert-tone: var(--ink-secondary); }
+.root[data-attention-kind='due'] { --dock-alert-tone: var(--dock-alert-due-tone); }
 
 .mark { display: grid; place-items: center; flex-shrink: 0; color: var(--dock-alert-tone); }
-.text { display: grid; gap: var(--space-2); flex: 1; min-width: 0; }
 .title {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The one thing to do, under the title (2026-11-15, direct feedback), quieter than it. */
-.action { white-space: nowrap; }
+/* Round pill button on the right, concentric with the slim alert bar. */
+.action {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-32);
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-full);
+  background: var(--dock-alert-action-fill);
+  box-shadow: inset 0 0 0 var(--shell-edge-width) var(--dock-alert-action-edge);
+  color: var(--dock-alert-action-ink);
+  font-size: var(--text-12);
+  font-weight: 500;
+  white-space: nowrap;
+}

@@ -34,3 +34,10 @@ export function amountText(value: number, decimals: number): string {
   const text = fixed.includes('.') ? fixed.replace(/\.?0+$/, '') : fixed;
   return Number(text) === 0 ? '' : text;
 }
+
+/** The typed amount for display: en-US thousands separators in the integer part, the rest exactly as typed (a trailing
+ *  "." survives mid-entry). The typed string itself stays ungrouped, since pressKey edits it character by character. */
+export function groupAmount(text: string): string {
+  const [integer = '', ...rest] = text.split('.');
+  return [integer.replace(/\B(?=(\d{3})+$)/g, ','), ...rest].join('.');
+}

@@ -6,6 +6,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { ACTION_CATEGORIES, filterByCategory, matchActions, type ActionFilter, type WalletAction } from '../../engine/actions';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { heldAssets, tradableAssets } from '../../engine/walletAssets';
 import { AssetLogo } from '../nodes/AssetLogo';
 import { LinkChips } from '../nodes/LinkChips';
@@ -24,7 +25,8 @@ const CATEGORY_HREF = '#actions/category/';
 export function ActionLauncher({ onChoose, onClose }: { onChoose: (action: WalletAction) => void; onClose: () => void }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ActionFilter>('all');
-  const assets = useMemo(() => ({ tradable: tradableAssets(), held: heldAssets() }), []);
+  const ledger = useLedgerStore((state) => state.ledger);
+  const assets = useMemo(() => ({ tradable: tradableAssets(), held: heldAssets() }), [ledger]);
   const actions = filterByCategory(matchActions(query, assets), filter);
   const title = !query.trim() ? 'Most used' : actions.length ? 'Results' : `Nothing matches “${query.trim()}”`;
   // LinkChips is a row of links; here a tap only changes the filter (InvestmentsTab's own pattern).

@@ -6,130 +6,10 @@
    existing primitives (no new color, size, or motion scale), so every
    registered theme can share them; a theme that genuinely needs different
    chrome overrides the individual token in its own file. */
+/* Split 2026-11-20 (file budget): layout and header in shell-layout.css, the card deck and fades in
+   shell-deck.css, the frame, orb and motion in shell-motion.css. This file keeps surfaces, lists and the
+   page guides. */
 :root {
-  /* Vertical room a scrolling card row leaves for its cards' outer shadow (PromoCarousel, edge); themes whose
-     cards cast one size it (aura.css). */
-  --carousel-shadow-room: 0px;
-  --shell-inset: var(--space-16);
-  /* Browser previews report zero for supported env() insets. Keep the
-     requested iPhone safe-area visible there; larger native insets win. */
-  --shell-safe-area-preview-top: 59px;
-  --shell-safe-area-preview-bottom: 34px;
-  --shell-safe-area-top: max(env(safe-area-inset-top, 0px), var(--shell-safe-area-preview-top));
-  --shell-safe-area-bottom: max(env(safe-area-inset-bottom, 0px), var(--shell-safe-area-preview-bottom));
-  /* The dock's bottom clearance from the safe area (2026-11-05, direct feedback: with safe padding on, only slightly more than
-     with it off): half of it, counted once by the dock and once by its row, so the buttons stand a little above the
-     off position instead of a whole home indicator above it. 0 when the switch is off. */
-  --dock-safe-bottom: calc(var(--shell-safe-area-bottom) / 2);
-  /* 20px, revised up from an earlier same-day 16px pass (2026-09-16,
-     direct feedback: "increase shell gap" then "increase shell gap to
-     20px") — this token drives spacing across the shell (header, action
-     rows, Money/wallet page sections, and more), so this is a global
-     increase, not scoped to any one screen. */
-  --shell-gap: var(--space-24);
-  --shell-label-gap: var(--space-4);
-  --shell-control-size: var(--space-48);
-  /* An amount being entered, and its confirmation (2026-11-07, direct feedback: smaller than the 64 px it was; one size
-     for both). */
-  --amount-entry-size: calc(var(--text-24) * 2);
-  /* Where that amount stands under a step's header, on the amount step and its confirmation alike, so moving between the
-     two leaves it in place (2026-11-07, direct feedback: a seamless step). */
-  --amount-entry-top: var(--space-48);
-  --shell-muted-mic-angle: -45deg;
-  --shell-nav-height: calc(var(--space-64) + var(--space-24));
-  /* Header's own rendered height (2026-09-14, live-measured: 64px at
-     414px width) — needed once .header became an absolute overlay
-     rather than a flex row, since .page/.content now must reserve this
-     much top padding themselves instead of getting it for free from
-     flow. Composed of the same tokens .header's own padding already
-     uses: one --shell-inset top/bottom (32px total) plus the 32px tall
-     content row (Avatar small + TextInput, both shorter than
-     --shell-control-size). Not derived from --shell-control-size
-     itself — the header's content row measures shorter than the 48px
-     control size token, so reusing that token here would overstate it. */
-  /* The header's top padding grows to the status bar / notch (max(inset,
-     safe-area-top), MobileFrame.module.css), so the page reserve must follow. */
-  --shell-header-height: calc(max(var(--shell-inset), var(--shell-safe-area-top)) + var(--shell-inset) + var(--shell-search-height));
-  /* 2026-09-30, direct feedback: "search on top should be larger" — the
-     full control size, up from Astryx's 32px md field. The header row's
-     height (above) now follows it. */
-  --shell-search-height: var(--shell-control-size);
-  /* Header glass (2026-09-30, direct feedback: search and avatar "should
-     have bg blur") — the shared 12px surface blur read as tint, not glass.
-     A deeper blur with a saturation lift is the liquid-glass read. Deepened
-     again to the cards' blur (2026-10-10, direct feedback with a reference). */
-  --shell-header-backdrop: blur(var(--blur-40)) saturate(1.4);
-  /* Liquid-glass press (2026-09-30): hover presses in, a click presses
-     further and fast, release springs back on the bounciest spring so it
-     swells past rest before settling — larger, then smaller. */
-  --press-hover-scale: .95;
-  /* Show touches (Settings): a 44px fingertip — Apple's minimum touch
-     target — washed in primary ink at 16% with a 2px ring at 50%, so it reads
-     on dark and light themes alike. Down: 150ms in from 80%; release: 250ms
-     out while growing to 125%. */
-  --touch-dot-size: calc(var(--space-48) - var(--space-4));
-  --touch-fill: color-mix(in oklab, var(--ink-primary) 16%, transparent);
-  --touch-ring: color-mix(in oklab, var(--ink-primary) 50%, transparent);
-  --touch-ring-width: var(--space-2);
-  --touch-down-duration: var(--duration-150);
-  --touch-down-from-scale: .8;
-  --touch-release-duration: var(--duration-250);
-  --touch-release-to-scale: 1.25;
-  /* Dock ⇄ composer morph (theme/dock-morph.css): icons stagger out one
-     table-stagger apart, the glass bar starts once the first has gone and
-     rides the soft spring, the other side's icons stagger in as it settles
-     (nav returns earlier, while the bar is still contracting). */
-  --dock-morph-duration: var(--duration-480);
-  --dock-morph-ease: var(--ease-spring-soft);
-  --dock-morph-blur: var(--blur-8);
-  --dock-item-duration: var(--duration-120);
-  --dock-item-in-duration: var(--duration-200);
-  --dock-item-stagger: var(--motion-table-stagger);
-  --dock-item-scale: .8;
-  /* Composer ⇄ orb (conversation mode): the bar rounds fully and drops
-     into the sphere on a decisive deceleration, no bounce; the orb itself
-     surfaces late in that travel. */
-  --orb-morph-duration: var(--duration-480);
-  /* The voice-mode monolith fades out live before the composer returns (dockMorph.ts reads this). */
-  --monolith-leave-duration: var(--duration-250);
-  --orb-morph-ease: var(--ease-float);
-  /* Surfaces from a quarter of the travel and finishes with it, so it
-     overlaps the bar's fade — a later start left an empty frame between. */
-  --orb-reveal-delay: calc(var(--dock-bar-delay) + var(--orb-morph-duration) / 4);
-  --orb-reveal-duration: calc(var(--orb-morph-duration) * 3 / 4);
-  --dock-bar-delay: var(--dock-item-duration);
-  --dock-input-in-delay: calc(var(--dock-bar-delay) + var(--dock-morph-duration) / 2);
-  --dock-nav-in-delay: calc(var(--dock-bar-delay) + var(--dock-morph-duration) / 3);
-  --press-active-scale: .88;
-  /* A card under the pointer (2026-11-07, direct feedback): a slight lean in, the full press kept for the press itself. */
-  --press-card-hover-scale: .98;
-  --press-in-duration: var(--duration-120);
-  --press-in-ease: var(--ease-decel);
-  --press-release-duration: var(--duration-550);
-  --press-release-ease: var(--ease-spring-pop);
-  /* Shade under the header that page content scrolls beneath, the top
-     twin of the dock's own fade (2026-09-30). Translucent rather than a
-     solid --shell-fade so the glass search still has content to blur. */
-  --shell-header-shade-height: calc(var(--shell-header-height) + var(--shell-fade-height));
-  --shell-header-shade: linear-gradient(to bottom,
-    color-mix(in oklab, var(--surface-0) 88%, transparent),
-    color-mix(in oklab, var(--surface-0) 72%, transparent) 55%,
-    transparent);
-  /* Corner glow painted above that shade — tall enough that the theme's
-     --shell-ambient ellipses keep their proportions. */
-  --shell-ambient-height: calc(var(--shell-header-shade-height) * 2);
-  /* Composer mode's own occupied bottom height (2026-09-14, direct
-     feedback: last transcript message sat behind the nav/quick-actions
-     row and the expanded composer input — screenshot showed "Paul
-     Morgan" cut off, ~200px hidden). --shell-nav-height alone only
-     covers the collapsed dock; composer mode also grows the pill quick-
-     actions row and the composer input above it, which --shell-nav-
-     height was never sized for. */
-  --shell-composer-height: calc(var(--shell-nav-height) + var(--space-64) + var(--space-48));
-  --shell-edge-width: var(--hairline-width);
-  --shell-focus-width: var(--space-2);
-  --shell-focus-offset: var(--space-4);
-  --shell-radius: var(--radius-12);
   /* Content cards (balance tiles, promo, asset pane): a tighter corner than
      the shell's own controls (2026-10-05, direct feedback: reduce rounding). */
   --shell-card-radius: var(--radius-8);
@@ -147,6 +27,11 @@
   /* Rounder cards (2026-10-23, direct feedback with an inspiration mock). */
   /* Rounder still (2026-10-23, direct feedback with a mock): soft, pebble-like cards. */
   --list-card-radius: calc(var(--radius-24) + var(--radius-4));
+  /* Surfaces floating over the page (the nav menu, the alert above the dock) share the cards' corner unless a theme
+     tightens only the scrolling content (aura.css). */
+  --floating-card-radius: var(--list-card-radius);
+  /* Their fill, rim and light are the cards' own unless a theme sets --floating-card-fill / -rim / -light (Aura Square:
+     flat, lifted by a hairline and a shadow). */
   /* Sheets arrive soft and deliberate — a long decelerating glide — and leave quicker
      (2026-10-23, direct feedback; motion-language.md). Sheet.tsx's SHEET_EXIT_MS matches the exit. */
   --sheet-enter-duration: var(--duration-480);
@@ -174,7 +59,10 @@
   /* An icon button at rest (the bell, back, search, the dock's inactive destination; 2026-11-15, direct feedback: one quiet
      ink everywhere, a little lighter than the muted ink dimmed): between the muted and the primary ink, at full strength. */
   --icon-ink-quiet: color-mix(in oklab, var(--ink-muted) 60%, var(--ink-primary));
-  --list-row-radius: calc(var(--list-card-radius) - var(--list-card-inset));
+  /* Nothing inside a card goes square (2026-11-20, direct feedback): a concentric inner radius that would reach zero on a
+     small-cornered card keeps this much rounding instead. */
+  --inner-radius-floor: var(--radius-8);
+  --list-row-radius: max(var(--inner-radius-floor), calc(var(--list-card-radius) - var(--list-card-inset)));
   /* Two-line rows with a circle on the left — agent suggestions, transactions,
      asset lists (Explore, portfolio, home) — share one recipe (2026-10-12, direct
      feedback): no pane behind them, a small inline padding, every row rounded so
@@ -216,6 +104,9 @@
      the screen's sides, and everything outside panes starts where a pane's contents do — its edge, inset and rim. */
   --page-pane-edge: var(--space-8);
   --page-inset: calc(var(--page-pane-edge) + var(--shell-pane-inset) + var(--shell-edge-width));
+  /* A pane inside content padded to --page-inset (flows, detail pages) reaches the outer guide by this margin; with
+     --shell-pane-inset as its own padding, its contents land back on the inner guide (2026-11-20, spacing pass). */
+  --page-pane-outset: calc(var(--page-pane-edge) - var(--page-inset));
   /* Home's top texture (AssetsHomeHeader .root::before), served from
      app/public/images. */
   --home-texture: url('/images/bg-texture.jpg');
@@ -229,239 +120,6 @@
   /* The navigation's buttons (theme/navButton.module.css, MonolithTabs, the dock's way back): round, unless a theme squares
      them (theme.bastion-cobalt-square.css, 2026-11-15). */
   --nav-button-radius: var(--radius-full);
-  /* Card-deck geometry (2026-09-16). The per-card throw's own timing/
-     easing/offsets are ported as literal constants inside CardDeck.tsx
-     instead of tokens here (2026-09-16 follow-up, direct request: "try
-     this [SwiftUI] reference, might build a new comp off it") — that
-     port intentionally mirrors the reference's own math term-for-term
-     (drag divisors, rest-state offsets, rotation-per-depth), which reads
-     more honestly as inline constants tied to that specific algorithm
-     than as generic reusable tokens. The earlier stiffness/damping/step/
-     slant tokens for the prior scrub and fan interactions are removed
-     rather than left unread. Sizing stays tokenized here since it's
-     genuinely shared shell geometry, not part of the ported algorithm. */
-  /* Visible band of the deck: cards are taller than this and hang from
-     --card-deck-top-inset, so the mask cuts their LOWER portion off
-     (2026-09-16, direct feedback: "smaller card... not fully visible,
-     layer that has overflow hidden kind of a mask", then "top of cards
-     should be visible so need to be moved lower, but mask remains").
-     The top inset is what drops them far enough for their top edges and
-     rounded corners to read in full. */
-  /* Viewport is shorter than the card, so the mask keeps trimming the
-     card bottoms while their tops stay fully visible. */
-  --card-deck-viewport-height: calc(var(--card-deck-top-inset) + var(--card-deck-card-height) + var(--space-8));
-  /* Card is much larger now (2026-09-16, direct feedback: "larger cards
-     but moved down so the front card is roughly half top part visible")
-     — height grows well past the viewport so the top-inset below can
-     push it down until only its top half clears the mask, rather than
-     the whole card mostly fitting with a thin clipped sliver. Width
-     follows from the 1.586 ID-1 ratio (see CardDeck.module.css). */
-  /* 25% smaller than the prior 3x --space-64 (2026-09-16, direct
-     feedback: "cards smaller 25% so they all fit" — the third rear
-     card's right edge ran past the track's own right boundary at the
-     larger size). CardDeck.tsx's own REST_SCALE_X/Y shrink by the same
-     25% alongside this, so the whole stack scales down together rather
-     than the gap between cards staying fixed while only the cards
-     themselves shrink. */
-  /* 0.75 → 0.84 of 3 × --space-64 (2026-10-12, direct feedback: slightly larger
-     wallet cards); CardDeck.tsx's rest offsets are eased by the same step so the
-     rear cards still end inside the screen. */
-  --card-deck-card-height: calc(var(--space-64) * 3 * 0.84);
-  /* Pushed down until only the card's top half is visible (2026-09-16,
-     direct feedback) — the card starts far enough below the viewport's
-     own top that exactly half its height (card-height / 2) still fits
-     above the viewport's BOTTOM edge, where the mask cuts it off. Not
-     top-inset = card-height / 2 directly: that put the inset itself
-     past the viewport's own height, leaving nothing but a rotated
-     sliver visible (caught on screenshot before landing on this form). */
-  /* Room above the front card for the rear cards, which step up behind it and
-     lean (2026-10-12: cards are shown in full, so this replaces the old
-     half-card inset). */
-  --card-deck-top-inset: var(--space-32);
-  --shell-fade-height: var(--space-48);
-  /* .topFade/.bottomFade's own height (2026-09-14, direct feedback:
-     "make shadows top bottom more height... keep gradients, keep
-     position") — separate from --shell-fade-height since that token is
-     load-bearing for five other things (.content's padding, the
-     composer transcript's padding, history/buy transcript padding) that
-     were not asked to change. Same --shell-fade gradient, same top:0/
-     bottom:0 anchoring — only the band's own height grows. */
-  --shell-chrome-fade-height: var(--space-64);
-  /* The bottom fade is as tall as the navigation (2026-10-28, direct feedback: "pull up the bottom shadow … so it affects content
-     throughout the nav height, about 90px"): content fades across the whole band the nav sits in, not just its last
-     32 px. It is the page mask's bottom ramp and the .bottomFade overlay's height; the top keeps its own spans. */
-  --shell-bottom-fade-height: var(--shell-nav-height);
-  --shell-fade: linear-gradient(to bottom, var(--surface-0), transparent);
-  /* Fade span was --shell-inset (16px) — nearly invisible against a
-     ~700-900px transcript, reading as a hard cutoff rather than a soft
-     fade (2026-09-13, direct feedback: "shouldn't have this hard line").
-     Uses --shell-fade-height (48px) instead, the same span Home's own
-     scroll-under-header fade already uses, so both read as the same
-     global fade language rather than two different distances. */
-  /* The mask's own fade geometry, separate from --shell-fade-height
-     (2026-09-13, direct feedback: "should be smaller, that gradient top
-     shadow"). Its own tokens because --shell-fade-height is load-bearing
-     for five other things — the dock fade's height, .content's padding,
-     the history and buy transcripts' padding — and shrinking this fade
-     should not move any of those.
-     Two numbers, not one (2026-09-13 follow-up, direct feedback: "upper
-     one should be higher, bottom one should be lower — height to keep
-     gradient fade remain or even slight larger, what matters more is
-     reducing the BEGINNING of the fade zone, not the gradient zone"):
-     --shell-mask-inset is where full transparency starts (pushed toward
-     the edge shrinks how much content is invisible before any fade
-     begins); --shell-mask-span is the ramp's own height from there to
-     fully opaque, independent of the inset. A single --shell-mask-fade
-     conflated the two — shrinking it moved the fade's start AND its
-     height together, when only the start needed to move. */
-  /* Corrected direction (2026-09-13, fourth follow-up, against an actual
-     mockup): the *previous* washed-out look on Explore turned out to be a
-     completely different, unrelated overlay (.header::after, fixed
-     separately — see MobileFrame.module.css) — not this mask. Shrinking
-     the span to 8px here was chasing the wrong bug: it produced a short,
-     hard-edged ramp buried deep into the content, when the actual ask
-     (shown against a side-by-side mockup) was the opposite — a long,
-     soft gradient anchored right at the header/nav edge. Inset stays at
-     0 (fade starts right at the edge, no dead gap first); span goes back
-     up to a generous 64px so the ramp itself reads as smooth, not a thin
-     line. */
-  /* Ramp shortened, softness kept (2026-09-13, fifth follow-up): "top move
-     top, bottom move bottom" meant the point where content reaches full
-     opacity should sit closer to each edge — a shorter transition — while
-     the transition itself stays a smooth curve, not a hard cutoff.
-     Confirmed with Prem this is about the ramp's own length, not the
-     inset (which stays 0 — the fade still starts right at the edge). */
-  --shell-mask-inset: 0px;
-  --shell-mask-span: var(--space-32);
-  /* mask-size defaults to auto, which does not size a gradient mask to the
-     element's own box — every consumer measured the fade reaching 100+px
-     into content regardless of --shell-mask-span (2026-09-14, live pixel
-     sampling: painted brightness at the "Trending"/"perpspad" rows stayed
-     well below full opacity at 80px and 130px down, though computed style
-     reported color/opacity as full-bright). Forcing 100% 100% no-repeat
-     makes the ramp span exactly the box's own height, matching the inset/
-     span math. This value is meaningless without mask-size/mask-repeat
-     alongside it, so it ships as one shorthand rather than a bare image —
-     every consumer uses `mask: var(--shell-transcript-mask);`, never
-     `mask-image`. */
-  --shell-transcript-mask: linear-gradient(to bottom,
-    transparent, transparent var(--shell-mask-inset),
-    var(--surface-0) calc(var(--shell-mask-inset) + var(--shell-mask-span)),
-    var(--surface-0) calc(100% - var(--shell-mask-inset) - var(--shell-mask-span)),
-    transparent calc(100% - var(--shell-mask-inset)), transparent)
-    0 0 / 100% 100% no-repeat;
-  /* 414px — the iPhone Plus/Pro Max logical width, the widest phone tier
-     this shell targets. The frame fills the viewport height and is capped
-     only on width, so header pins to the top and nav to the bottom at any
-     viewport size rather than floating inside a fixed-height box. */
-  --shell-frame-max-width: calc(var(--space-64) * 6 + var(--space-24) + var(--space-4) + var(--space-2));
-  --assistant-orb-size: calc(var(--space-48) + var(--space-8));
-  --assistant-orb-expanded-size: var(--space-64);
-  --assistant-orb-fill: radial-gradient(circle at 35% 25%,
-    var(--orb-liquid-ice), var(--orb-liquid-blue) 35%, var(--surface-3) 85%);
-  --assistant-orb-color-a: var(--orb-liquid-blue);
-  --assistant-orb-color-b: var(--orb-liquid-ice);
-  /* The orb's third colour (2026-10-21, direct feedback: richer than copper alone, not as
-     colourful as the reference): the ribbon drifts between the two warm colours and this
-     one, and its outer glow leans toward it. Per theme: slate in dark, warm in light. */
-  --assistant-orb-color-c: var(--orb-color-third);
-  --assistant-orb-aura:
-    0 0 var(--space-16) oklch(from var(--orb-liquid-blue) l c h / var(--opacity-70)),
-    0 0 var(--space-48) oklch(from var(--orb-liquid-blue) l c h / var(--opacity-40)),
-    0 0 var(--space-64) oklch(from var(--orb-liquid-blue) l c h / var(--opacity-20));
-  --assistant-orb-ring: var(--edge-highlight);
-  --assistant-orb-glow: var(--glow);
-  --assistant-orb-halo: var(--halo-fill);
-  --assistant-orb-halo-strength: var(--tint-strong);
-  /* *4 → *6 → *3 (2026-09-13). Raised to *6 earlier the same day on
-     "the shadow is larger", then brought back down on the follow-up:
-     the shadow sits adjacent to the bottom edge at a smaller height,
-     with the glow reading on top of it rather than a tall wash up the
-     screen. Shared by both halo consumers — MobileFrame's composer/
-     conversation halo and ConversationModeOverlay's standalone one —
-     which are the same visual in the same two modes. */
-  --assistant-orb-halo-height: var(--halo-height);
-  /* Voice activity (2026-10-06): the user's speech lights a second bottom
-     wash, the assistant's speech pulses the orb's glow (not the sphere) —
-     same irregular talking rhythm for both. User wash kept faint (2026-10-06:
-     "much subtler"). */
-  --voice-user-fill: radial-gradient(130% 70% at 50% 100%, color-mix(in oklab, var(--presence) 9%, transparent), color-mix(in oklab, var(--presence) 3%, transparent) 45%, transparent 90%);
-  --voice-talk-duration: calc(var(--duration-480) * 2);
-  --voice-level-low: .55;
-  --voice-level-mid: .8;
-  --voice-level-rest: .9;
-  --assistant-orb-rest-opacity: var(--opacity-70);
-  --assistant-orb-rest-scale: 0.92;
-  --assistant-orb-duration: var(--motion-shimmer-duration);
-  --assistant-orb-ease: var(--motion-enter-ease);
-  --shell-mode-duration: var(--duration-480);
-  --shell-mode-ease: var(--motion-enter-ease);
-  --shell-controls-delay: var(--motion-enter-duration);
-  /* Assistant overlay entrance (2026-09-17, direct feedback: "modals
-     should slide up motion, confident, decisive, dynamic, eased...
-     applied to clicking AI assistant also"; follow-up: "more decisive,
-     could start from middle to feel more dynamic") — ComposerModeOverlay
-     and ConversationModeOverlay both previously nudged in from
-     translateY(--shell-inset), a bare 16px fade-slide. --ease-decel
-     (strong deceleration, starts fast and settles) reads as decisive
-     where --motion-enter-ease's balanced in-out reads as gentle.
-     Duration dropped from --shell-mode-duration (480ms, this token's own
-     first pass) to --duration-320 — a full-height 480ms traverse read as
-     a slow climb, not decisive. Travel distance is 50% (the consuming
-     keyframes' own translateY), not 100%: starting already at the
-     screen's vertical middle rather than fully off-screen is what "start
-     from middle" asked for — the surface arrives already in motion
-     instead of crossing the whole height. */
-  /* Page landing (2026-09-30, direct feedback: "modern motion page
-     landing stagger fade ins, decisive, subtle"). Each tab arrives as a
-     short rise out of a soft blur, its sections following one stagger
-     step apart — decisive deceleration, short travel, nothing bouncy. */
-  /* A detail page's exit: very fast, the page shrinking back toward where it came from and
-     fading, its sections leaving bottom-up a half-stride apart (2026-10-23, motion-language.md). */
-  --detail-exit-duration: calc(var(--duration-120) + var(--duration-150));
-  --detail-exit-scale: .9;
-  --detail-section-exit-duration: var(--duration-150);
-  --detail-exit-stagger: calc(var(--motion-assembly-stagger) / 2);
-  --shell-page-enter-duration: var(--duration-480);
-  --shell-page-enter-ease: var(--ease-float);
-  --shell-page-enter-rise: var(--space-12);
-  --shell-page-enter-blur: var(--blur-8);
-  --shell-page-stagger: var(--motion-assembly-stagger);
-  /* Island morph (2026-09-30, revised same day on direct feedback: "too
-     cartoony, too abrupt, just stretches to the sides — should come down
-     and expand both sides as if from under the notch"). Two beats, no
-     scale pop: an island-sized pill (~126×36) drops from the top edge on a
-     decisive deceleration, and as it settles it widens both ways on the
-     gentle spring (~1% overshoot). Tabs fade in once it is mostly open.
-     Drop distance assumes the switch is the page's first section, sitting
-     directly under the header. Whole entrance ≈ 0.65s. */
-  --morph-from-width: calc(var(--space-64) * 2 - var(--space-2));
-  --morph-from-height: calc(var(--space-32) + var(--space-4));
-  --morph-notch-top: var(--space-12);
-  --morph-drop-distance: calc(var(--shell-header-height) - var(--morph-notch-top));
-  --morph-drop-duration: var(--duration-320);
-  --morph-drop-ease: var(--ease-float);
-  --morph-expand-delay: var(--duration-200);
-  --morph-width-duration: var(--duration-480);
-  --morph-width-ease: var(--ease-spring-soft);
-  --morph-height-duration: var(--duration-320);
-  --morph-height-ease: var(--ease-spring-soft);
-  --morph-fade-duration: var(--duration-120);
-  --morph-content-from-scale: .96;
-  --morph-content-delay: calc(var(--morph-expand-delay) + var(--duration-200));
-  --morph-content-duration: var(--duration-200);
-  --shell-overlay-enter-duration: var(--duration-320);
-  --shell-overlay-enter-ease: var(--ease-decel);
-  /* Page recede: opening the assistant pushes the current page back in
-     depth rather than just dimming it — the page shrinks slightly toward
-     its own centre, blurs, and fades, so the composer reads as a layer in
-     front of it. Conversation mode recedes further than the composer,
-     since it takes over the whole surface. */
-  --shell-recede-scale: 0.94;
-  --shell-recede-scale-far: 0.90;
-  --shell-recede-blur: var(--blur-8);
-  --shell-recede-blur-far: var(--blur-16);
-  --shell-recede-opacity: var(--opacity-40);
 }
 
 :root[data-safe-area-padding='off'] {
@@ -473,7 +131,7 @@
    direct feedback: "turn off scroll bar visibility"): content still scrolls by
    finger, wheel or trackpad. */
 html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); font-optical-sizing: auto; }
-:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light']) {
+:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light']) {
   letter-spacing: var(--tracking-bastion-interface);
   font-weight: var(--weight-bastion-body);
   --font-weight-normal: var(--weight-bastion-body);
@@ -483,16 +141,16 @@ html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); f
   --text-display-2-weight: var(--weight-bastion-money);
   --text-display-3-weight: var(--weight-bastion-money);
 }
-:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light']) :is(h1, h2) {
+:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light']) :is(h1, h2) {
   letter-spacing: var(--tracking-display);
 }
 /* Tracking follows each element's own size (tokens.base.css --tracking-dynamic), so a 40px balance in a span tightens as
    a heading would and 11px captions open up. Set per element, not inherited, because an inherited em is fixed at the
    parent's size; zero specificity, so any component's own tracking still wins, and its contents keep what it set. */
-:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) * {
+:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) * {
   letter-spacing: var(--tracking-dynamic);
 }
-:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) :where([data-eyebrow]) * {
+:where(:root:is([data-theme='bastion'], [data-theme='bastion-light'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-pastel'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) :where([data-eyebrow]) * {
   letter-spacing: inherit;
 }
 * { scrollbar-width: none; }
@@ -520,12 +178,6 @@ html { overscroll-behavior-x: none; letter-spacing: var(--tracking-interface); f
    just tapped the cube, took its clicks — an arrow cursor where the text cursor belonged). They never take the pointer. */
 .astryx-tooltip { pointer-events: none; }
 :root[data-tooltips-disabled] :is(.astryx-tooltip, .recharts-tooltip-wrapper) { display: none !important; }
-
-/* Toasts were blank in the dark themes (found 2026-11-06): Astryx's Toast picks its text for a light-mode app (white on
-   its "inverted", dark surface), but the surface resolves through light-dark() against our color-scheme: dark, so it came
-   out white too — white on white. Pinning the toast's own scheme to light makes the surface the dark one its text was
-   chosen for, in every theme. Logged in astryx-bridge.md. */
-.astryx-toast { color-scheme: light; }
 
 /* The halo at rest is off unless a theme turns it on (the Cobalt themes, 2026-11-10). Zero specificity, so a theme's own
    [data-theme] block wins whatever order the files load in: shell.css loads after them and its :root would override. */

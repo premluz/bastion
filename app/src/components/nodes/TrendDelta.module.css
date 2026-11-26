@@ -1,0 +1,4 @@
+.root { display: flex; align-items: center; gap: var(--space-4); }
+.up { color: var(--delta-up); }
+.down { color: var(--delta-down); }
+.flat { color: var(--ink-secondary); }

@@ -104,6 +104,11 @@ export const config = {
     msPerChar: 8,
     maxMs: 2000,
   },
+  home: {
+    // The tabs home's concrete texture and its page dots under the tiles. Back on (2026-11-25, Prem: "Bring back hero
+    // image") after the 2026-11-24 design review had turned it off.
+    texture: true,
+  },
   attention: {
     // Whether the "due" alert (the mortgage payment) stands out as a warning card above the insights (2026-11-06, direct
     // request). Off: it is one more row at the head of the insights list, only its amber mark keeping it apart.

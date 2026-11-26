@@ -1,0 +1,6 @@
+.label {
+  fill: var(--ink-secondary);
+  font-family: var(--face-ui);
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+}

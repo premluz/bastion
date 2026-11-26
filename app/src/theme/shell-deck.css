@@ -1,0 +1,124 @@
+/* Mobile shell tokens, part of shell.css (split 2026-11-20): the card deck, page fades and the scroll mask. */
+:root {
+  /* Card-deck geometry (2026-09-16). The per-card throw's own timing/
+     easing/offsets are ported as literal constants inside CardDeck.tsx
+     instead of tokens here (2026-09-16 follow-up, direct request: "try
+     this [SwiftUI] reference, might build a new comp off it") — that
+     port intentionally mirrors the reference's own math term-for-term
+     (drag divisors, rest-state offsets, rotation-per-depth), which reads
+     more honestly as inline constants tied to that specific algorithm
+     than as generic reusable tokens. The earlier stiffness/damping/step/
+     slant tokens for the prior scrub and fan interactions are removed
+     rather than left unread. Sizing stays tokenized here since it's
+     genuinely shared shell geometry, not part of the ported algorithm. */
+  /* Visible band of the deck: cards are taller than this and hang from
+     --card-deck-top-inset, so the mask cuts their LOWER portion off
+     (2026-09-16, direct feedback: "smaller card... not fully visible,
+     layer that has overflow hidden kind of a mask", then "top of cards
+     should be visible so need to be moved lower, but mask remains").
+     The top inset is what drops them far enough for their top edges and
+     rounded corners to read in full. */
+  /* Viewport is shorter than the card, so the mask keeps trimming the
+     card bottoms while their tops stay fully visible. */
+  --card-deck-viewport-height: calc(var(--card-deck-top-inset) + var(--card-deck-card-height) + var(--space-8));
+  /* Card is much larger now (2026-09-16, direct feedback: "larger cards
+     but moved down so the front card is roughly half top part visible")
+     — height grows well past the viewport so the top-inset below can
+     push it down until only its top half clears the mask, rather than
+     the whole card mostly fitting with a thin clipped sliver. Width
+     follows from the 1.586 ID-1 ratio (see CardDeck.module.css). */
+  /* 25% smaller than the prior 3x --space-64 (2026-09-16, direct
+     feedback: "cards smaller 25% so they all fit" — the third rear
+     card's right edge ran past the track's own right boundary at the
+     larger size). CardDeck.tsx's own REST_SCALE_X/Y shrink by the same
+     25% alongside this, so the whole stack scales down together rather
+     than the gap between cards staying fixed while only the cards
+     themselves shrink. */
+  /* 0.75 → 0.84 of 3 × --space-64 (2026-10-12, direct feedback: slightly larger
+     wallet cards); CardDeck.tsx's rest offsets are eased by the same step so the
+     rear cards still end inside the screen. */
+  --card-deck-card-height: calc(var(--space-64) * 3 * 0.84);
+  /* Pushed down until only the card's top half is visible (2026-09-16,
+     direct feedback) — the card starts far enough below the viewport's
+     own top that exactly half its height (card-height / 2) still fits
+     above the viewport's BOTTOM edge, where the mask cuts it off. Not
+     top-inset = card-height / 2 directly: that put the inset itself
+     past the viewport's own height, leaving nothing but a rotated
+     sliver visible (caught on screenshot before landing on this form). */
+  /* Room above the front card for the rear cards, which step up behind it and
+     lean (2026-10-12: cards are shown in full, so this replaces the old
+     half-card inset). */
+  --card-deck-top-inset: var(--space-32);
+  --shell-fade-height: var(--space-48);
+  /* .topFade/.bottomFade's own height (2026-09-14, direct feedback:
+     "make shadows top bottom more height... keep gradients, keep
+     position") — separate from --shell-fade-height since that token is
+     load-bearing for five other things (.content's padding, the
+     composer transcript's padding, history/buy transcript padding) that
+     were not asked to change. Same --shell-fade gradient, same top:0/
+     bottom:0 anchoring — only the band's own height grows. */
+  --shell-chrome-fade-height: var(--space-64);
+  /* The bottom fade is as tall as the navigation (2026-10-28, direct feedback: "pull up the bottom shadow … so it affects content
+     throughout the nav height, about 90px"): content fades across the whole band the nav sits in, not just its last
+     32 px. It is the page mask's bottom ramp and the .bottomFade overlay's height; the top keeps its own spans. */
+  --shell-bottom-fade-height: var(--shell-nav-height);
+  --shell-fade: linear-gradient(to bottom, var(--surface-0), transparent);
+  /* Fade span was --shell-inset (16px) — nearly invisible against a
+     ~700-900px transcript, reading as a hard cutoff rather than a soft
+     fade (2026-09-13, direct feedback: "shouldn't have this hard line").
+     Uses --shell-fade-height (48px) instead, the same span Home's own
+     scroll-under-header fade already uses, so both read as the same
+     global fade language rather than two different distances. */
+  /* The mask's own fade geometry, separate from --shell-fade-height
+     (2026-09-13, direct feedback: "should be smaller, that gradient top
+     shadow"). Its own tokens because --shell-fade-height is load-bearing
+     for five other things — the dock fade's height, .content's padding,
+     the history and buy transcripts' padding — and shrinking this fade
+     should not move any of those.
+     Two numbers, not one (2026-09-13 follow-up, direct feedback: "upper
+     one should be higher, bottom one should be lower — height to keep
+     gradient fade remain or even slight larger, what matters more is
+     reducing the BEGINNING of the fade zone, not the gradient zone"):
+     --shell-mask-inset is where full transparency starts (pushed toward
+     the edge shrinks how much content is invisible before any fade
+     begins); --shell-mask-span is the ramp's own height from there to
+     fully opaque, independent of the inset. A single --shell-mask-fade
+     conflated the two — shrinking it moved the fade's start AND its
+     height together, when only the start needed to move. */
+  /* Corrected direction (2026-09-13, fourth follow-up, against an actual
+     mockup): the *previous* washed-out look on Explore turned out to be a
+     completely different, unrelated overlay (.header::after, fixed
+     separately — see MobileFrame.module.css) — not this mask. Shrinking
+     the span to 8px here was chasing the wrong bug: it produced a short,
+     hard-edged ramp buried deep into the content, when the actual ask
+     (shown against a side-by-side mockup) was the opposite — a long,
+     soft gradient anchored right at the header/nav edge. Inset stays at
+     0 (fade starts right at the edge, no dead gap first); span goes back
+     up to a generous 64px so the ramp itself reads as smooth, not a thin
+     line. */
+  /* Ramp shortened, softness kept (2026-09-13, fifth follow-up): "top move
+     top, bottom move bottom" meant the point where content reaches full
+     opacity should sit closer to each edge — a shorter transition — while
+     the transition itself stays a smooth curve, not a hard cutoff.
+     Confirmed with Prem this is about the ramp's own length, not the
+     inset (which stays 0 — the fade still starts right at the edge). */
+  --shell-mask-inset: 0px;
+  --shell-mask-span: var(--space-32);
+  /* mask-size defaults to auto, which does not size a gradient mask to the
+     element's own box — every consumer measured the fade reaching 100+px
+     into content regardless of --shell-mask-span (2026-09-14, live pixel
+     sampling: painted brightness at the "Trending"/"perpspad" rows stayed
+     well below full opacity at 80px and 130px down, though computed style
+     reported color/opacity as full-bright). Forcing 100% 100% no-repeat
+     makes the ramp span exactly the box's own height, matching the inset/
+     span math. This value is meaningless without mask-size/mask-repeat
+     alongside it, so it ships as one shorthand rather than a bare image —
+     every consumer uses `mask: var(--shell-transcript-mask);`, never
+     `mask-image`. */
+  --shell-transcript-mask: linear-gradient(to bottom,
+    transparent, transparent var(--shell-mask-inset),
+    var(--surface-0) calc(var(--shell-mask-inset) + var(--shell-mask-span)),
+    var(--surface-0) calc(100% - var(--shell-mask-inset) - var(--shell-mask-span)),
+    transparent calc(100% - var(--shell-mask-inset)), transparent)
+    0 0 / 100% 100% no-repeat;
+}

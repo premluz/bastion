@@ -17,6 +17,7 @@ import styles from './AssetsHomeHeader.module.css';
 // Money page it opens must show the same balance; sourced from
 // moneySummary.ts rather than duplicated as two independent numbers.
 import { MONEY_PLACEHOLDER } from './moneySummary';
+import { useMoney } from './useMoney';
 
 // Action row (Buy/Send/Receive/Stake/Swap) moved out to its own
 // WalletActionRow.tsx component (2026-09-13, direct feedback: "remove
@@ -54,6 +55,7 @@ interface AssetsHomeHeaderProps {
 // hero figure above it (one summary, two presentations); Money is the
 // placeholder documented above.
 export function AssetsHomeHeader({ totalValue, changeAbs, changePercent, onSelectMoney, onSelectInvestments }: AssetsHomeHeaderProps) {
+  const money = useMoney().total;
   // No glow and no change row under the balance (2026-10-06, direct
   // feedback): the top of Home carries a faint texture instead (.root's
   // ::before), and the Investments card below still shows the change.
@@ -71,7 +73,7 @@ export function AssetsHomeHeader({ totalValue, changeAbs, changePercent, onSelec
         {/* Money first, then Investments (2026-10-06, direct feedback: swap
             them; "Crypto" renamed to Investments and opens Portfolio's
             Investments tab). */}
-        <BalanceCategoryCard label="Money" value={MONEY_PLACEHOLDER.value} changeAbs={MONEY_PLACEHOLDER.changeAbs}
+        <BalanceCategoryCard label="Money" value={money} changeAbs={MONEY_PLACEHOLDER.changeAbs}
           changePercent={MONEY_PLACEHOLDER.changePercent} earningRate={MONEY_PLACEHOLDER.earningRate}
           {...(onSelectMoney ? { onClick: onSelectMoney } : {})} />
         <BalanceCategoryCard label="Investments" value={totalValue} changeAbs={changeAbs} changePercent={changePercent} glow

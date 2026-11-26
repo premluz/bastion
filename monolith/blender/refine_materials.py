@@ -4,11 +4,13 @@ import bpy
 
 import materials as shared
 
-COPPER = (0.955, 0.638, 0.538, 1.0)  # linear reflectance of clean copper
+# Linear reflectance. Clean copper is (0.955, 0.638, 0.538), which reads rose under a warm light; this is the
+# amber of copper with the blue taken out of it, and its green held up so repeated reflections do not go red.
+COPPER = (0.93, 0.70, 0.40, 1.0)
 BODY_VALUE, BODY_ROUGHNESS = 0.02, 0.5
 LIP_ROUGHNESS = 0.1
 COPPER_ROUGHNESS = 0.2
-POLISHED_ROUGHNESS = 0.08
+POLISHED_ROUGHNESS = 0.14
 # Bead-blast grain: features of about 0.025 mm. At 0.25 mm it read as leather in the macros. This is below a pixel
 # in every frame, so it shows as the softness of the sheen and never as a pattern.
 GRAIN_SCALE, GRAIN_STRENGTH = 40000.0, 0.05
@@ -16,11 +18,9 @@ DRIFT_SCALE, DRIFT = 9.0, 0.03
 # Brushing runs round the cube (u); the lines are about 0.15 mm apart (v, metres).
 BRUSH_SCALE = (40.0, 6500.0, 1.0)
 BRUSH_STRENGTH, BRUSH_ROUGHNESS, BRUSH_ANISOTROPY = 0.12, 0.04, 0.5
-LIGHT_KELVIN = 2400.0
-# The strips are seen only by their light on copper, which takes the green and blue out of it. Each is filtered by
-# the copper reflections its light makes on the way out, in reverse, so the glow that reaches the lens is the amber
-# asked for: off the cove and the floor out of the closed slit, off the lid's rim when it is lifted.
-CLOSED_BOUNCES, OPEN_BOUNCES = 2.2, 1.0
+# The strips are a near-white warm light, this share of the way from white to the black body's colour: the copper
+# supplies the colour, the light does not.
+LIGHT_KELVIN, LIGHT_SATURATION = 3000.0, 0.45
 FLOOR_VALUE, FLOOR_ROUGHNESS = 0.0008, 0.8
 
 
@@ -64,21 +64,22 @@ def brushed_copper():
     return material
 
 
-def hidden_light(name, strength, bounces):
+def hidden_light(name, strength):
     """Warm emission, the same along the whole strip: any gradient in the glow comes from the cavity, not the source."""
     material = bpy.data.materials.new(name)
     material.use_nodes = True
     nodes, links = material.node_tree.nodes, material.node_tree.links
     nodes.clear()
-    warm, correction = nodes.new('ShaderNodeBlackbody'), nodes.new('ShaderNodeVectorMath')
+    warm, tint, paled = nodes.new('ShaderNodeBlackbody'), nodes.new('ShaderNodeVectorMath'), nodes.new('ShaderNodeVectorMath')
     glow, output = nodes.new('ShaderNodeEmission'), nodes.new('ShaderNodeOutputMaterial')
     warm.inputs['Temperature'].default_value = LIGHT_KELVIN
-    correction.operation = 'MULTIPLY'
-    gains = [channel ** -bounces for channel in COPPER[:3]]
-    correction.inputs[1].default_value = [gain / max(gains) for gain in gains]
+    tint.operation, paled.operation = 'SCALE', 'ADD'
+    tint.inputs['Scale'].default_value = LIGHT_SATURATION
+    paled.inputs[1].default_value = [1.0 - LIGHT_SATURATION] * 3
     glow.inputs['Strength'].default_value = strength
-    links.new(warm.outputs[0], correction.inputs[0])
-    links.new(correction.outputs['Vector'], glow.inputs['Color'])
+    links.new(warm.outputs[0], tint.inputs[0])
+    links.new(tint.outputs['Vector'], paled.inputs[0])
+    links.new(paled.outputs['Vector'], glow.inputs['Color'])
     links.new(glow.outputs[0], output.inputs['Surface'])
     return material
 
@@ -108,18 +109,15 @@ def panel_light(name, strength, falloff, axis):
     return material
 
 
-def cube_set(channel, well, is_open):
+def cube_set(channel, interior):
     """Every material the cube's slots name, for the given emitter strengths."""
     copper = brushed_copper()
-    bounces = OPEN_BOUNCES if is_open else CLOSED_BOUNCES
     return {
         'body': blasted('Bead-Blasted Black', BODY_VALUE, BODY_ROUGHNESS),
         'lip': polished('Polished Black Lip', shared._grey(BODY_VALUE), LIP_ROUGHNESS),
         'copper': copper,
         'copper_polished': polished('Polished Copper', COPPER, POLISHED_ROUGHNESS),
         'engraving': polished('Engraved Copper', COPPER, COPPER_ROUGHNESS),
-        # The lid's underside: the same satin copper without the brushing, which would draw the lathe's mitres on a flat plate.
-        'underside': polished('Satin Copper Plate', COPPER, COPPER_ROUGHNESS),
-        'channel_light': hidden_light('Channel Light', channel, bounces),
-        'well_light': hidden_light('Well Light', well, OPEN_BOUNCES),
+        'channel_light': hidden_light('Channel Light', channel),
+        'interior_light': hidden_light('Interior Light', interior),
     }

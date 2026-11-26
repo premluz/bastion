@@ -58,22 +58,6 @@
         },
         "children": [
           {
-            "id": "ton",
-            "type": "asset-row",
-            "props": {
-              "variant": "market",
-              "entityId": "ton",
-              "name": "Toncoin",
-              "symbol": "TON",
-              "value": "$0.0068",
-              "marketCap": "$5.2M",
-              "volume": "$3.7M",
-              "deltaPercent": 303.43,
-              "href": "#explore/asset/ton"
-            },
-            "reveal": 2
-          },
-          {
             "id": "lisk",
             "type": "asset-row",
             "props": {
@@ -84,9 +68,25 @@
               "value": "$0.9719",
               "marketCap": "$228.3M",
               "volume": "$7.2M",
-              "deltaPercent": 273.92,
+              "deltaPercent": 27.39,
               "href": "#explore/asset/lisk",
               "badge": "Verified"
+            },
+            "reveal": 2
+          },
+          {
+            "id": "ton",
+            "type": "asset-row",
+            "props": {
+              "variant": "market",
+              "entityId": "ton",
+              "name": "Toncoin",
+              "symbol": "TON",
+              "value": "$5.21",
+              "marketCap": "$13.2B",
+              "volume": "$312.4M",
+              "deltaPercent": 12.84,
+              "href": "#explore/asset/ton"
             },
             "reveal": 3
           },
@@ -98,12 +98,13 @@
               "entityId": "xmr",
               "name": "Monero",
               "symbol": "XMR",
-              "value": "$0.003",
-              "marketCap": "$3.0M",
-              "volume": "$3.0M",
-              "deltaPercent": 194.19,
+              "value": "$162.40",
+              "marketCap": "$3.0B",
+              "volume": "$96.3M",
+              "deltaPercent": 9.42,
               "href": "#explore/asset/xmr",
-              "badge": "Risky"
+              "badge": "Risky",
+              "badgeTone": "risk"
             },
             "reveal": 4
           }

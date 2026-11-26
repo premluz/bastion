@@ -127,7 +127,7 @@ function expectControlStagger(frames: Awaited<ReturnType<typeof recordCubeEntry>
   const late = frames.find((frame) => frame.turnProgress > 0.7 && frame.turnProgress < 0.8);
   const end = frames.find((frame) => frame.turnProgress === 1);
   if (!start || !halfway || !late || !end) throw new Error('Control animation samples unavailable');
-  expect(start.controls.map((control) => control.id)).toEqual(['back', 'history', 'mic', 'voice']);
+  expect(start.controls.map((control) => control.id)).toEqual(['back', 'mic']);
   const delays = start.controls.map((control) => control.delay);
   expect(delays).toEqual([...delays].sort((a, b) => b - a));
   expect(new Set(delays).size).toBe(4);

@@ -9,6 +9,7 @@ import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import type { AssetDetail } from '../../engine/assetDetail';
 import { useAssetDetailStore } from '../../engine/stores/assetDetailStore';
 import { useFlowStore } from '../../engine/stores/flowStore';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { filterAssets, heldAssets, tradableAssets, trendingAssets } from '../../engine/walletAssets';
 import { AssetLogo } from '../nodes/AssetLogo';
 import { TrendDelta } from '../nodes/TrendDelta';
@@ -24,7 +25,8 @@ export function SearchFlow({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('');
   const { recents, remember } = useFlowStore();
   const openAsset = useAssetDetailStore((state) => state.open);
-  const all = useMemo(() => tradableAssets(), []);
+  const ledger = useLedgerStore((state) => state.ledger);
+  const all = useMemo(() => tradableAssets(), [ledger]);
   const choose = (asset: AssetDetail) => { remember(asset.id); openAsset(asset.id); onClose(); };
   const recent = recents.map((id) => all.find((asset) => asset.id === id)).filter((asset): asset is AssetDetail => asset !== undefined);
   const results = query.trim() ? filterAssets(all, query, null) : [];

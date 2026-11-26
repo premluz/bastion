@@ -14,7 +14,7 @@ export function AssetRow(props: AssetRowProps) {
     startContent={<span className={styles.accessory}><CoinLogo entityId={props.entityId} label={props.symbol} /></span>}
     label={<span className={styles.identity}>
       <span className={styles.name}><Text weight="medium">{owned ? props.symbol : props.name}</Text>
-        {props.badge && <span className={styles.badge}>{props.badge}</span>}</span>
+        {props.badge && <span className={props.badgeTone === 'risk' ? `${styles.badge} ${styles.badgeRisk}` : styles.badge}>{props.badge}</span>}</span>
       {owned ? <TrendDelta value={props.deltaPercent} /> : <Text type="supporting" color="secondary">{metadata}</Text>}
     </span>}
     endContent={<span className={styles.values}><Text weight="medium" hasTabularNumbers><SubtleMoney text={props.value} /></Text>

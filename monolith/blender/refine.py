@@ -1,5 +1,5 @@
 """
-Bastion refine pass v04 (Cycles): the 0.4 m desk cube, closed or with its lid lifted.
+Bastion refine pass v05 (Cycles): the 0.4 m desk cube, closed or with its lid lifted.
 
   Blender -b --factory-startup -P refine.py -- --state closed --shot hero --out /path/a_closed_wide.png
 
@@ -21,8 +21,8 @@ import refine_probe  # noqa: E402
 import refine_spec as spec  # noqa: E402
 import refine_stage  # noqa: E402
 
-# Emission of the hidden strips. The channel's bed is lit in both states; the well only under a lifted lid.
-CHANNEL_CLOSED, CHANNEL_OPEN, WELL_STRENGTH = 5.0, 0.8, 0.7
+# Emission of the hidden strips. Closed, only the slit's channel is lit; lifted, only the interior's strip.
+CHANNEL_CLOSED, INTERIOR_OPEN = 3.0, 300.0
 SHOTS = ('hero', *refine_stage.MACROS)
 PROBE_SIZE, PROBE_SAMPLES = (1280, 720), 128
 # The light reaches the camera only after several bounces between copper walls.
@@ -89,7 +89,7 @@ def main():
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
     configure_render(scene, opts)
-    materials = refine_materials.cube_set(CHANNEL_OPEN if is_open else CHANNEL_CLOSED, WELL_STRENGTH if is_open else 0.0, is_open)
+    materials = refine_materials.cube_set(0.0 if is_open else CHANNEL_CLOSED, INTERIOR_OPEN if is_open else 0.0)
     shells = refine_cube.build(materials, lift)
     refine_stage.build_lights([*shells, refine_stage.build_sweep()])
     refine_stage.set_world(scene)

@@ -8,8 +8,8 @@ import refine_spec as spec
 import refine_sweep
 import refine_ticks
 
-SLOTS = ('body', 'lip', 'copper', 'copper_polished', 'underside', 'channel_light', 'well_light')
-BODY, LIP, COPPER, POLISHED, UNDERSIDE, CHANNEL_LIGHT, WELL_LIGHT = range(len(SLOTS))
+SLOTS = ('body', 'lip', 'copper', 'copper_polished', 'channel_light', 'interior_light')
+BODY, LIP, COPPER, POLISHED, CHANNEL_LIGHT, INTERIOR_LIGHT = range(len(SLOTS))
 
 
 def _chamfer(from_point, to_point):
@@ -34,24 +34,26 @@ def _lid_profiles():
     cove = spec.COVE_RADIUS
     lining = [(half - lip, low, BODY), (half - spec.COPPER_SETBACK, low, COPPER), (back + cove, low, COPPER)]
     lining += refine_sweep.arc(back + cove, low - cove, cove, 90, 180, COPPER, spec.COVE_SEGMENTS)
-    lining += [(back, plug, UNDERSIDE), (0.0, plug, UNDERSIDE)]
+    rail_in = spec.TERRACE_OUTER + spec.INTERIOR_CHANNEL_FROM_TERRACE + spec.RAIL_CLEARANCE
+    rail_out, tip = rail_in + spec.INTERIOR_CHANNEL_WIDTH - 2 * spec.RAIL_CLEARANCE, plug - spec.RAIL_HEIGHT
+    # The plug's underside is the body's black; the step edges' reflections of the strip reach it as a soft wash.
+    lining += [(back, plug, BODY), (rail_out, plug, BODY), (rail_out, tip, BODY), (rail_in, tip, INTERIOR_LIGHT), (rail_in, plug, BODY), (0.0, plug, BODY)]
     return profile + lining[:1], lining
 
 
 def _terrace_profile():
-    """From the land inside the channel down to the mouth of the well, leaving the index-mark band open."""
-    cut, profile = spec.TERRACE_CHAMFER_LEG, []
-    for index in range(spec.TERRACES + 1):
+    """From the land down five steps to the flat black centre, leaving the index-mark band open. Only the step
+    edges are copper."""
+    cut, profile = spec.TERRACE_CHAMFER_RADIUS, []
+    for index in range(spec.TERRACES):
         radius, top = spec.terrace_radius(index), spec.terrace_height(index)
-        profile += [(radius, top, POLISHED), (radius - cut, top - cut, COPPER)]
-        if index == spec.TERRACES:
-            break
+        edge = refine_sweep.arc(radius, top - cut, cut, 90, 180, POLISHED, spec.TERRACE_CHAMFER_SEGMENTS)
         floor = spec.terrace_height(index + 1)
-        profile.append((radius - cut, floor, COPPER))
+        profile += [(radius, top, POLISHED), *edge[:-1], (*edge[-1][:2], BODY), (radius - cut, floor, BODY)]
         if index + 1 == spec.TICK_TERRACE:
             inner, outer = tick_band()
-            profile += [(outer, floor, None), (inner, floor, COPPER)]
-    return profile
+            profile += [(outer, floor, None), (inner, floor, BODY)]
+    return profile + [(0.0, spec.terrace_height(spec.TERRACES), BODY)]
 
 
 def tick_band():
@@ -64,22 +66,23 @@ def _body_profiles():
     half, bevel, lip, top = spec.HALF, spec.BEVEL, spec.LIP_CHAMFER, spec.BODY_TOP
     inner, outer = half - spec.SLIT_DEPTH, half - spec.SLIT_DEPTH + spec.CHANNEL_WIDTH
     bed = top - spec.CHANNEL_DEPTH
+    groove_in = spec.TERRACE_OUTER + spec.INTERIOR_CHANNEL_FROM_TERRACE
+    groove_out, groove_bed = groove_in + spec.INTERIOR_CHANNEL_WIDTH, top - spec.INTERIOR_CHANNEL_DEPTH
     profile = [(0.0, 0.0, None), (half - bevel, 0.0, BODY)]
     profile += refine_sweep.arc(half - bevel, bevel, bevel, -90, 0, BODY)
     profile += _chamfer((half, top - lip), (half - lip, top))
     lining = [
         (half - lip, top, BODY), (half - spec.COPPER_SETBACK, top, COPPER), (outer, top, COPPER), (outer, bed, CHANNEL_LIGHT),
-        (inner, bed, COPPER), (inner, top, COPPER),
+        (inner, bed, CHANNEL_LIGHT), (inner, bed + spec.SLIT_STRIP_HEIGHT, COPPER), (inner, top, BODY),
+        (groove_out, top, BODY), (groove_out, groove_bed, BODY), (groove_in, groove_bed, BODY), (groove_in, top, BODY),
     ]
     lining += _terrace_profile()
-    mouth = spec.terrace_radius(spec.TERRACES) - spec.TERRACE_CHAMFER_LEG
-    rim = spec.terrace_height(spec.TERRACES) - spec.WELL_LIP
-    floor = spec.terrace_height(spec.TERRACES) - spec.WELL_DEPTH
-    wall = mouth + spec.WELL_UNDERCUT
-    # The well's whole floor is the light under a lifted lid. The terraces and the lid's underside are facing copper
-    # mirrors, so its glow runs outward between them, a little dimmer and redder at each step.
-    lining += [(mouth, rim, COPPER), (wall, rim, COPPER), (wall, floor, WELL_LIGHT), (0.0, floor, WELL_LIGHT)]
     return profile + lining[:1], lining
+
+
+def _only(profile, keep):
+    """The profile with every span whose slot fails `keep` left open."""
+    return [(r, z, slot if slot is not None and keep(slot) else None) for r, z, slot in profile]
 
 
 def build(materials, lift):
@@ -89,11 +92,19 @@ def build(materials, lift):
     bpy.context.collection.objects.link(root)
     shells = []
     for name, (shell, lining), raise_by in (('body', _body_profiles(), 0.0), ('lid', _lid_profiles(), lift)):
-        for part, profile in ((name, shell), (f'{name} lining', lining)):
+        parts = [(name, shell), (f'{name} lining', _only(lining, lambda slot: slot != POLISHED)), (f'{name} edges', _only(lining, lambda slot: slot == POLISHED))]
+        for part, profile in parts:
+            if all(slot is None for _, _, slot in profile):
+                continue
             piece = refine_sweep.sweep(part, profile, ordered, root, spec.BEVEL, spec.HALF)
             piece.location.z = raise_by
         shells.append(bpy.data.objects[name])
+    # The rail's strip lights the copper step edges and nothing else directly. A black floor is a mirror at the angle
+    # these cameras see it from, and would show the strip as a sheet of light.
+    edges = bpy.data.collections.new('strip lit')
+    edges.objects.link(bpy.data.objects['body edges'])
+    bpy.data.objects['lid lining'].light_linking.receiver_collection = edges
     inner, outer = tick_band()
-    refine_ticks.build(root, inner, outer, spec.terrace_height(spec.TICK_TERRACE), materials['copper'], materials['engraving'])
+    refine_ticks.build(root, inner, outer, spec.terrace_height(spec.TICK_TERRACE), materials['body'], materials['engraving'])
     root.rotation_euler.z = math.radians(spec.TURN_DEGREES)
     return shells

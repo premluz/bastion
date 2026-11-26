@@ -1,5 +1,6 @@
-/* Gradient stand-in for real card art (2026-09-15, direct feedback: real
-   bg art arrives later — placeholder only). Fills its host box rather
+/* CSS-drawn card art (design review: the pale-concrete photo was the
+   brightest, most off-brand object in the app): a matte black body with
+   one copper slit and faint engraved strata. Fills its host box rather
    than setting its own aspect-ratio (2026-09-16): CardDeck stacks these
    absolutely at inset:0 and owns the deck's ID-1 aspect ratio itself, so
    a second aspect-ratio here would fight the deck's own height. */
@@ -8,7 +9,12 @@
   width: 100%;
   height: 100%;
   border-radius: var(--shell-radius);
-  background: linear-gradient(135deg, var(--surface-2) 0%, var(--accent-signal) 55%, var(--surface-3) 100%);
+  /* Matte on purpose: a flat fill, no sheen. --surface-0 is the darkest
+     semantic surface; light themes would turn it pale, so a theme-proof
+     --card-art-body token is requested in the phase report. */
+  background: var(--surface-0);
+  /* A black card on a near-black page needs its edge, or only its lines show (2026-11-24, first look). */
+  border: var(--shell-edge-width) solid var(--edge-highlight);
   color: var(--ink-primary);
   overflow: hidden;
 }
@@ -23,17 +29,37 @@
    container query units (cqw) size this against .root's own box, so it
    tracks whatever size CardDeck renders the card at without CardDeck
    needing to compute or pass down a scale factor itself. */
-.art {
+/* Strata are horizontal-only, engraved at low contrast: a few hairlines
+   at a coarse pitch so they read as texture, not a ruled page. */
+.root::before {
+  content: '';
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--space-48) - var(--shell-edge-width)), color-mix(in oklab, var(--edge) 60%, transparent) calc(var(--space-48) - var(--shell-edge-width)), color-mix(in oklab, var(--edge) 60%, transparent) var(--space-48));
+  pointer-events: none;
+}
+
+/* The one copper slit, full width at ~60% height. */
+.root::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 60%;
+  /* Twice the hairline: at half a pixel the copper blurs to grey. */
+  height: calc(var(--shell-edge-width) * 2);
+  background: var(--accent-signal);
+  pointer-events: none;
+}
+
+.storyStage {
+  width: calc(var(--space-64) * 5);
+  aspect-ratio: 1.586 / 1;
 }
 
 .content {
   container-type: size;
   position: absolute;
+  z-index: 1;
   inset: 0;
 }
 

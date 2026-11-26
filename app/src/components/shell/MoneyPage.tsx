@@ -1,35 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WalletTabSwitch } from './WalletTabSwitch';
-import { WalletActionRow } from './WalletActionRow';
-import { ContributingBalanceRow } from './ContributingBalanceRow';
-import { CardDeck } from './CardDeck';
-import { VirtualCardPlaceholder } from './VirtualCardPlaceholder';
-import { WalletCardTile } from './WalletCardTile';
+import { Text } from '@astryxdesign/core/Text';
+import { MoneyAccountsList } from './MoneyAccountsList';
+import { MoneyCardRow } from './MoneyCardRow';
 import { ActivityGroups } from './ActivityGroups';
 import { InvestmentsTab } from './InvestmentsTab';
-import { MONEY_HISTORY } from './moneyHistoryData';
-import { MONEY_PLACEHOLDER } from './moneySummary';
-import { afterOutflow, useBalanceStore } from '../../engine/stores/balanceStore';
-import { BalanceTotal, formatSignedAmount } from './BalanceTotal';
-import { Text } from '@astryxdesign/core/Text';
-import { TrendDelta } from '../nodes/TrendDelta';
-import { MoneyText } from '../trail/MoneyText';
+import { monthlyEarning } from './moneySummary';
+import { useMoney } from './useMoney';
+import { BalanceTotal } from './BalanceTotal';
 import { SectionHeading } from '../nodes/SectionHeading';
-import { WALLET_CARDS } from './cardData';
+import { MONEY_CARD } from './cardData';
 import { notifyPrototypeUnavailable } from './PrototypeNotice';
 import { PageTitle } from './PageTitle';
 import styles from './MoneyPage.module.css';
-
-// Made-up contributing balances (2026-09-15, direct feedback: "small
-// scrollable cards with logo (flag USA) USD, USDT, USDC — basically
-// these contributing balances") — no real fiat sub-account breakdown
-// exists in the universe seed, same authored-stand-in posture as
-// MONEY_PLACEHOLDER; these three sum to MONEY_PLACEHOLDER.value.
-const CONTRIBUTING_BALANCES = [
-  { id: 'usd', code: 'USD', amount: 1024.11 },
-  { id: 'usdt', code: 'USDT', amount: 1850.00, assetId: 'usdt' },
-  { id: 'usdc', code: 'USDC', amount: 601.34, assetId: 'usdc' },
-] as const;
 
 export type WalletTab = 'money' | 'crypto';
 export interface MoneyPageProps {
@@ -40,6 +23,8 @@ export interface MoneyPageProps {
   showTabSwitch?: boolean;
   /** The destination's name at the top (PageTitle); on where the dock carries no labels (tabs dock). */
   hasTitle?: boolean;
+  /** Open with the Activity section at the top of the view (the home's Activity heading); otherwise the page opens at its top. */
+  isActivityFocused?: boolean;
 }
 
 // Portfolio/Wallet nav destination (2026-09-15, direct feedback: "this is
@@ -63,15 +48,22 @@ export interface MoneyPageProps {
 // allocation/holdings build-out pushed this file well past a page-shell's
 // worth of JSX, same file-budget reasoning AssetsHomePage.tsx already
 // follows as its own file rather than living inside MobileFrame.tsx.
+/** How many of the latest transactions Money lists under Activity; the rest belong to the full history. */
+const MONEY_RECENT_COUNT = 3;
+
 const WALLET_TAB_ITEMS = [
   { id: 'money', label: 'Money' },
   { id: 'crypto', label: 'Investments' },
 ] as const;
 
-export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true, hasTitle = false }: MoneyPageProps) {
+export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true, hasTitle = false, isActivityFocused = false }: MoneyPageProps) {
   const [isHidden, setIsHidden] = useState(false);
-  // Less what the transfers have sent (stores/balanceStore.ts), so it matches the home's Money card.
-  const moneyTotal = afterOutflow(MONEY_PLACEHOLDER.value, useBalanceStore((state) => state.outflowCents));
+  const activityRef = useRef<HTMLDivElement>(null);
+  // Instant jump (default behavior), never smooth: it must not fight the page's enter transition, and it honors reduced motion by having no motion.
+  useEffect(() => { if (isActivityFocused && tab === 'money') activityRef.current?.scrollIntoView({ block: 'start' }); }, [isActivityFocused, tab]);
+  // The ledger's Money (useMoney.ts): its total, the balances it is made of (2026-09-15, direct feedback: "small scrollable
+  // cards with logo (flag USA) USD, USDT, USDC") and its activity, so it matches the home's Money card.
+  const money = useMoney();
   return (
     <div className={styles.root}>
       {showTabSwitch && <div className={styles.tabRow}>
@@ -88,33 +80,17 @@ export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true, 
       {hasTitle && <PageTitle title={tab === 'money' ? 'Money' : 'Investments'} />}
       {tab === 'money' ? (
         <>
+          {/* The Money brief's order (2026-11-24): the total and what it earns, the accounts, the card, the latest activity.
+              No action row, no card deck or dots, no percentage beside the total. */}
           <div className={styles.balanceBlock}>
-            <BalanceTotal label="Money total" value={moneyTotal} isHidden={isHidden} onToggleHidden={() => setIsHidden((value) => !value)} level={1} />
-            {/* The change beneath the figure as on Home's Money card and the Investments page: a gain in green, what the 6.4% has paid (2026-11-10, direct request). */}
-            <div className={styles.changeRow}>
-              <Text type="supporting" hasTabularNumbers className={styles.deltaUp}><MoneyText text={formatSignedAmount(MONEY_PLACEHOLDER.earnedAbs)} /></Text>
-              <TrendDelta value={MONEY_PLACEHOLDER.earningRate} />
-            </div>
+            <BalanceTotal label="Total balance" value={money.total} isHidden={isHidden} onToggleHidden={() => setIsHidden((value) => !value)} level={1} />
+            <Text type="supporting" color="secondary" hasTabularNumbers>{`Earning $${monthlyEarning(money.total)} / month`}</Text>
           </div>
-          <ContributingBalanceRow balances={CONTRIBUTING_BALANCES} isMasked={isHidden} />
-          <WalletActionRow variant="money" shape="circle" />
-          <div className={styles.section}>
-            <CardDeck aria-label="Cards"
-              renderDetails={(activeIndex) => <WalletCardTile
-                {...(onCardOpen ? { onManage: () => {
-                  const front = document.querySelector<HTMLElement>('[data-front="true"][role="button"]');
-                  if (front) onCardOpen(WALLET_CARDS[activeIndex]!.id, front.getBoundingClientRect());
-                  else notifyPrototypeUnavailable();
-                } } : {})} />}
-              {...(onCardOpen ? { onCardOpen: (index: number, rect: DOMRect) => onCardOpen(WALLET_CARDS[index]!.id, rect) } : {})}>
-              {WALLET_CARDS.map((card) => (
-                <VirtualCardPlaceholder key={card.id} lastFourDigits={card.lastFourDigits} {...(card.image ? { image: card.image } : {})} />
-              ))}
-            </CardDeck>
-          </div>
-          <div className={styles.section}>
-            <SectionHeading title="Activity" href="#wallet/activity" />
-            <ActivityGroups entries={MONEY_HISTORY} />
+          <MoneyAccountsList balances={money.parts} isMasked={isHidden} onViewAll={notifyPrototypeUnavailable} />
+          <MoneyCardRow card={MONEY_CARD} onManage={(id, rect) => (onCardOpen ? onCardOpen(id, rect) : notifyPrototypeUnavailable())} />
+          <div ref={activityRef} className={`${styles.section} ${styles.activity}`}>
+            <SectionHeading title="Activity" href="#wallet/activity" hasChevron />
+            <ActivityGroups entries={money.history.slice(0, MONEY_RECENT_COUNT)} />
           </div>
         </>
       ) : (

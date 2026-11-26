@@ -1,0 +1,115 @@
+/* Mobile shell tokens, part of shell.css (split 2026-11-20): frame width, orb, voice and page motion. */
+:root {
+  /* 414px — the iPhone Plus/Pro Max logical width, the widest phone tier
+     this shell targets. The frame fills the viewport height and is capped
+     only on width, so header pins to the top and nav to the bottom at any
+     viewport size rather than floating inside a fixed-height box. */
+  --shell-frame-max-width: calc(var(--space-64) * 6 + var(--space-24) + var(--space-4) + var(--space-2));
+  --assistant-orb-size: calc(var(--space-48) + var(--space-8));
+  --assistant-orb-expanded-size: var(--space-64);
+  --assistant-orb-fill: radial-gradient(circle at 35% 25%,
+    var(--orb-liquid-ice), var(--orb-liquid-blue) 35%, var(--surface-3) 85%);
+  --assistant-orb-color-a: var(--orb-liquid-blue);
+  --assistant-orb-color-b: var(--orb-liquid-ice);
+  /* The orb's third colour (2026-10-21, direct feedback: richer than copper alone, not as
+     colourful as the reference): the ribbon drifts between the two warm colours and this
+     one, and its outer glow leans toward it. Per theme: slate in dark, warm in light. */
+  --assistant-orb-color-c: var(--orb-color-third);
+  --assistant-orb-aura:
+    0 0 var(--space-16) oklch(from var(--orb-liquid-blue) l c h / var(--opacity-70)),
+    0 0 var(--space-48) oklch(from var(--orb-liquid-blue) l c h / var(--opacity-40)),
+    0 0 var(--space-64) oklch(from var(--orb-liquid-blue) l c h / var(--opacity-20));
+  --assistant-orb-ring: var(--edge-highlight);
+  --assistant-orb-glow: var(--glow);
+  --assistant-orb-halo: var(--halo-fill);
+  --assistant-orb-halo-strength: var(--tint-strong);
+  /* *4 → *6 → *3 (2026-09-13). Raised to *6 earlier the same day on
+     "the shadow is larger", then brought back down on the follow-up:
+     the shadow sits adjacent to the bottom edge at a smaller height,
+     with the glow reading on top of it rather than a tall wash up the
+     screen. Shared by both halo consumers — MobileFrame's composer/
+     conversation halo and ConversationModeOverlay's standalone one —
+     which are the same visual in the same two modes. */
+  --assistant-orb-halo-height: var(--halo-height);
+  /* Voice activity (2026-10-06): the user's speech lights a second bottom
+     wash, the assistant's speech pulses the orb's glow (not the sphere) —
+     same irregular talking rhythm for both. User wash kept faint (2026-10-06:
+     "much subtler"). */
+  --voice-user-fill: radial-gradient(130% 70% at 50% 100%, color-mix(in oklab, var(--presence) 9%, transparent), color-mix(in oklab, var(--presence) 3%, transparent) 45%, transparent 90%);
+  --voice-talk-duration: calc(var(--duration-480) * 2);
+  --voice-level-low: .55;
+  --voice-level-mid: .8;
+  --voice-level-rest: .9;
+  --assistant-orb-rest-opacity: var(--opacity-70);
+  --assistant-orb-rest-scale: 0.92;
+  --assistant-orb-duration: var(--motion-shimmer-duration);
+  --assistant-orb-ease: var(--motion-enter-ease);
+  --shell-mode-duration: var(--duration-480);
+  --shell-mode-ease: var(--motion-enter-ease);
+  --shell-controls-delay: var(--motion-enter-duration);
+  /* Assistant overlay entrance (2026-09-17, direct feedback: "modals
+     should slide up motion, confident, decisive, dynamic, eased...
+     applied to clicking AI assistant also"; follow-up: "more decisive,
+     could start from middle to feel more dynamic") — ComposerModeOverlay
+     and ConversationModeOverlay both previously nudged in from
+     translateY(--shell-inset), a bare 16px fade-slide. --ease-decel
+     (strong deceleration, starts fast and settles) reads as decisive
+     where --motion-enter-ease's balanced in-out reads as gentle.
+     Duration dropped from --shell-mode-duration (480ms, this token's own
+     first pass) to --duration-320 — a full-height 480ms traverse read as
+     a slow climb, not decisive. Travel distance is 50% (the consuming
+     keyframes' own translateY), not 100%: starting already at the
+     screen's vertical middle rather than fully off-screen is what "start
+     from middle" asked for — the surface arrives already in motion
+     instead of crossing the whole height. */
+  /* Page landing (2026-09-30, direct feedback: "modern motion page
+     landing stagger fade ins, decisive, subtle"). Each tab arrives as a
+     short rise out of a soft blur, its sections following one stagger
+     step apart — decisive deceleration, short travel, nothing bouncy. */
+  /* A detail page's exit: very fast, the page shrinking back toward where it came from and
+     fading, its sections leaving bottom-up a half-stride apart (2026-10-23, motion-language.md). */
+  --detail-exit-duration: calc(var(--duration-120) + var(--duration-150));
+  --detail-exit-scale: .9;
+  --detail-section-exit-duration: var(--duration-150);
+  --detail-exit-stagger: calc(var(--motion-assembly-stagger) / 2);
+  --shell-page-enter-duration: var(--duration-480);
+  --shell-page-enter-ease: var(--ease-float);
+  --shell-page-enter-rise: var(--space-12);
+  --shell-page-enter-blur: var(--blur-8);
+  --shell-page-stagger: var(--motion-assembly-stagger);
+  /* Island morph (2026-09-30, revised same day on direct feedback: "too
+     cartoony, too abrupt, just stretches to the sides — should come down
+     and expand both sides as if from under the notch"). Two beats, no
+     scale pop: an island-sized pill (~126×36) drops from the top edge on a
+     decisive deceleration, and as it settles it widens both ways on the
+     gentle spring (~1% overshoot). Tabs fade in once it is mostly open.
+     Drop distance assumes the switch is the page's first section, sitting
+     directly under the header. Whole entrance ≈ 0.65s. */
+  --morph-from-width: calc(var(--space-64) * 2 - var(--space-2));
+  --morph-from-height: calc(var(--space-32) + var(--space-4));
+  --morph-notch-top: var(--space-12);
+  --morph-drop-distance: calc(var(--shell-header-height) - var(--morph-notch-top));
+  --morph-drop-duration: var(--duration-320);
+  --morph-drop-ease: var(--ease-float);
+  --morph-expand-delay: var(--duration-200);
+  --morph-width-duration: var(--duration-480);
+  --morph-width-ease: var(--ease-spring-soft);
+  --morph-height-duration: var(--duration-320);
+  --morph-height-ease: var(--ease-spring-soft);
+  --morph-fade-duration: var(--duration-120);
+  --morph-content-from-scale: .96;
+  --morph-content-delay: calc(var(--morph-expand-delay) + var(--duration-200));
+  --morph-content-duration: var(--duration-200);
+  --shell-overlay-enter-duration: var(--duration-320);
+  --shell-overlay-enter-ease: var(--ease-decel);
+  /* Page recede: opening the assistant pushes the current page back in
+     depth rather than just dimming it — the page shrinks slightly toward
+     its own centre, blurs, and fades, so the composer reads as a layer in
+     front of it. Conversation mode recedes further than the composer,
+     since it takes over the whole surface. */
+  --shell-recede-scale: 0.94;
+  --shell-recede-scale-far: 0.90;
+  --shell-recede-blur: var(--blur-8);
+  --shell-recede-blur-far: var(--blur-16);
+  --shell-recede-opacity: var(--opacity-40);
+}

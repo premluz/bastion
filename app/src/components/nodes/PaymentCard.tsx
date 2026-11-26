@@ -5,7 +5,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { ChevronRightIcon, CurrencyDollarIcon, HomeIcon, WalletIcon } from '@heroicons/react/24/outline';
+import { CurrencyDollarIcon, HomeIcon, WalletIcon } from '@heroicons/react/24/outline';
 import { RollingText } from '../trail/RollingText';
 import { StreamingText } from '../trail/StreamingText';
 import { PaymentTransferDetails } from './PaymentTransferDetails';
@@ -37,23 +37,9 @@ function TransferRoute({ from, to, isSuccess, isPending, inline }: {
 }) {
   return <div className={styles.route} data-success={isSuccess ? '' : undefined}
     data-pending={isPending ? '' : undefined} data-inline={inline ? '' : undefined} aria-hidden="true">
-    {(!isSuccess || inline) && <>
-      <span className={styles.party} data-side="from"><span className={styles.disc}><PartyDisc party={from} /></span></span>
-      <span className={styles.chevrons}>
-        <ChevronRightIcon className={styles.chevron} />
-        <ChevronRightIcon className={styles.chevron} />
-        <ChevronRightIcon className={styles.chevron} />
-      </span>
-      <span className={styles.party} data-side="to"><span className={styles.disc}><PartyDisc party={to} /></span></span>
-    </>}
-    {isSuccess && <>
-      <span className={styles.ripple} />
-      <span className={styles.ripple} />
-      <span className={styles.ripple} />
-      <span className={styles.mark}>
-        <svg viewBox="0 0 24 24" className={styles.check}><path d="M6.5 12.5l3.5 3.5 7.5-8" pathLength={1} /></svg>
-      </span>
-    </>}
+    <span className={styles.party} data-side="from"><span className={styles.disc}><PartyDisc party={from} /></span></span>
+    <span className={styles.lane}>{isSuccess && <span className={styles.mark} />}</span>
+    <span className={styles.party} data-side="to"><span className={styles.disc}><PartyDisc party={to} /></span></span>
   </div>;
 }
 
@@ -116,7 +102,7 @@ export function PaymentCard(props: PaymentCardProps) {
   const detailRows = [{ label: 'From', value: from.name }, { label: 'To', value: props.to.name }, ...props.details,
     ...(props.purpose ? [{ label: 'Note', value: props.purpose }] : [])];
   return <div ref={root} className={styles.root} data-payment-card={props.mode} data-presentation={props.presentation}>
-    <Card variant={success && !playsInline ? 'green' : 'default'} padding={0} className={styles.card ?? ''}>
+    <Card variant="default" padding={0} className={styles.card ?? ''}>
       {!playsInline && <header className={styles.header}><Text type="body" weight="medium">{props.title}</Text></header>}
       {editing ? <div className={styles.fields}>
         <div data-payment-field="amount"><TextInput label="Amount in USD" value={props.amount}
@@ -128,14 +114,14 @@ export function PaymentCard(props: PaymentCardProps) {
         <div className={styles.inlineAmount}><Amount amount={props.amount} page={false} /></div>
         <TransferRoute from={from} to={props.to} isSuccess={success} isPending={pending} inline />
         <PartyCaptions from={from} to={props.to} isLanded={success} />
-        <div className={styles.summary}><PaymentTransferDetails rows={detailRows} isOpen={false} /></div>
+        <div className={styles.summary}><PaymentTransferDetails rows={detailRows} /></div>
       </> : <>
         <TransferRoute from={from} to={props.to} isSuccess={success} isPending={playsInline && pending} inline={playsInline} />
         <PartyCaptions from={from} to={props.to} isLanded={success} />
         {/* A page's title and its send's progress are its header's (ActionConfirmStep). */}
         <div className={styles.summary}>
           <Amount amount={props.amount} page={page} />
-          <PaymentTransferDetails rows={detailRows} isOpen={page} />
+          <PaymentTransferDetails rows={detailRows} />
         </div>
       </>}
       {editing && <Text type="supporting" color="secondary">Main balance: {props.balance}</Text>}

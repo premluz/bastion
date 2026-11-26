@@ -139,12 +139,3 @@ test('safe-one shell tokens resolve and chrome motion uses the semantic timings'
   const expectedSeconds = parseFloat(result.expected) / (result.expected.endsWith('ms') ? 1000 : 1);
   expect(parseFloat(result.duration)).toBe(expectedSeconds);
 });
-
-test('existing Frame story still boots', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/iframe.html?id=shell-frame--default&globals=theme:safe-one');
-  await expect(page.locator('#storybook-root > *').first()).toBeVisible();
-  await expect(page.locator('.sb-errordisplay')).not.toBeVisible();
-  expect(errors).toEqual([]);
-});

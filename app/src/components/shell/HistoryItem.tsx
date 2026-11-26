@@ -29,6 +29,7 @@ export function HistoryItem({ entry, onSelect, leading = 'avatar' }: HistoryItem
       endContent={<span className={styles.value}>
         {amount && <Text type="body" weight="medium" hasTabularNumbers className={entry.direction === 'in' ? styles.incoming : styles.amount}><SubtleMoney text={amount} /></Text>}
         {entry.status !== 'confirmed' && <Badge variant={entry.status === 'failed' ? 'error' : 'neutral'}
+          {...(entry.status === 'failed' ? {} : { className: styles.pending })}
           label={entry.status === 'failed' ? 'Failed' : 'Pending'} />}
       </span>} />
   );

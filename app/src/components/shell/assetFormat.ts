@@ -1,8 +1,9 @@
 import { countUpFrom } from '../trail/countUp';
 
 // Money on the asset page (2026-11-06): two decimals for anything worth a dollar or more, and enough significant digits
-// for the sub-cent tokens Explore lists ($0.0068), which two decimals would round to nothing.
-const SMALL_PRICE_DIGITS = 3;
+// for the sub-cent tokens Explore lists ($0.0068), which two decimals would round to nothing. Four, not three, so a
+// price Explore authors at four digits ($0.9719) reads the same on the asset page and in Search.
+const SMALL_PRICE_DIGITS = 4;
 
 export function formatUsd(value: number, { signed = false }: { signed?: boolean } = {}): string {
   const magnitude = Math.abs(value);

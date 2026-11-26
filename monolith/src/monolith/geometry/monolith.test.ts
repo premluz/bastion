@@ -41,15 +41,19 @@ describe.each(VARIANTS.map((v) => [v.name, v] as const))('%s', (_name, variant) 
     }
   });
 
-  it('keeps every pair of pieces exactly one cut width apart or more', () => {
+  it('keeps every pair of pieces at least their slot apart', () => {
     const cutWidth = 0.035;
     const model = buildMonolith(variant, { cutWidth, bevel: BEVEL });
+    // A slot authored finer (gauge < 1) is still a full slot of its own width, never a touch.
+    const finest = (i: number, j: number): number => Math.min(1, ...[...(variant.pieces[i]?.cells.flat() ?? []), ...(variant.pieces[j]?.cells.flat() ?? [])]
+      .filter((b) => b.mode === 'cut').map((b) => b.gauge));
     model.pieces.forEach((pa, i) =>
-      model.pieces.slice(i + 1).forEach((pb) => {
+      model.pieces.slice(i + 1).forEach((pb, k) => {
+        const slot = cutWidth * finest(i, i + 1 + k);
         for (const ca of pa.cells) {
           for (const cb of pb.cells) {
             const gap = separation(vertices(ca), vertices(cb), [...normals(ca), ...normals(cb)]);
-            expect(gap, `${pa.id} ↔ ${pb.id}`).toBeGreaterThanOrEqual(cutWidth - 1e-6);
+            expect(gap, `${pa.id} ↔ ${pb.id}`).toBeGreaterThanOrEqual(slot - 1e-6);
           }
         }
       }),

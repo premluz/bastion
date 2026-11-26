@@ -1,54 +1,57 @@
 import { useState } from 'react';
-import { Button } from '@astryxdesign/core/Button';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { amountText, amountValue, pressKey } from '../../engine/amountInput';
+import { amountText, groupAmount } from '../../engine/amountInput';
 import type { AssetDetail } from '../../engine/assetDetail';
 import { resolveAssetDetail } from '../../engine/assetDetail';
-import { shortAddress } from '../../engine/receiveNetworks';
+import type { LedgerCommand } from '../../engine/ledger/commands';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
+import { recipientName, type SendRecipient } from '../../engine/sendRecipient';
 import { heldAssets } from '../../engine/walletAssets';
-import { AmountDisplay } from './AmountDisplay';
-import { AmountKeypad } from './AmountKeypad';
 import { AssetPicker } from './AssetPicker';
-import { formatQuantity, formatUsd } from './assetFormat';
+import { formatQuantity } from './assetFormat';
 import { FlowStep } from './FlowLayer';
-import { notifyShell } from './PrototypeNotice';
-import styles from './MoneyFlows.module.css';
+import { PaymentConfirmStep, type PaymentConfirmation } from './PaymentConfirmStep';
+import { SendAmountStep } from './SendAmountStep';
+import { SendRecipientStep } from './SendRecipientStep';
 
-const TOKEN_DECIMALS = 6;
+const USD_DECIMALS = 2;
 
-// Send (2026-11-06, after the references'): pick what to send from what is held, then how much and to whom. Simulated:
-// Review confirms what would have been sent, and nothing leaves the wallet (CLAUDE.md §1).
-export function SendFlow({ assetId, onClose }: { assetId?: string | undefined; onClose: () => void }) {
-  const [asset, setAsset] = useState<AssetDetail | undefined>(() => (assetId ? resolveAssetDetail(assetId) : undefined));
-  return asset?.position
-    ? <SendAmount asset={asset} onBack={() => setAsset(undefined)} onClose={onClose} />
-    : <FlowStep header={{ title: 'Send', leading: 'close', onLeadingClick: onClose }}>
-      <AssetPicker assets={heldAssets()} mode="held" onPick={setAsset} />
-    </FlowStep>;
+function confirmationOf(asset: AssetDetail, recipient: SendRecipient, quantity: number): PaymentConfirmation {
+  return {
+    title: `Send to ${recipientName(recipient)}`, from: { name: asset.symbol, icon: 'coin' }, to: { name: recipientName(recipient) },
+    amount: groupAmount(amountText(quantity * asset.price, USD_DECIMALS)),
+    details: [{ label: 'Amount', value: formatQuantity(quantity, asset.symbol) },
+      ...(asset.network ? [{ label: 'Network', value: asset.network }] : [])],
+    balance: formatQuantity(asset.position?.quantity ?? 0, asset.symbol),
+  };
 }
 
-function SendAmount({ asset, onBack, onClose }: { asset: AssetDetail; onBack: () => void; onClose: () => void }) {
-  const [amount, setAmount] = useState('');
-  const [recipient, setRecipient] = useState('');
-  const available = asset.position?.quantity ?? 0;
-  const value = amountValue(amount);
-  const isOver = value > available;
-  const canReview = value > 0 && !isOver && recipient.trim() !== '';
-  const review = () => {
-    notifyShell(`Simulated: ${formatQuantity(value, asset.symbol)} to ${shortAddress(recipient.trim())}. Nothing left your wallet.`);
-    onClose();
-  };
-  return <FlowStep header={{ title: `Send ${asset.symbol}`, leading: 'back', onLeadingClick: onBack }}
-    footer={<>
-      <AmountKeypad onKey={(key) => setAmount((current) => pressKey(current, key, TOKEN_DECIMALS))} />
-      <Button label="Review" variant="primary" className={styles.primary} isDisabled={!canReview} onClick={review} />
-    </>}>
-    <TextInput label="To" placeholder="Address or name" value={recipient} onChange={setRecipient} hasClear />
-    <AmountDisplay amount={amount} suffix={asset.symbol}
-      caption={isOver ? `More than your ${formatQuantity(available, asset.symbol)}` : `≈ ${formatUsd(value * asset.price)}`} />
-    <div className={styles.presets}>
-      <Button label={`Max · ${formatQuantity(available, asset.symbol)}`} variant="secondary" size="sm" className={styles.preset}
-        onClick={() => setAmount(amountText(available, TOKEN_DECIMALS))} />
-    </div>
-  </FlowStep>;
+// Send (2026-11-06, after the references'; reordered 2026-11-19, direct feedback: one question a screen, no form field
+// beside the number pad): what to send (skipped when the journey opens on an asset), who to, how much, then the same
+// confirmation the other journeys end on. Confirm takes it out of the simulated wallet (CLAUDE.md §1).
+function commandOf(asset: AssetDetail, recipient: SendRecipient, quantity: number): LedgerCommand {
+  const to = recipient.kind === 'person' ? { name: recipient.name, contactId: recipient.id } : { name: recipientName(recipient) };
+  return { type: 'send-asset', asset: { assetId: asset.id, symbol: asset.symbol, quantity, price: asset.price }, to };
+}
+
+export function SendFlow({ assetId, onClose }: { assetId?: string | undefined; onClose: () => void }) {
+  // Follows the ledger: the engine reads it non-reactively, so a Confirm re-renders this only through the subscription.
+  useLedgerStore((state) => state.ledger);
+  const [asset, setAsset] = useState<AssetDetail | undefined>(() => (assetId ? resolveAssetDetail(assetId) : undefined));
+  const [recipient, setRecipient] = useState<SendRecipient>();
+  const [quantity, setQuantity] = useState<number>();
+  const [isReviewing, setIsReviewing] = useState(false);
+  if (!asset?.position) {
+    return <FlowStep header={{ title: 'Send', leading: 'close', onLeadingClick: onClose }}>
+      <AssetPicker assets={heldAssets()} mode="held" onPick={setAsset} />
+    </FlowStep>;
+  }
+  // Opened on an asset there is no picker behind the recipient step, so its back leaves the journey.
+  if (!recipient) return <SendRecipientStep asset={asset} onPick={setRecipient} onBack={assetId ? onClose : () => setAsset(undefined)} />;
+  if (isReviewing && quantity !== undefined) {
+    return <PaymentConfirmStep name={`Send ${asset.symbol}`} confirmation={confirmationOf(asset, recipient, quantity)}
+      command={commandOf(asset, recipient, quantity)}
+      onBack={() => setIsReviewing(false)} onDone={onClose} />;
+  }
+  return <SendAmountStep asset={asset} recipient={recipient} {...(quantity !== undefined ? { initialQuantity: quantity } : {})}
+    onReview={(typed) => { setQuantity(typed); setIsReviewing(true); }} onBack={() => setRecipient(undefined)} />;
 }

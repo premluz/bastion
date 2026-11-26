@@ -63,6 +63,8 @@ export function useMobileFrame({ initialMode = 'idle', initialMessages = [], ini
   // to Money specifically. walletTab lives here rather than as local
   // state inside MoneyPage so Home's shortcut can drive it from outside.
   const [walletTab, setWalletTab] = useState<'money' | 'crypto'>('money');
+  // The home's Activity heading opens Money scrolled to its Activity section; every other way in opens at the top.
+  const [isActivityFocused, setIsActivityFocused] = useState(false);
   // Card Details screen (2026-09-16): lifted to the shell, not local state
   // inside MoneyPage, for the same reason walletTab is — CardDetailPage
   // needs to mount as its own full-screen overlay sibling of .chrome
@@ -170,7 +172,7 @@ export function useMobileFrame({ initialMode = 'idle', initialMessages = [], ini
     const id = nextId.current++;
     setMessages((current) => [...current, { id, text: text.trim(), source: 'voice', declinedOffer }]);
   };
-  const selectTab = (tab: TabDestination) => { setActiveTab(tab); setMode('idle'); };
+  const selectTab = (tab: TabDestination) => { setActiveTab(tab); setIsActivityFocused(false); setMode('idle'); };
   const openConversation = () => morphDock(() => { submit(value); setMode('conversation'); }, [`to-${voiceShape}`]);
   const closeConversation = () => morphDock(() => setMode('composer'), [`from-${voiceShape}`]);
   // `alongside` runs inside the same transition (2026-10-31: an alert card expanding into the turn it starts), `types` add to it.
@@ -185,9 +187,10 @@ export function useMobileFrame({ initialMode = 'idle', initialMessages = [], ini
   // Home's "Money" card jumps straight to the assets tab, preset to Money
   // (2026-09-15) — a real navigation, not just a tab preselect, since
   // Money currently only opens from Home or the nav's own Wallet icon.
-  const openMoney = () => { setActiveTab('assets'); setWalletTab('money'); setMode('idle'); };
-  const openInvestments = () => { setActiveTab('assets'); setWalletTab('crypto'); setMode('idle'); };
+  const openMoney = () => { setActiveTab('assets'); setWalletTab('money'); setIsActivityFocused(false); setMode('idle'); };
+  const openMoneyActivity = () => { setActiveTab('assets'); setWalletTab('money'); setIsActivityFocused(true); setMode('idle'); };
+  const openInvestments = () => { setActiveTab('assets'); setWalletTab('crypto'); setIsActivityFocused(false); setMode('idle'); };
   return { mode, setMode, activeTab, value, setValue, messages, liveTrailMessageId, inputRef, submit, recognizesVoiceScenario,
     say, decline, selectTab, openConversation, closeConversation, toggleComposer, assistantRef, closeComposer, conversationRef, submitAlert,
-    walletTab, setWalletTab, openMoney, openInvestments, selectedCard, openCard, closeCard, isCardClosing, requestCloseCard };
+    walletTab, setWalletTab, openMoney, openMoneyActivity, isActivityFocused, openInvestments, selectedCard, openCard, closeCard, isCardClosing, requestCloseCard };
 }

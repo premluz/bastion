@@ -4,7 +4,8 @@ import { Button } from '@astryxdesign/core/Button';
 import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu';
 import { amountText, amountValue, pressKey } from '../../engine/amountInput';
 import type { Account } from '../../engine/actions';
-import { CURRENT_ACCOUNT, sourceAccounts, type ActionDraft } from '../../engine/actionDrafts';
+import { currentAccount, sourceAccounts, type ActionDraft } from '../../engine/actionDrafts';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { AmountDisplay } from './AmountDisplay';
 import { AmountKeypad } from './AmountKeypad';
 import { FlowStep } from './FlowLayer';
@@ -22,7 +23,10 @@ export function ActionAmountStep({ draft, initial, onReview, onBack }: {
   initial?: { amount: number; from: Account };
 }) {
   const [amount, setAmount] = useState(initial ? amountText(initial.amount, CENTS) : '');
-  const [from, setFrom] = useState<Account>(initial?.from ?? CURRENT_ACCOUNT);
+  useLedgerStore((state) => state.ledger);
+  // Only the choice is held: the account (and its balance) is read fresh, so "Available" follows the ledger.
+  const [fromId, setFromId] = useState<string>((initial?.from ?? currentAccount()).id);
+  const from = sourceAccounts().find((account) => account.id === fromId) ?? currentAccount();
   const limit = draft.from ? draft.fixedLimit ?? 0 : from.balance;
   const value = amountValue(amount);
   const isOver = value > limit;
@@ -31,7 +35,7 @@ export function ActionAmountStep({ draft, initial, onReview, onBack }: {
     footer={<>
       {!draft.from && <DropdownMenu button={{ label: `From ${from.name} · ${usd(from.balance)}`, variant: 'secondary', className: styles.source }}
         >{sourceAccounts().map((account) => <DropdownMenuItem key={account.name} className={styles.sourceItem ?? ''}
-          label={`${account.name} · ${usd(account.balance)}`} onClick={() => setFrom(account)} />)}</DropdownMenu>}
+          label={`${account.name} · ${usd(account.balance)}`} onClick={() => setFromId(account.id)} />)}</DropdownMenu>}
       <AmountKeypad onKey={(key) => setAmount((current) => pressKey(current, key, CENTS))} />
       <Button label="Review" variant="primary" className={moneyStyles.primary} isDisabled={value <= 0 || isOver} onClick={() => onReview(value, from)} />
     </>}>
