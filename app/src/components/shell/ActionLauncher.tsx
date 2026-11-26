@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from 'react';
+import { useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Icon } from '@astryxdesign/core/Icon';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Item } from '@astryxdesign/core/Item';
@@ -17,6 +17,7 @@ import historyStyles from './HistoryItem.module.css';
 import pressStyles from '../../theme/press.module.css';
 import searchStyles from './SearchFlow.module.css';
 import styles from './ActionsFlow.module.css';
+import { useFlipList } from './useFlipList';
 
 const CATEGORY_HREF = '#actions/category/';
 
@@ -27,8 +28,14 @@ export function ActionLauncher({ onChoose, onClose }: { onChoose: (action: Walle
   const [filter, setFilter] = useState<ActionFilter>('all');
   const ledger = useLedgerStore((state) => state.ledger);
   const assets = useMemo(() => ({ tradable: tradableAssets(), held: heldAssets() }), [ledger]);
-  const actions = filterByCategory(matchActions(query, assets), filter);
-  const title = !query.trim() ? 'Most used' : actions.length ? 'Results' : `Nothing matches “${query.trim()}”`;
+  const isTyping = query.trim() !== '';
+  // Typing hides the kinds (2026-11-26, Prem: "tabs at bottom should fade out"), so a kind picked before must not narrow
+  // the results from behind them: typed words search every kind.
+  const matched = matchActions(query, assets);
+  const actions = isTyping ? matched : filterByCategory(matched, filter);
+  const title = !isTyping ? 'Most used' : actions.length ? 'Results' : `Nothing matches “${query.trim()}”`;
+  const list = useRef<HTMLDivElement>(null);
+  useFlipList(list, actions.map((action) => action.id).join('|'));
   // LinkChips is a row of links; here a tap only changes the filter (InvestmentsTab's own pattern).
   function onCategoryClick(event: MouseEvent<HTMLElement>) {
     if (!(event.target instanceof Element)) return;
@@ -39,16 +46,21 @@ export function ActionLauncher({ onChoose, onClose }: { onChoose: (action: Walle
     setFilter(id);
   }
   return <>
-    <div className={searchStyles.results} role="region" aria-label="Actions">
+    {/* Predictions stand at the bottom, by the field, and re-settle as each letter changes them (2026-11-26, Prem). */}
+    <div ref={list} className={`${searchStyles.results} ${styles.list}`} role="region" aria-label="Actions" data-typing={isTyping || undefined}>
       <section className={searchStyles.section} aria-label={title}>
         <div className={searchStyles.sectionHeader}><Text type="large" weight="medium">{title}</Text></div>
-        {actions.map((action) => <Item key={action.id} className={`${searchStyles.row} ${pressStyles.press}`} label={action.label} labelLines={1}
-          startContent={<ActionMark action={action} />} onClick={() => onChoose(action)} />)}
+        {actions.map((action) => <div key={action.id} className={styles.prediction} data-flip-key={action.id}>
+          <Item className={`${searchStyles.row} ${pressStyles.press}`} label={action.label} labelLines={1}
+            startContent={<ActionMark action={action} />} onClick={() => onChoose(action)} />
+        </div>)}
       </section>
     </div>
-    <div className={styles.kinds} onClick={onCategoryClick}>
-      <LinkChips label="Action kinds" variant="tabs" active={filter}
-        links={ACTION_CATEGORIES.map((category) => ({ id: category.id, label: category.label, href: `${CATEGORY_HREF}${category.id}` }))} />
+    <div className={styles.kinds} data-hidden={isTyping || undefined} inert={isTyping}>
+      <div className={styles.kindsRow} onClick={onCategoryClick}>
+        <LinkChips label="Action kinds" variant="tabs" active={filter}
+          links={ACTION_CATEGORIES.map((category) => ({ id: category.id, label: category.label, href: `${CATEGORY_HREF}${category.id}` }))} />
+      </div>
     </div>
     <div className={searchStyles.bar}>
       <TextInput label="Search actions" isLabelHidden placeholder="Search actions" value={query} onChange={setQuery} hasClear hasAutoFocus

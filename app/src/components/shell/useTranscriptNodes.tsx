@@ -1,9 +1,13 @@
+import type { MouseEvent } from 'react';
 import { ChatMessage, ChatMessageBubble } from '@astryxdesign/core/Chat';
 import { Text } from '@astryxdesign/core/Text';
 import { SceneRenderer } from '../../renderer/SceneRenderer';
 import { ThinkingTrail } from '../trail/ThinkingTrail';
 import { useTrailStore } from '../../engine/stores/trailStore';
 import { useBuyEthFlow } from '../../engine/useBuyEthFlow';
+import { resolveAssetDetail } from '../../engine/assetDetail';
+import { useAssetDetailStore } from '../../engine/stores/assetDetailStore';
+import { launchFrom } from './assetLaunch';
 import type { useScenarioThread } from './useScenarioThread';
 import { BuyEthTranscriptView } from './BuyEthTranscript';
 import { SendMoneyTranscript } from './SendMoneyTranscript';
@@ -51,6 +55,17 @@ export function useTranscriptNodes(state: ReturnType<typeof useMobileFrame>, { s
   // A message with neither a live trail nor a settled one (still
   // resolving, or the resolver found no match) renders as plain text.
   const voice = state.mode === 'conversation';
+  // A card or entity link in an answer opens that asset's page (2026-11-26), grown from the card as on Explore. The nodes
+  // only carry data-entity-id (CLAUDE.md rule 7); ids with no asset page are left alone.
+  const openAsset = useAssetDetailStore((detail) => detail.open);
+  const openEntity = (event: MouseEvent<HTMLElement>) => {
+    if (!(event.target instanceof Element)) return;
+    const entity = event.target.closest('[data-entity-id]');
+    const entityId = entity?.getAttribute('data-entity-id');
+    if (!entity || !entityId || !resolveAssetDetail(entityId)) return;
+    launchFrom(entity);
+    openAsset(entityId);
+  };
   const latestId = state.messages.at(-1)?.id;
   const transcript = state.messages.map(({ id, text, scene, trail, trailElapsedMs, buyAmount, voiceFeedback, role, alert }) => {
     const isLive = state.liveTrailMessageId === id;
@@ -82,7 +97,7 @@ export function useTranscriptNodes(state: ReturnType<typeof useMobileFrame>, { s
         {!isLive && trail && (
           <ThinkingTrail steps={trail} activeIndex={trail.length - 1} isComplete elapsedMs={trailElapsedMs ?? 0} skip={null} />
         )}
-        {scene && <SceneRenderer scene={scene} />}
+        {scene && <div onClick={openEntity}><SceneRenderer scene={scene} /></div>}
         {/* Only the latest answer offers next questions; older ones would ask from a stale point in the thread. */}
         {scene?.followUps && id === latestId && <SceneFollowUps followUps={scene.followUps}
           onAsk={(label, intent) => state.submit(label, voice ? 'voice' : undefined, intent)} />}
