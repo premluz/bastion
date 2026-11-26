@@ -1,0 +1,97 @@
+{
+  "id": "opportunity-ton-drivers",
+  "title": "What is moving Toncoin",
+  "intents": [
+    "why is toncoin moving",
+    "why is ton up",
+    "what is driving toncoin",
+    "why did toncoin go up this week",
+    "break down toncoin's move"
+  ],
+  "thinking": [
+    {
+      "id": "retrieve",
+      "kind": "retrieve",
+      "label": "Pulling Toncoin's 7-day price, volume and network activity",
+      "durationMs": 900
+    },
+    {
+      "id": "correlate",
+      "kind": "correlate",
+      "label": "Matching the price move against wallet sign-ups and exchange flows",
+      "durationMs": 1100
+    },
+    {
+      "id": "synthesize",
+      "kind": "synthesize",
+      "label": "Splitting the 12.84% into what drove it",
+      "confidence": 0.78,
+      "durationMs": 900
+    }
+  ],
+  "data": {
+    "ton-drivers": {
+      "kind": "series",
+      "series": [
+        {
+          "id": "contribution",
+          "label": "Contribution (pp)",
+          "points": [
+            {
+              "x": "New wallet sign-ups",
+              "y": 5.9
+            },
+            {
+              "x": "Exchange inflows",
+              "y": 3.4
+            },
+            {
+              "x": "Broader crypto rally",
+              "y": 2.6
+            },
+            {
+              "x": "Staking demand",
+              "y": 0.9
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "layout": {
+    "id": "root",
+    "type": "scene-grid",
+    "children": [
+      {
+        "id": "ton-drivers-text",
+        "type": "text-block",
+        "reveal": 1,
+        "props": {
+          "text": "Most of Toncoin's move came from inside its own network. New wallet sign-ups through the messenger app added about 5.9 points, and money moving onto exchanges another 3.4. The wider crypto rally explains only 2.6 points, so TON is moving on its own story, which also means it can cool on its own."
+        }
+      },
+      {
+        "id": "ton-drivers-bars",
+        "type": "contribution-bars",
+        "reveal": 2,
+        "props": {
+          "title": "What drove the 12.84%",
+          "valueSuffix": "pp"
+        },
+        "bind": {
+          "data": "ton-drivers"
+        }
+      }
+    ]
+  },
+  "followUps": [
+    {
+      "label": "Compare their risk and return",
+      "intent": "compare their risk and return"
+    },
+    {
+      "label": "Back to opportunities",
+      "intent": "show me market opportunities"
+    }
+  ]
+}

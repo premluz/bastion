@@ -5,7 +5,8 @@
 export const AGENT_SUGGESTIONS = [
   { id: 'mortgage', text: 'Top up the mortgage account, it’s short for today’s repayment.', prompt: 'Top up the mortgage account',
     handover: 'your mortgage account is $190 short for today’s repayment. Shall we top it up?' },
-  { id: 'positions', text: 'Review stale positions — the market has rebounded.' },
+  { id: 'opportunities', text: 'View market opportunities — three assets broke out this week.', prompt: 'Show me market opportunities', sceneId: 'market-opportunities',
+    handover: 'three assets broke out this week, and you hold none of them yet. Want to see them?' },
   { id: 'payment-request', text: 'Review Priya’s $240 payment request.', prompt: 'Review Priya’s payment request',
     handover: 'Priya Nair at Lumen Studio sent you a $240 invoice. Shall we review it?' },
   { id: 'portfolio', text: 'View portfolio details — it’s up this week.' },
@@ -16,6 +17,11 @@ export type AgendaItemId = AgendaItem['id'];
 const isAgendaItem = (item: (typeof AGENT_SUGGESTIONS)[number]): item is AgendaItem => 'prompt' in item;
 export const AGENDA: readonly AgendaItem[] = AGENT_SUGGESTIONS.filter(isAgendaItem);
 export const ALL_DONE_LINE = 'That’s everything on your list for now, Prem.';
+
+/** The agenda item a resolved scene answers, for items that run a scene rather than a scenario flow. */
+export function agendaItemForScene(sceneId: string): AgendaItem | undefined {
+  return AGENDA.find((item) => 'sceneId' in item && item.sceneId === sceneId);
+}
 
 /** The first recommended action not yet run or declined, in list order. */
 export function nextAgendaItem(handled: ReadonlySet<string>): AgendaItem | null {

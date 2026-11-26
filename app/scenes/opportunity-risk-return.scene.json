@@ -1,0 +1,101 @@
+{
+  "id": "opportunity-risk-return",
+  "title": "Risk against return",
+  "intents": [
+    "compare their risk and return",
+    "how risky are these opportunities",
+    "compare risk and return",
+    "which opportunity is riskiest",
+    "risk versus return for ton lisk and monero"
+  ],
+  "thinking": [
+    {
+      "id": "retrieve",
+      "kind": "retrieve",
+      "label": "Pulling 30-day volatility for the three, with Bitcoin and Ether as a yardstick",
+      "durationMs": 1000
+    },
+    {
+      "id": "synthesize",
+      "kind": "synthesize",
+      "label": "Plotting each week's return against how much the price swings",
+      "confidence": 0.82,
+      "durationMs": 900
+    }
+  ],
+  "data": {
+    "opportunity-risk": {
+      "kind": "scatter",
+      "points": [
+        {
+          "label": "TON",
+          "x": 38,
+          "y": 12.84,
+          "entityId": "ton"
+        },
+        {
+          "label": "LSK",
+          "x": 92,
+          "y": 27.39,
+          "entityId": "lisk"
+        },
+        {
+          "label": "XMR",
+          "x": 46,
+          "y": 9.42,
+          "entityId": "xmr"
+        },
+        {
+          "label": "BTC",
+          "x": 31,
+          "y": 3.74,
+          "entityId": "btc"
+        },
+        {
+          "label": "ETH",
+          "x": 44,
+          "y": 2.31,
+          "entityId": "eth"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "id": "root",
+    "type": "scene-grid",
+    "children": [
+      {
+        "id": "risk-text",
+        "type": "text-block",
+        "reveal": 1,
+        "props": {
+          "text": "Toncoin gives the most return for its swings: close to Bitcoin's volatility, with more than three times its weekly gain. Lisk has the biggest gain, but it swings about three times as much as Bitcoin. Monero sits between them."
+        }
+      },
+      {
+        "id": "risk-scatter",
+        "type": "risk-return-scatter",
+        "reveal": 2,
+        "props": {
+          "title": "7-day return against 30-day volatility",
+          "xAxisLabel": "30-day volatility (%)",
+          "yAxisLabel": "7-day return (%)",
+          "subjectEntityId": "ton"
+        },
+        "bind": {
+          "data": "opportunity-risk"
+        }
+      }
+    ]
+  },
+  "followUps": [
+    {
+      "label": "Why is Toncoin moving?",
+      "intent": "why is toncoin moving"
+    },
+    {
+      "label": "Back to opportunities",
+      "intent": "show me market opportunities"
+    }
+  ]
+}

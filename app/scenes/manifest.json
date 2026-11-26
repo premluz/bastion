@@ -44,6 +44,46 @@
         "compare zenith to similar defi tokens",
         "zenith vs other governance tokens"
       ]
+    },
+    {
+      "id": "market-opportunities",
+      "file": "market-opportunities.scene.json",
+      "module": "assistant",
+      "mount": "inline",
+      "intents": [
+        "show me market opportunities",
+        "view market opportunities",
+        "any market opportunities",
+        "what are the opportunities in the market",
+        "which assets are breaking out",
+        "what should i look at in the market this week"
+      ]
+    },
+    {
+      "id": "opportunity-ton-drivers",
+      "file": "opportunity-ton-drivers.scene.json",
+      "module": "assistant",
+      "mount": "inline",
+      "intents": [
+        "why is toncoin moving",
+        "why is ton up",
+        "what is driving toncoin",
+        "why did toncoin go up this week",
+        "break down toncoin's move"
+      ]
+    },
+    {
+      "id": "opportunity-risk-return",
+      "file": "opportunity-risk-return.scene.json",
+      "module": "assistant",
+      "mount": "inline",
+      "intents": [
+        "compare their risk and return",
+        "how risky are these opportunities",
+        "compare risk and return",
+        "which opportunity is riskiest",
+        "risk versus return for ton lisk and monero"
+      ]
     }
   ]
 }

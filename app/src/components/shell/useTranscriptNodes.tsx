@@ -11,6 +11,7 @@ import { TopUpTranscript } from './TopUpTranscript';
 import { PaymentRequestTranscript } from './PaymentRequestTranscript';
 import { StreamedText, StreamScope } from '../trail/StreamedText';
 import { ScenarioOpening } from './ScenarioOpening';
+import { SceneFollowUps } from './SceneFollowUps';
 import type { useMobileFrame } from './useMobileFrame';
 import styles from './MobileFrame.module.css';
 
@@ -50,6 +51,7 @@ export function useTranscriptNodes(state: ReturnType<typeof useMobileFrame>, { s
   // A message with neither a live trail nor a settled one (still
   // resolving, or the resolver found no match) renders as plain text.
   const voice = state.mode === 'conversation';
+  const latestId = state.messages.at(-1)?.id;
   const transcript = state.messages.map(({ id, text, scene, trail, trailElapsedMs, buyAmount, voiceFeedback, role, alert }) => {
     const isLive = state.liveTrailMessageId === id;
     // The assistant speaking on its own (an agenda handover): no user turn.
@@ -81,6 +83,9 @@ export function useTranscriptNodes(state: ReturnType<typeof useMobileFrame>, { s
           <ThinkingTrail steps={trail} activeIndex={trail.length - 1} isComplete elapsedMs={trailElapsedMs ?? 0} skip={null} />
         )}
         {scene && <SceneRenderer scene={scene} />}
+        {/* Only the latest answer offers next questions; older ones would ask from a stale point in the thread. */}
+        {scene?.followUps && id === latestId && <SceneFollowUps followUps={scene.followUps}
+          onAsk={(label, intent) => state.submit(label, voice ? 'voice' : undefined, intent)} />}
         {send.flows[id] && <SendMoneyTranscript state={send.flows[id]} presentation={sendPresentation}
           interactionMode={voice ? 'voice' : 'chat'}
           dispatch={(action) => { onManualChoice(); send.dispatch(id, action); }} />}

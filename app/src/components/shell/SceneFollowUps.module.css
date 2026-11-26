@@ -1,0 +1,6 @@
+/* The heading sits on the chips at the shell's label gap; the block stands off the answer at the shell gap. */
+.followUps {
+  display: grid;
+  gap: var(--space-8);
+  margin-block-start: var(--shell-gap);
+}

@@ -26,7 +26,7 @@ const TOKENS: { [K in keyof Knobs]: [string, (value: Knobs[K]) => string] } = {
   color4: ['--chat-sweep-color-4', String], color5: ['--chat-sweep-color-5', String],
 };
 
-const ROWS = ['Top up the mortgage account, it’s short for today’s repayment.', 'Review stale positions — the market has rebounded.',
+const ROWS = ['Top up the mortgage account, it’s short for today’s repayment.', 'View market opportunities — three assets broke out this week.',
   'Review Priya’s $240 payment request.', 'View portfolio details — it’s up this week.', 'Subscriptions up $35 this month.',
   'Paul requested $50 for coffee.', 'Earning 6.4% on Money.', 'Investments $5,445.70, +1.41% today.'];
 

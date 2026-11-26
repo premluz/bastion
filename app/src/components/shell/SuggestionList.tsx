@@ -10,7 +10,7 @@ import styles from './SuggestionList.module.css';
 
 // The list itself lives with the agenda (engine/agentAgenda.ts), so what the home
 // suggests and what the agent goes over in voice mode are one list.
-const ICONS = { mortgage: BuildingLibraryIcon, positions: ArrowTrendingUpIcon, 'payment-request': UserIcon, portfolio: ChartPieIcon,
+const ICONS = { mortgage: BuildingLibraryIcon, opportunities: ArrowTrendingUpIcon, 'payment-request': UserIcon, portfolio: ChartPieIcon,
   'portfolio-gain': ChartPieIcon, subscriptions: CreditCardIcon, 'idle-cash': BanknotesIcon } as const;
 
 type Suggestion = (typeof AGENT_SUGGESTIONS)[number] | (typeof PULSE_ITEMS)[number];

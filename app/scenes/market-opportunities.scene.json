@@ -1,0 +1,105 @@
+{
+  "id": "market-opportunities",
+  "title": "Market opportunities this week",
+  "intents": [
+    "show me market opportunities",
+    "view market opportunities",
+    "any market opportunities",
+    "what are the opportunities in the market",
+    "which assets are breaking out",
+    "what should i look at in the market this week"
+  ],
+  "thinking": [
+    {
+      "id": "plan",
+      "kind": "plan",
+      "label": "Looking for assets breaking out this week, not just moving",
+      "durationMs": 800
+    },
+    {
+      "id": "search",
+      "kind": "search",
+      "label": "Scanning tracked crypto for 7-day moves on above-average volume",
+      "sources": [
+        {
+          "name": "Bastion market data",
+          "ref": "explore-trending"
+        }
+      ],
+      "durationMs": 1100
+    },
+    {
+      "id": "retrieve",
+      "kind": "retrieve",
+      "label": "Pulling price, 7-day change and liquidity for Toncoin, Lisk and Monero",
+      "durationMs": 1000
+    },
+    {
+      "id": "verify",
+      "kind": "verify",
+      "label": "Checking against your portfolio: you hold none of the three",
+      "confidence": 0.86,
+      "durationMs": 800
+    }
+  ],
+  "data": {
+    "opportunity-cards": {
+      "kind": "entity-cards",
+      "entities": [
+        {
+          "id": "ton",
+          "name": "Toncoin",
+          "type": "Layer 1",
+          "value": "$5.21",
+          "deltaPercent": 12.84
+        },
+        {
+          "id": "lisk",
+          "name": "Lisk",
+          "type": "Layer 2",
+          "value": "$0.9719",
+          "deltaPercent": 27.39
+        },
+        {
+          "id": "xmr",
+          "name": "Monero",
+          "type": "Privacy coin",
+          "value": "$162.40",
+          "deltaPercent": 9.42
+        }
+      ]
+    }
+  },
+  "layout": {
+    "id": "root",
+    "type": "scene-grid",
+    "children": [
+      {
+        "id": "opportunities-text",
+        "type": "text-block",
+        "reveal": 1,
+        "props": {
+          "text": "Three assets broke out this week, and you hold none of them yet. Toncoin is the steadiest: up 12.84% as new wallet sign-ups climbed. Lisk jumped 27.39% after an exchange listing, but trading is thin, so the move can reverse quickly. Monero is up 9.42% as privacy coins drew interest; some exchanges still restrict it."
+        }
+      },
+      {
+        "id": "opportunities-cards",
+        "type": "asset-card-grid",
+        "reveal": 2,
+        "bind": {
+          "data": "opportunity-cards"
+        }
+      }
+    ]
+  },
+  "followUps": [
+    {
+      "label": "Why is Toncoin moving?",
+      "intent": "why is toncoin moving"
+    },
+    {
+      "label": "Compare their risk and return",
+      "intent": "compare their risk and return"
+    }
+  ]
+}
