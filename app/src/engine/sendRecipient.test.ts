@@ -15,6 +15,8 @@ describe('sendRecipient', () => {
     expect(matchRecipients('li').map(recipientName)).toEqual(['Ana Lim']);
     expect(matchRecipients('dan').map(recipientName)).toEqual(['Dane Twelly', 'Daniel Smith', 'Daniel Jones']);
     expect(matchRecipients('zzz')).toEqual([]);
+    expect(matchRecipients('Daniel Smith').map(recipientName)).toEqual(['Daniel Smith']);
+    expect(matchRecipients('  dan  j ').map(recipientName)).toEqual(['Daniel Jones']);
   });
 
   it('names a person by name and an address by its two ends', () => {

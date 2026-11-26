@@ -13,6 +13,8 @@ export const CURRENT_ACCOUNT_ID = 'current';
 export const MORTGAGE_ACCOUNT_ID = 'mortgage';
 /** A stablecoin counts at a dollar a unit in Money, the way the app shows it. */
 export const CENTS_PER_STABLE_UNIT = 100;
+/** Absorbs float tails (12.34 * 100 = 1233.9999999999998) so rounding down never loses a whole cent. */
+const FLOAT_TOLERANCE = 1e-6;
 
 export const holdingOf = (ledger: Ledger, assetId: string): Holding | undefined =>
   ledger.holdings.find((holding) => holding.assetId === assetId);
@@ -23,7 +25,8 @@ export function accountCents(ledger: Ledger, account: AccountId): number {
   if (account === CURRENT_ACCOUNT_ID) return ledger.cashCents;
   if (account === MORTGAGE_ACCOUNT_ID) return ledger.mortgageCents;
   if (!isMoneyAsset(account)) throw new Error(`"${account}" is not an account the ledger keeps.`);
-  return Math.round((holdingOf(ledger, account)?.quantity ?? 0) * CENTS_PER_STABLE_UNIT);
+  // Down, never to nearest: a fractional cent left by a swap must not count as spendable, or a full debit overdraws it.
+  return Math.floor((holdingOf(ledger, account)?.quantity ?? 0) * CENTS_PER_STABLE_UNIT + FLOAT_TOLERANCE);
 }
 
 /** The Money total: the current account and the stablecoins, in cents. */

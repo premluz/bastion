@@ -10,6 +10,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  border-bottom: var(--shell-edge-width) solid var(--edge);
 }
 
 .row {
@@ -46,7 +47,8 @@
 
 .viewAll {
   justify-self: center;
-  margin-block-end: var(--space-8);
+  /* Even room on both sides of the hairline above and the panel edge below. */
+  margin-block: var(--space-8);
   color: var(--ink-secondary);
 }
 

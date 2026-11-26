@@ -3,7 +3,8 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-12);
-  padding: var(--space-16);
+  /* The accounts list's row padding and leading width (MoneyAccountsList.module.css), so the two panels' text lines up. */
+  padding: var(--space-12) var(--space-16);
   border: var(--shell-edge-width) solid var(--edge);
   border-radius: var(--radius-16);
   background: var(--surface-1);
@@ -13,7 +14,7 @@
 .thumb {
   position: relative;
   display: block;
-  width: var(--space-48);
+  width: var(--space-40);
   aspect-ratio: 1.586;
   border: var(--shell-edge-width) solid var(--edge);
   border-radius: var(--radius-4);

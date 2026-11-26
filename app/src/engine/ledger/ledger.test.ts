@@ -113,4 +113,16 @@ describe('commands', () => {
     expect(result.ledger.cashCents).toBe(LEDGER_SEED.cashCents + 5000);
     expect(result.transaction).toMatchObject({ kind: 'deposit', detail: 'Apple Pay', moneyCents: 5000 });
   });
+
+  it('pays the whole Money total after a swap leaves a stablecoin with a fractional cent', () => {
+    const seeded = fresh();
+    const stable = seeded.holdings.find((holding) => holding.assetId === moneyParts(seeded).find((part) => part.assetId)?.assetId);
+    const other = seeded.holdings.find((holding) => holding.assetId !== stable?.assetId && !moneyParts(seeded).some((part) => part.assetId === holding.assetId));
+    if (!stable || !other) throw new Error('Seed needs a stablecoin and an investment.');
+    const swapped = run({ type: 'swap', pay: { assetId: other.assetId, symbol: other.symbol, quantity: other.quantity / 2, price: 1 },
+      receive: { assetId: stable.assetId, symbol: stable.symbol, quantity: 10.006, price: 1 } }, seeded);
+    if (!swapped.ok) throw new Error(swapped.reason);
+    const paid = run({ type: 'pay', to: { name: 'Ana Lim' }, amountCents: moneyCents(swapped.ledger), from: 'money', note: '' }, swapped.ledger);
+    expect(paid.ok).toBe(true);
+  });
 });

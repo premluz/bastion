@@ -20,11 +20,15 @@ export function isAddress(text: string): boolean {
 const people = (): SendRecipient[] => PAYEES.filter((payee) => payee.kind === 'person')
   .map((payee) => ({ kind: 'person', id: payee.id, name: payee.name }));
 
-/** The people to offer: everyone before anything is typed, then those with a name word starting with the query. */
+/** The people to offer: everyone before anything is typed, then those whose name has a word starting with each typed
+ *  word ("dan s" finds Daniel Smith). */
 export function matchRecipients(query: string): SendRecipient[] {
-  const needle = query.trim().toLowerCase();
-  return people().filter((person) => person.kind === 'person'
-    && (!needle || person.name.split(/\s+/).some((word) => word.toLowerCase().startsWith(needle))));
+  const needles = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return people().filter((person) => {
+    if (person.kind !== 'person') return false;
+    const words = person.name.toLowerCase().split(/\s+/);
+    return needles.every((needle) => words.some((word) => word.startsWith(needle)));
+  });
 }
 
 /** How a recipient is named on a chip or a confirmation: the person, or the address's two ends. */
