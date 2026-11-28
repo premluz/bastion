@@ -26,7 +26,6 @@ import { useMoney } from './useMoney';
 
 interface AssetsHomeHeaderProps {
   totalValue: number;
-  changeAbs: number;
   changePercent: number;
   onSelectMoney?: () => void;
   onSelectInvestments?: () => void;
@@ -54,7 +53,7 @@ interface AssetsHomeHeaderProps {
 // level up in AssetsHomePage.tsx). Crypto uses the same real totals as the
 // hero figure above it (one summary, two presentations); Money is the
 // placeholder documented above.
-export function AssetsHomeHeader({ totalValue, changeAbs, changePercent, onSelectMoney, onSelectInvestments }: AssetsHomeHeaderProps) {
+export function AssetsHomeHeader({ totalValue, changePercent, onSelectMoney, onSelectInvestments }: AssetsHomeHeaderProps) {
   const money = useMoney().total;
   // No glow and no change row under the balance (2026-10-06, direct
   // feedback): the top of Home carries a faint texture instead (.root's
@@ -73,10 +72,10 @@ export function AssetsHomeHeader({ totalValue, changeAbs, changePercent, onSelec
         {/* Money first, then Investments (2026-10-06, direct feedback: swap
             them; "Crypto" renamed to Investments and opens Portfolio's
             Investments tab). */}
-        <BalanceCategoryCard label="Money" value={money} changeAbs={MONEY_PLACEHOLDER.changeAbs}
+        <BalanceCategoryCard label="Money" value={money}
           changePercent={MONEY_PLACEHOLDER.changePercent} earningRate={MONEY_PLACEHOLDER.earningRate}
           {...(onSelectMoney ? { onClick: onSelectMoney } : {})} />
-        <BalanceCategoryCard label="Investments" value={totalValue} changeAbs={changeAbs} changePercent={changePercent} glow
+        <BalanceCategoryCard label="Investments" value={totalValue} changePercent={changePercent} glow
           {...(onSelectInvestments ? { onClick: onSelectInvestments } : {})} />
       </div>
     </div>

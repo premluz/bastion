@@ -9,7 +9,7 @@
 .row:not(#\#):not(#\#):not(#\#) {
   border-radius: var(--list-row-radius);
   padding: var(--list-row-padding-block) var(--list-row-padding-inline);
-  gap: var(--space-16);
+  gap: var(--list-accessory-gap);
   margin-inline: calc(var(--list-row-padding-inline) * -1);
 }
 .end { display: flex; align-items: center; gap: var(--space-8); }

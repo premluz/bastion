@@ -19,6 +19,7 @@ import '../../theme/glow-dock.css';
 import '../../theme/composer-mic.css';
 import styles from './GlowDock.module.css';
 import monolithStyles from './GlowDockMonolith.module.css';
+import shadeStyles from './GlowDockShade.module.css';
 
 export interface GlowDockProps {
   state: ReturnType<typeof useMobileFrame>;
@@ -104,6 +105,7 @@ export function GlowDock({ state, onOpen, onClose, composer, composerActions, th
     </div>
     {isOpen && !isWorking && <button type="button" className={styles.dismiss} aria-label="Close assistant" onClick={onClose} />}
     {isOpen && <div className={styles.sheet}>
+      {isWorking && <div className={shadeStyles.shade} aria-hidden="true" />}
       {isWorking && <div ref={threadRef} className={styles.thread} role="log" aria-label="Assistant transcript" tabIndex={0} onClickCapture={assembly.onAction}>{thread}</div>}
       <div className={landingMonolith ? `${styles.composer} ${monolithStyles.composer}` : styles.composer} {...closeSwipe.handlers}>
         {composer}

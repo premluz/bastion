@@ -35,7 +35,7 @@ export function AgentHomePage({ onSelectMoney, onSelectInvestments, onSuggestion
       data-attention={attention ? '' : undefined} inert={isReceding}>
       <div className={homeStyles.body}>
         <div className={`${homeStyles.cardStack} ${styles.top}`}>
-          <AssetsHomeHeader totalValue={summary.totalValue} changeAbs={summary.changeAbs} changePercent={summary.changePercent}
+          <AssetsHomeHeader totalValue={summary.totalValue} changePercent={summary.changePercent}
             {...(onSelectMoney ? { onSelectMoney } : {})} {...(onSelectInvestments ? { onSelectInvestments } : {})} />
           <HomePromos variant="bleed" ctaSize={attention ? 'lg' : 'sm'} />
         </div>

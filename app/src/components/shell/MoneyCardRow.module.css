@@ -14,7 +14,7 @@
 .thumb {
   position: relative;
   display: block;
-  width: var(--space-40);
+  width: var(--list-accessory-size);
   aspect-ratio: 1.586;
   border: var(--shell-edge-width) solid var(--edge);
   border-radius: var(--radius-4);

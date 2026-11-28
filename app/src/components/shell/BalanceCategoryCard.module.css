@@ -9,7 +9,9 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  align-items: flex-start;
+  /* Spacious like the reference (2026-11-28, direct request): label, figure and pill each get room. */
+  gap: var(--space-12);
   min-width: 0;
   padding: var(--balance-card-padding, var(--space-24));
   /* Card's own default variant draws a themed border unconditionally
@@ -34,6 +36,7 @@
 .root.glowUp > *, .root.glowDown > * { position: relative; z-index: 1; }
 
 .labelRow {
+  align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -41,32 +44,26 @@
 /* A section title in place of the label keeps the label's place: no heading margin of its own. */
 .labelRow h2 { margin: 0; }
 
+/* The label in quieter ink so the figure leads (2026-11-28, direct request with a reference: "subtler color"); the
+   themes' eyebrow rule paints --ink-secondary, so the card lowers that token for its label alone. */
+.labelRow { --ink-secondary: var(--ink-muted); }
+
 .value {
   font-variant-numeric: tabular-nums;
   font-size: var(--text-20);
 }
 
-.changeRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8);
+/* The change in a tinted pill, its own direction's colour (2026-11-28, direct request with a reference). */
+.badge {
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
 }
-
-/* The period wraps as one phrase ("this week"), never word by word under the figures. */
-.period { white-space: nowrap; }
-
-.deltaUp {
-  color: var(--delta-up);
-}
-
-.deltaDown {
-  color: var(--delta-down);
-}
+.badge[data-tone='up'] { background: var(--delta-up-bg); }
+.badge[data-tone='down'] { background: var(--delta-down-bg); }
 
 /* Roomy (2026-11-15, direct request with a mock): taller by half again, the contents centred in the extra height. */
 .root[data-roomy] {
   min-height: var(--balance-card-min-height, calc(var(--space-64) * 2 + var(--space-32)));
   justify-content: center;
-  gap: var(--space-8);
 }

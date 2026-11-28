@@ -15,10 +15,10 @@ interface AssetIdentityProps {
 // truncates rather than needing a variant prop for it.
 export function AssetIdentity({ id, name, type }: AssetIdentityProps) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--list-accessory-gap)' }}>
       <AssetLogo id={id} />
       <div style={{ minWidth: 0, flex: 1 }}>
-        <Text type="body" weight="semibold" display="block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <Text type="body" display="block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {name}
         </Text>
         <Text type="supporting" color="secondary" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

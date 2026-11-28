@@ -54,6 +54,7 @@
   width: calc(100% + 2 * var(--list-row-hover-outset));
   margin-inline: calc(-1 * var(--list-row-hover-outset));
   padding: var(--list-row-padding-block) var(--list-row-hover-outset);
+  gap: var(--list-accessory-gap);
 }
 /* The shared list accessory size (shell.css --list-accessory-*, 2026-10-12). */
 .accessory { display: grid; width: var(--list-accessory-size); height: var(--list-accessory-size); flex-shrink: 0; }

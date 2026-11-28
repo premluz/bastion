@@ -40,6 +40,9 @@ const TRANSPARENT_BLOOM = { base: 0.08, halo: 0.45, radius: 0.4 } as const;
 /** Headroom between the ground's own luminance and the bloom threshold, so the background never glows. */
 const GROUND_MARGIN = 1.15;
 const GROUND_PAD = 0.05;
+// The canvas takes its box's layout size, not its on-screen size: measured through a transform (the dock cube at
+// 0.8 while a page holds the dock), a scroll or resize left it that much smaller, hanging from its top-left corner.
+const CANVAS_RESIZE = { offsetSize: true } as const;
 
 function FrameTick({ onFrame }: { readonly onFrame: (deltaSeconds: number) => void }) {
   useFrame((_, delta) => onFrame(Math.min(delta, MAX_FRAME_STEP)));
@@ -137,6 +140,7 @@ export function BastionMonolith({
     <div className={`${styles.root}${className === undefined ? '' : ` ${className}`}`} data-interactive={interactive}>
       <Canvas
         className={styles.stage}
+        resize={CANVAS_RESIZE}
         dpr={pixelRatio ?? [spec.dpr[0], maxPixelRatio ?? spec.dpr[1]]}
         frameloop={paused ? 'never' : 'always'}
         gl={{ antialias: false, alpha: transparent, powerPreference: 'high-performance' }}

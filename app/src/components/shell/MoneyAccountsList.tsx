@@ -27,10 +27,10 @@ export function MoneyAccountsList({ balances, isMasked = false, onViewAll }: Mon
               : flag ? <img className={styles.flag} src={flag} alt="" /> : balance.code}
           </span>
           <span className={styles.name}>
-            <Text type="body" weight="medium">{balance.code}</Text>
+            <Text type="body">{balance.code}</Text>
             <Text type="supporting" color="secondary">{balance.assetId ? 'Stablecoin' : 'Cash'}</Text>
           </span>
-          <Text type="body" weight="medium" hasTabularNumbers className={styles.amount}
+          <Text type="body" hasTabularNumbers className={styles.amount}
             {...(balance.amount === 0 ? { color: 'secondary' as const } : {})}>
             <MoneyText text={isMasked ? '••••••' : formatUsd(balance.amount)} />
           </Text>

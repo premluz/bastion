@@ -99,8 +99,6 @@
   --dock-cube-drop: calc(var(--space-8) + var(--space-4));
   --dock-bar-height: calc(var(--pill-item-size) + var(--pill-padding) * 2 + var(--pill-edge-width) * 2);
   --dock-cube-gap: var(--space-16);
-  /* Where the thread's top fade starts: just below the chat-history button (its top inset + 48px + a gap), so messages are gone before they reach it. */
-  --dock-thread-top-clear: calc(max(var(--shell-inset), var(--shell-safe-area-top)) + var(--space-48) + var(--space-8));
   /* One gap for the buttons' bottom and sides (2026-11-05, direct feedback): the side inset, plus the safe-area lift when
      Settings' switch is on, so the sides stand as far in as the bottom stands up. */
   --dock-edge-inset: calc(var(--dock-safe-bottom) + max(var(--pill-inset), var(--dock-safe-bottom)));

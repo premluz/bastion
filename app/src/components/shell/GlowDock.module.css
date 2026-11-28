@@ -90,6 +90,8 @@
   pointer-events: none;
 }
 .sheet > * { pointer-events: auto; }
+/* The shade's timeline comes from the thread, its sibling (GlowDockShade.module.css). */
+.sheet { timeline-scope: --dock-thread-scroll; }
 /* A ghost button has no edge of its own (Astryx paints inset highlight/shade lines). */
 .nav button:not(#\#):not(#\#):not(#\#) { box-shadow: none; border: 0; }
 /* The same hit area as the composer's buttons (48 px, Astryx's own 16 px corner there), so back and history are as easy to reach. */
@@ -105,15 +107,15 @@
   flex-direction: column;
   justify-content: safe flex-end;
   gap: var(--shell-gap);
-  padding: var(--shell-header-height) var(--page-inset) var(--thread-reserve, 0px); /* pages' guide (2026-11-24 review) */
+  padding: var(--shell-header-height) var(--page-inset) calc(var(--shell-bottom-fade-height) + var(--thread-reserve, 0px)); /* pages' guide (2026-11-24 review) */
   overflow-y: auto;
+  scroll-timeline: --dock-thread-scroll y;
   overflow-wrap: anywhere;
-  /* The shared transcript mask, with its top fade pushed below the history button: the button is a sibling, not a descendant, so masking the thread keeps its glass blur. */
+  /* The pages' own mask geometry: the top fade starts at the edge with the pages' short ramp, not pushed below the history button, which sat it low and hid too much (2026-11-28, direct feedback: "same as other pages e.g. explore"). The button is a sibling, so masking the thread keeps its glass blur. Its foot fades across the pages' bottom band, the latest message resting clear of it as a page's last row rests clear of the nav (2026-11-28, direct feedback: "same as other pages"). */
   mask: linear-gradient(to bottom,
-    transparent, transparent var(--dock-thread-top-clear),
-    var(--surface-0) calc(var(--dock-thread-top-clear) + var(--shell-mask-span)),
-    var(--surface-0) calc(100% - var(--shell-mask-inset) - var(--shell-mask-span)),
-    transparent calc(100% - var(--shell-mask-inset)), transparent)
+    transparent, transparent var(--shell-mask-inset),
+    var(--surface-0) calc(var(--shell-mask-inset) + var(--shell-mask-span)),
+    var(--surface-0) calc(100% - var(--shell-bottom-fade-height)), transparent)
     0 0 / 100% 100% no-repeat;
   animation: glow-thread-in var(--agent-thread-duration) var(--motion-enter-ease) var(--agent-thread-delay) both;
 }

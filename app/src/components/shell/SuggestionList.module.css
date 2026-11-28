@@ -16,7 +16,7 @@
 .item:not(#\#):not(#\#):not(#\#) {
   border-radius: var(--list-row-radius);
   padding: var(--list-row-padding-block) var(--list-row-padding-inline);
-  gap: var(--space-16);
+  gap: var(--list-accessory-gap);
   /* The whole row is the tap target: at least 44 px tall. */
   min-height: var(--list-accessory-size);
 }

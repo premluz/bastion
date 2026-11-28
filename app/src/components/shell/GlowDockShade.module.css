@@ -1,0 +1,21 @@
+/* The pages' header shade over the thread's top, fading in as the thread scrolls, so its top fade reads as strong and
+   tall as Explore's (2026-11-28, direct feedback: "stronger larger on explore, use the same"). Same tokens and scroll
+   drive as MobileFrame.module.css .topFade::before. */
+.shade {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: var(--shell-header-shade-height);
+  background: var(--shell-header-shade);
+}
+/* Outranks .sheet > *, which turns the sheet's children back on for touch. */
+.shade:not(#\#) { pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  .shade {
+    opacity: 0;
+    animation: dock-shade-in linear both;
+    animation-timeline: --dock-thread-scroll;
+    animation-range: 0 var(--shell-header-height);
+  }
+}
+@keyframes dock-shade-in { to { opacity: 1; } }

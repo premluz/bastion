@@ -25,9 +25,9 @@ const CATEGORY_ICONS: Record<HistoryCategory, typeof ArrowsRightLeftIcon> = {
   entertainment: FilmIcon, transfer: ArrowsRightLeftIcon, other: Squares2X2Icon,
 };
 
-// Astryx's avatar scale has no 44px step (--list-accessory-size): the next step up,
-// fitted into the accessory circle by HistoryItem.module.css.
-const ACCESSORY_SIZE = 48;
+// Astryx's avatar step that equals the accessory circle (--list-accessory-size, 36 px): a larger one is not shrunk by
+// HistoryItem.module.css (the avatar sizes itself inline) and showed only its top-left corner.
+const ACCESSORY_SIZE = 36;
 
 /** How many tints a person's initials can sit on (HistoryItem.module.css, data-tone). */
 const INITIALS_TONES = 4;
@@ -51,11 +51,11 @@ export function historyLeading(entry: HistoryEntry, mode: HistoryLeadingMode): {
     if (avatar?.kind === 'initials') {
       return { content: <PersonInitials name={avatar.name} />, isFilled: false };
     }
-    if (entry.kind === 'deposit') return { content: <span className={styles.deposit}><Icon icon={BanknotesIcon} size="sm" /><PlusIcon className={styles.depositPlus} /></span>, isFilled: true };
-    return { content: <Icon icon={entry.direction === 'in' ? ArrowLeftIcon : ArrowRightIcon} size="sm" />, isFilled: true };
+    if (entry.kind === 'deposit') return { content: <span className={styles.deposit}><Icon icon={BanknotesIcon} size="md" /><PlusIcon className={styles.depositPlus} /></span>, isFilled: true };
+    return { content: <Icon icon={entry.direction === 'in' ? ArrowLeftIcon : ArrowRightIcon} size="md" />, isFilled: true };
   }
   if (avatar?.kind === 'initials') return { content: <Avatar {...avatarProps(avatar.name)} size={ACCESSORY_SIZE} />, isFilled: false };
-  if (avatar?.kind === 'category') return { content: <Icon icon={CATEGORY_ICONS[avatar.category]} size="lg" />, isFilled: true };
+  if (avatar?.kind === 'category') return { content: <Icon icon={CATEGORY_ICONS[avatar.category]} size="md" />, isFilled: true };
   if (entry.assetId) return { content: <CoinLogo entityId={entry.assetId} label={entry.symbol ?? ''} />, isFilled: false };
-  return { content: <Icon icon={entry.kind === 'trade' ? ArrowsRightLeftIcon : Squares2X2Icon} size="lg" />, isFilled: true };
+  return { content: <Icon icon={entry.kind === 'trade' ? ArrowsRightLeftIcon : Squares2X2Icon} size="md" />, isFilled: true };
 }

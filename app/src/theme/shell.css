@@ -73,9 +73,13 @@
   /* A row is not a card (2026-11-08, direct feedback): its contents stay on the text line and its hover is a layer that
      reaches past them by the row's top padding on every side, so it never moves the row. */
   --list-row-hover-outset: var(--list-row-padding-block);
-  --list-accessory-size: calc(var(--space-32) + var(--space-12));
+  /* 36 px (2026-11-28, direct feedback with a reference: "too big image"): about two and a half times the title's size, so
+     the circle weighs the same as the two lines beside it instead of leading them. */
+  --list-accessory-size: calc(var(--space-32) + var(--space-4));
+  /* The circle to its two lines: a third of the circle, as in the same reference (Astryx's Item sets 8 px). */
+  --list-accessory-gap: var(--space-12);
   /* A merchant's logo inside that circle (2026-11-07): an icon's measure, so the mark has the circle's fill around it. */
-  --list-logo-size: var(--space-24);
+  --list-logo-size: var(--space-20);
   --list-accessory-ring: var(--shell-edge-width) solid var(--edge);
   /* An icon accessory is the Lisk/Flame fallback circle (--surface-2) with the same
      pale off-white icon the home suggestions use (2026-10-12, direct feedback). */

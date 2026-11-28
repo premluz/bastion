@@ -13,11 +13,11 @@ export function AssetRow(props: AssetRowProps) {
     isSelected={props.selected} className={styles.row}
     startContent={<span className={styles.accessory}><CoinLogo entityId={props.entityId} label={props.symbol} /></span>}
     label={<span className={styles.identity}>
-      <span className={styles.name}><Text weight="medium">{owned ? props.symbol : props.name}</Text>
+      <span className={styles.name}><Text>{owned ? props.symbol : props.name}</Text>
         {props.badge && <span className={props.badgeTone === 'risk' ? `${styles.badge} ${styles.badgeRisk}` : styles.badge}>{props.badge}</span>}</span>
       {owned ? <TrendDelta value={props.deltaPercent} /> : <Text type="supporting" color="secondary">{metadata}</Text>}
     </span>}
-    endContent={<span className={styles.values}><Text weight="medium" hasTabularNumbers><SubtleMoney text={props.value} /></Text>
+    endContent={<span className={styles.values}><Text hasTabularNumbers><SubtleMoney text={props.value} /></Text>
       {owned ? <Text type="supporting" color="secondary">{props.quantity} {props.symbol}</Text> : <TrendDelta value={props.deltaPercent} />}
     </span>} />;
   return item;

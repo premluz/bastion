@@ -23,8 +23,12 @@ export function placeDockCube(cube: HTMLElement, slot: HTMLElement, centered: bo
   from = cubeTravelProgress();
   to = centered ? 1 : 0;
   travel?.cancel();
-  cube.style.setProperty('--dock-cube-x', `${(destination.x - origin.x) / scale}px`);
-  cube.style.setProperty('--dock-cube-y', `${(destination.y - origin.y) / scale}px`);
+  // Centre on centre: the slot stands at 0.8 about its middle while a page holds the dock (MonolithNavigation's
+  // `.leaves`), so its corner is not where the full-size slot's corner will be, and nothing re-measures when it grows back.
+  const centreX = (destination.x + destination.width / 2 - origin.x) / scale;
+  const centreY = (destination.y + destination.height / 2 - origin.y) / scale;
+  cube.style.setProperty('--dock-cube-x', `${centreX - cube.offsetWidth / 2}px`);
+  cube.style.setProperty('--dock-cube-y', `${centreY - cube.offsetHeight / 2}px`);
   if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { from = to; travel = null; return; }
   travel = cube.animate([
     { translate: `${source.x - destination.x}px ${source.y - destination.y}px` },

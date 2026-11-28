@@ -3,14 +3,23 @@ Every copper surface is metal; the only emission is the hidden strips, and no ca
 import bpy
 
 import materials as shared
+import refine_aura
 
 # Linear reflectance. Clean copper is (0.955, 0.638, 0.538), which reads rose under a warm light; this is the
 # amber of copper with the blue taken out of it, and its green held up so repeated reflections do not go red.
-COPPER = (0.93, 0.70, 0.40, 1.0)
+COPPER = (0.93, 0.71, 0.47, 1.0)
 BODY_VALUE, BODY_ROUGHNESS = 0.02, 0.5
 LIP_ROUGHNESS = 0.1
-COPPER_ROUGHNESS = 0.2
-POLISHED_ROUGHNESS = 0.14
+# 0.2 mirrored the channel as flat stripes; at 0.4 the recess blurs them into one glow that climbs toward the back.
+COPPER_ROUGHNESS = 0.4
+# The slit's copper is darkened toward its mouth: this share of full reflectance at the lips, full by this depth
+# (metres along the lining), so each bounce toward the mouth loses light.
+MOUTH_REFLECTANCE, MOUTH_DEPTH = 0.2, 0.011
+# The deck is the same copper brushed finer: sharp enough to carry the aura above it as moving light, soft enough
+# that it never shows as a picture of the ceiling.
+DECK_ROUGHNESS = 0.18
+# The deck's rings are matte against its sheen: polished, they mirrored the aura's wisps and broke into dashes.
+POLISHED_ROUGHNESS = 0.5
 # Bead-blast grain: features of about 0.025 mm. At 0.25 mm it read as leather in the macros. This is below a pixel
 # in every frame, so it shows as the softness of the sheen and never as a pattern.
 GRAIN_SCALE, GRAIN_STRENGTH = 40000.0, 0.05
@@ -20,7 +29,7 @@ BRUSH_SCALE = (40.0, 6500.0, 1.0)
 BRUSH_STRENGTH, BRUSH_ROUGHNESS, BRUSH_ANISOTROPY = 0.12, 0.04, 0.5
 # The strips are a near-white warm light, this share of the way from white to the black body's colour: the copper
 # supplies the colour, the light does not.
-LIGHT_KELVIN, LIGHT_SATURATION = 3000.0, 0.45
+LIGHT_KELVIN, LIGHT_SATURATION = 2700.0, 0.1
 FLOOR_VALUE, FLOOR_ROUGHNESS = 0.0008, 0.8
 
 
@@ -47,8 +56,8 @@ def polished(name, colour, roughness):
     return material
 
 
-def brushed_copper():
-    material, shader = shared._principled('Satin Copper')
+def brushed_copper(name, roughness, mouth_fade=False):
+    material, shader = shared._principled(name)
     nodes, links = material.node_tree.nodes, material.node_tree.links
     shared._set(shader, {'Base Color': COPPER, 'Metallic': 1.0, 'Anisotropic': BRUSH_ANISOTROPY})
     coordinates, mapping, noise, tangent = (nodes.new(kind) for kind in ('ShaderNodeTexCoord', 'ShaderNodeMapping', 'ShaderNodeTexNoise', 'ShaderNodeTangent'))
@@ -58,9 +67,18 @@ def brushed_copper():
     links.new(coordinates.outputs['UV'], mapping.inputs['Vector'])
     links.new(mapping.outputs['Vector'], noise.inputs['Vector'])
     links.new(tangent.outputs['Tangent'], shader.inputs['Tangent'])
-    polish = shared._ranged(material, noise, COPPER_ROUGHNESS - BRUSH_ROUGHNESS, COPPER_ROUGHNESS + BRUSH_ROUGHNESS)
+    polish = shared._ranged(material, noise, roughness - BRUSH_ROUGHNESS, roughness + BRUSH_ROUGHNESS)
     links.new(polish.outputs['Result'], shader.inputs['Roughness'])
     _bump(material, shader, noise.outputs['Fac'], BRUSH_STRENGTH, 1.0 / BRUSH_SCALE[1])
+    if mouth_fade:
+        split, fade, darken = nodes.new('ShaderNodeSeparateXYZ'), nodes.new('ShaderNodeMapRange'), nodes.new('ShaderNodeVectorMath')
+        fade.interpolation_type, darken.operation = 'SMOOTHSTEP', 'SCALE'
+        fade.inputs['From Max'].default_value, fade.inputs['To Min'].default_value = MOUTH_DEPTH, MOUTH_REFLECTANCE
+        darken.inputs[0].default_value = COPPER[:3]
+        links.new(coordinates.outputs['UV'], split.inputs['Vector'])
+        links.new(split.outputs['Y'], fade.inputs['Value'])
+        links.new(fade.outputs['Result'], darken.inputs['Scale'])
+        links.new(darken.outputs['Vector'], shader.inputs['Base Color'])
     return material
 
 
@@ -109,15 +127,14 @@ def panel_light(name, strength, falloff, axis):
     return material
 
 
-def cube_set(channel, interior):
-    """Every material the cube's slots name, for the given emitter strengths."""
-    copper = brushed_copper()
+def cube_set(channel, aura):
+    """Every material the cube's slots name. `channel` is the slit strips' strength, `aura` the lid underside's."""
     return {
         'body': blasted('Bead-Blasted Black', BODY_VALUE, BODY_ROUGHNESS),
         'lip': polished('Polished Black Lip', shared._grey(BODY_VALUE), LIP_ROUGHNESS),
-        'copper': copper,
+        'copper': brushed_copper('Satin Copper', COPPER_ROUGHNESS, mouth_fade=True),
         'copper_polished': polished('Polished Copper', COPPER, POLISHED_ROUGHNESS),
-        'engraving': polished('Engraved Copper', COPPER, COPPER_ROUGHNESS),
+        'deck': brushed_copper('Deck Copper', DECK_ROUGHNESS),
         'channel_light': hidden_light('Channel Light', channel),
-        'interior_light': hidden_light('Interior Light', interior),
+        'aura': refine_aura.material(aura),
     }

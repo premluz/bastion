@@ -4,6 +4,7 @@
   background: var(--surface-2);
   border-radius: var(--shell-radius);
   padding: var(--account-row-inset);
+  gap: var(--list-accessory-gap);
 }
 /* The shared list accessory (shell.css --list-accessory-*, 2026-10-12): one circle
    size, ringed by a hairline drawn over whatever fills it (icon, photo, initials). */
@@ -53,8 +54,8 @@
 /* A person's initials (HistoryLeading.tsx): a step smaller than Astryx's own, on a subtle tint of one of four tones in
    place of the grey, the letters in the tone itself (2026-11-07, direct feedback). */
 .initials { display: grid; width: 100%; height: 100%; --initials-tone: var(--accent-info); }
-/* Astryx's avatar is 48 px (its nearest step) in a 44 px circle; filled to the circle instead, its letters sit in its
-   middle rather than 2 px down and right of it. */
+/* Astryx's avatar is asked for at the circle's own size (HistoryLeading.tsx); filled to the circle as well, its letters
+   stay in its middle if the accessory token moves off Astryx's step. */
 .initials [role='img']:not(#\#):not(#\#):not(#\#),
 .initials [role='img'] > div:not(#\#):not(#\#):not(#\#) { width: 100%; height: 100%; }
 .initials[data-tone='1'] { --initials-tone: var(--delta-up); }

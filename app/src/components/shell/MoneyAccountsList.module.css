@@ -26,8 +26,8 @@
 .logo {
   display: grid;
   place-items: center;
-  width: var(--space-40);
-  height: var(--space-40);
+  width: var(--list-accessory-size);
+  height: var(--list-accessory-size);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
@@ -40,6 +40,8 @@
 
 .name {
   display: grid;
+  /* Main line to subline as in Explore's and the activity rows (--shell-label-gap). */
+  row-gap: var(--shell-label-gap);
   min-width: 0;
 }
 

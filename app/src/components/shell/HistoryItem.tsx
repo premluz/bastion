@@ -23,11 +23,11 @@ export function HistoryItem({ entry, onSelect, leading = 'avatar' }: HistoryItem
   const visual = historyLeading(entry, leading);
   const item = (
     <Item className={`${styles.root} ${pressStyles.press}`} density="spacious" data-testid={`history-${entry.id}`}
-      label={<Text weight="medium">{entry.title}</Text>} description={entry.detail}
+      label={<Text>{entry.title}</Text>} description={entry.detail}
       {...(onSelect ? { onClick: () => onSelect(entry) } : {})}
       startContent={<span className={styles.asset} data-icon={visual.isFilled ? '' : undefined}>{visual.content}</span>}
       endContent={<span className={styles.value}>
-        {amount && <Text type="body" weight="medium" hasTabularNumbers className={entry.direction === 'in' ? styles.incoming : styles.amount}><SubtleMoney text={amount} /></Text>}
+        {amount && <Text type="body" hasTabularNumbers className={entry.direction === 'in' ? styles.incoming : styles.amount}><SubtleMoney text={amount} /></Text>}
         {entry.status !== 'confirmed' && <Badge variant={entry.status === 'failed' ? 'error' : 'neutral'}
           {...(entry.status === 'failed' ? {} : { className: styles.pending })}
           label={entry.status === 'failed' ? 'Failed' : 'Pending'} />}

@@ -47,7 +47,7 @@ export function AssetsHomePage({ onSelectMoney, onSelectInvestments }: AssetsHom
             (2026-10-06, direct feedback: "these 3 panes should have the same
             spacing") — the page's larger section gap starts at Coins. */}
         <div className={styles.cardStack}>
-          <AssetsHomeHeader totalValue={summary.totalValue} changeAbs={summary.changeAbs} changePercent={summary.changePercent}
+          <AssetsHomeHeader totalValue={summary.totalValue} changePercent={summary.changePercent}
             {...(onSelectMoney ? { onSelectMoney } : {})} {...(onSelectInvestments ? { onSelectInvestments } : {})} />
           <HomePromos />
         </div>

@@ -21,7 +21,7 @@ export function MoneyCardRow({ card, onManage }: MoneyCardRowProps) {
   return <section className={styles.panel} aria-label="Card">
     <span ref={thumb} className={styles.thumb} aria-hidden="true"><span className={styles.slit} /></span>
     <span className={styles.name}>
-      <Text type="body" weight="medium" hasTabularNumbers>{`${card.network} •••• ${card.lastFourDigits}`}</Text>
+      <Text type="body" hasTabularNumbers>{`${card.network} •••• ${card.lastFourDigits}`}</Text>
       <Text type="supporting" color="secondary">{`Spends from ${card.spendsFrom}`}</Text>
     </span>
     <Button label="Manage" variant="secondary" size="sm" className={styles.manage} onClick={manage} data-manage-cards />

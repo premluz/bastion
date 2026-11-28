@@ -21,7 +21,7 @@
     transparent 100%);
   /* Every card in the queue keeps one height, so swiping never makes the page jump. */
   --attention-card-height: calc(var(--space-64) + var(--space-32));
-  --attention-mark-size: var(--space-40);
+  --attention-mark-size: var(--list-accessory-size);
   /* Tight under each title (the heading keeps its own 12px below it). */
   --attention-section-gap: var(--space-8);
   /* The assistant's work bar: a pill at rest, its tasks listed when expanded. */

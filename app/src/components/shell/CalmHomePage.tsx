@@ -7,7 +7,6 @@ import { BalanceTotal } from './BalanceTotal';
 import { BalanceCategoryCard } from './BalanceCategoryCard';
 import { HomePromos } from './HomePromos';
 import { PageDots } from './PageDots';
-import { EARNING_RATE_PERIOD_LABEL, INVESTMENTS_PERIOD_LABELS } from './periodLabels';
 import { TotalTrend } from './TotalTrend';
 import { MONEY_PLACEHOLDER } from './moneySummary';
 import { useMoney } from './useMoney';
@@ -63,9 +62,9 @@ export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, a
         <div className={styles.trend}><TotalTrend values={trendSeries().map((point) => point.price + accounts.money)} isUp={summary.changeAbs >= 0} /></div>
       </div> : <BalanceTotal {...totalProps} recedeStep="6" />}
       <div className={styles.accounts} data-recede-step="5">
-        <BalanceCategoryCard label="Money" value={accounts.money} changePercent={MONEY_PLACEHOLDER.earningRate} periodLabel={EARNING_RATE_PERIOD_LABEL}
+        <BalanceCategoryCard label="Money" value={accounts.money} changePercent={MONEY_PLACEHOLDER.earningRate}
           glow isMasked={isHidden} hasChevron={variant === 'recent'} isRoomy={hasTexture} countFrom={shown?.money} onClick={onSelectMoney} />
-        <BalanceCategoryCard label="Investments" value={accounts.investments} changeAbs={summary.changeAbs} changePercent={summary.changePercent} periodLabel={INVESTMENTS_PERIOD_LABELS['7D']}
+        <BalanceCategoryCard label="Investments" value={accounts.investments} changePercent={summary.changePercent}
           glow isMasked={isHidden} hasChevron={variant === 'recent'} isRoomy={hasTexture} onClick={onSelectInvestments} />
       </div>
       {hasTexture && <div className={styles.dots} data-recede-step="4"><PageDots count={CARD_PAGES} activeIndex={0} /></div>}

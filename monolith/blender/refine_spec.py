@@ -1,4 +1,6 @@
 """Dimensions of the Bastion desk cube, in metres. Every bevel, gap and grain in the refine pass is sized from here."""
+import math
+
 EDGE = 0.4
 HALF = EDGE / 2
 TURN_DEGREES = 45.0  # the local (-x, -y) corner faces the camera
@@ -16,7 +18,11 @@ SLIT_GAP = 0.005
 SLIT_DEPTH = 0.015
 BODY_TOP = EDGE * (1 - SLIT_FROM_TOP) - SLIT_GAP / 2
 LID_BOTTOM = BODY_TOP + SLIT_GAP
-LID_LIFT = 0.035 * EDGE
+LID_LIFT = 0.08 * EDGE
+# The open-state cameras stand this far above level. A sight line under the lifted lid falls LID_LIFT over
+# VISIBLE_DEPTH, so nothing further in than that can be counted on to be seen.
+OPEN_ELEVATION_DEGREES = 25.0
+VISIBLE_DEPTH = LID_LIFT / math.tan(math.radians(OPEN_ELEVATION_DEGREES))
 
 # The back of the slit's ceiling turns down into the lid's plug through this cove. It is the only thing a camera above
 # the slit sees lit: it mirrors the channel below it, so the glow sits deep inside and fades toward the lips.
@@ -36,25 +42,12 @@ SLIT_STRIP_HEIGHT = 0.003
 # From the slit's back wall to the first terrace: v03's land plus the channel that used to lie here.
 CHANNEL_LAND = 0.007
 
-TERRACES = 5
-TERRACE_STEP = 0.001
-TERRACE_RATIO = 0.8
-# Width of the chamfer's face. The face is crowned into a quarter round: a flat 45 degree face shows a low camera
-# only what is straight above it, the black underside; a round always has a line that mirrors the strip.
-TERRACE_CHAMFER = 0.0008
-TERRACE_CHAMFER_RADIUS = TERRACE_CHAMFER * 2 / 3.141592653589793
-TERRACE_CHAMFER_SEGMENTS = 8
-TERRACE_OUTER = HALF - SLIT_DEPTH - CHANNEL_LAND
-
-# The interior's one light: a strip on the inner face of a rail under the lid's plug. Closed, the rail sits in a
-# narrow channel in the land; lifted, it rises with the lid and its light crosses the cube level or falling, straight
-# onto the step edges that face it. A strip fixed in the channel can only throw light upward, and the black underside
-# returns almost none of it. No camera above the gap can see the rail's inner face.
-INTERIOR_CHANNEL_FROM_TERRACE = 0.0025
-INTERIOR_CHANNEL_WIDTH = 0.002
-INTERIOR_CHANNEL_DEPTH = 0.002
-RAIL_CLEARANCE = 0.0005
-RAIL_HEIGHT = 0.001
+# The deck under the lid is one level floor, as in the first lifted still (hero B8): stepped terraces read as square
+# bands. It carries fine copper rings, flush with it, that step in toward the centre.
+RINGS = 5
+RING_PITCH = 0.009
+RING_WIDTH = 0.0015
+RING_OUTER = HALF - SLIT_DEPTH - CHANNEL_LAND
 
 # Index marks sit on the second terrace, against its inner edge, where they can be seen under the lifted lid.
 TICK_TERRACE = 2
@@ -68,11 +61,10 @@ TICK_ZONE = 0.004
 TICK_END_MARGIN = 0.002
 
 
-def terrace_radius(index):
-    """Outer half-extent of step `index`, counted from 0 at the land."""
-    return TERRACE_OUTER * TERRACE_RATIO ** index
+def ring_radius(index):
+    """Half-extent of the centre line of ring `index` (1-based, outermost first)."""
+    return RING_OUTER - RING_PITCH * (index - 1)
 
 
-def terrace_height(index):
-    """Floor height of terrace `index` (1-based); 0 is the land the terraces step down from."""
-    return BODY_TOP - TERRACE_STEP * index
+if HALF - ring_radius(RINGS) > VISIBLE_DEPTH:
+    raise ValueError('the innermost ring lies beyond the depth the open-state camera can see')

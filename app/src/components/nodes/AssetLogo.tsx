@@ -41,6 +41,6 @@ export function AssetLogo({ id, size = 'default' }: { id: string; size?: 'compac
     </span>;
   }
   return <span className={styles.root} data-size={size} aria-hidden="true">
-    <Icon icon={categoryIcon(id)} size="sm" />
+    <Icon icon={categoryIcon(id)} size="md" />
   </span>;
 }

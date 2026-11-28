@@ -14,12 +14,12 @@ export function ProminentAssetCard(props: ProminentAssetCardProps & { children?:
     <div className={styles.cardContent}>
       <CoinLogo entityId={props.entityId} label={props.symbol} />
       <div className={styles.identity}>
-        <span className={styles.name}><Text weight="medium">{props.primary}</Text>
+        <span className={styles.name}><Text>{props.primary}</Text>
           {props.badge && <span className={styles.badge}>{props.badge}</span>}</span>
         <Text type="supporting" color="secondary">{props.secondary}</Text>
       </div>
       {(props.price || props.deltaPercent !== undefined) && <div className={styles.figures}>
-        {props.price && <Text weight="medium" hasTabularNumbers><SubtleMoney text={props.price} /></Text>}
+        {props.price && <Text hasTabularNumbers><SubtleMoney text={props.price} /></Text>}
         {props.deltaPercent !== undefined && <TrendDelta value={props.deltaPercent} />}
       </div>}
       {props.children && <div className={styles.chart}>{props.children}</div>}
