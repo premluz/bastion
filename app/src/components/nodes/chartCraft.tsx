@@ -1,9 +1,6 @@
 import { Fragment } from 'react';
 import { ReferenceLine, XAxis, YAxis } from 'recharts';
-import { Text } from '@astryxdesign/core/Text';
-import type { TooltipContentProps } from 'recharts';
 import type { TimeSeriesProps } from '../../contracts/props/time-series';
-import tooltipStyles from './chartTooltip.module.css';
 
 // Shared recharts craft primitives (Phase 8E) — NOT a registry node, just
 // plain reuse between time-series and bar-series, same precedent as
@@ -220,24 +217,5 @@ export function ChartReferenceLines({
         />
       ))}
     </Fragment>
-  );
-}
-
-export function TokenTooltip({ active, payload, label }: TooltipContentProps) {
-  if (!active || !payload || payload.length === 0) return null;
-  return (
-    <div className={tooltipStyles.tooltip}>
-      <Text type="supporting" color="primary" weight="semibold">
-        {label}
-      </Text>
-      {payload.map((entry) => (
-        <div key={entry.dataKey as string} className={tooltipStyles.row}>
-          <Text type="supporting" color="secondary">{entry.name}</Text>
-          <Text type="supporting" color="primary" hasTabularNumbers>
-            {entry.value}
-          </Text>
-        </div>
-      ))}
-    </div>
   );
 }

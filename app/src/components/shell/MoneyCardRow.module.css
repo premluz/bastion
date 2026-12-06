@@ -1,24 +1,75 @@
+/* On the outer guide, like the accounts panel above it (MoneyAccountsList.module.css). */
 .panel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-12);
-  /* The accounts list's row padding and leading width (MoneyAccountsList.module.css), so the two panels' text lines up. */
-  padding: var(--space-12) var(--space-16);
+  margin-inline: var(--page-pane-outset);
   border: var(--shell-edge-width) solid var(--edge);
   border-radius: var(--radius-16);
   background: var(--surface-1);
 }
 
-/* A card's proportions at thumbnail size: matte black, one hairline copper slit across it, nothing else. */
-.thumb {
+/* The whole row is the control: a phone list row, not a small button inside one. */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  /* The accounts list's row padding and leading width (MoneyAccountsList.module.css), so the two panels' text lines up. */
+  padding: var(--space-12) var(--shell-pane-inset);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.row:active { background: var(--surface-2); }
+.row:focus-visible { outline: var(--shell-focus-width) solid var(--accent-signal); outline-offset: calc(-1 * var(--shell-focus-offset)); }
+
+/* The deck's rest pose (CardDeck.tsx) at thumbnail size: the front card fills the box, the rear cards step up and to
+   the right of it and lean, by the deck's own steps as fractions of a card. The cards page grows its deck out of the
+   front card. */
+.fan {
   position: relative;
   display: block;
   width: var(--list-accessory-size);
   aspect-ratio: 1.586;
+}
+
+/* A card's proportions: matte black, one hairline copper slit across it, nothing else. */
+.thumb {
+  position: absolute;
+  inset: 0;
   border: var(--shell-edge-width) solid var(--edge);
   border-radius: var(--radius-4);
   background: var(--surface-0);
+  transform-origin: 50% 0;
+}
+
+.thumb:nth-last-child(2) {
+  translate: 12% -5%;
+  rotate: 4deg;
+  scale: 0.97;
+}
+
+.thumb:nth-last-child(3) {
+  translate: 23% -10%;
+  rotate: 8deg;
+  scale: 0.94;
+}
+
+/* The stack layout (cardDeckPose.ts STACK_SLOTS): rear cards narrower, centred, their tops showing above. */
+.fan[data-layout='stack'] .thumb:nth-last-child(2) {
+  translate: 0 -11%;
+  rotate: none;
+  scale: 0.86;
+}
+
+.fan[data-layout='stack'] .thumb:nth-last-child(3) {
+  translate: 0 -20%;
+  rotate: none;
+  scale: 0.72;
 }
 
 .slit {
@@ -32,7 +83,7 @@
 
 .name {
   display: grid;
+  /* Main line to subline as in the accounts rows above (--shell-label-gap). */
+  row-gap: var(--shell-label-gap);
   min-width: 0;
 }
-
-.manage { border-radius: var(--radius-full); }

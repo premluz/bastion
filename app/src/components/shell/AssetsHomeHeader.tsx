@@ -72,10 +72,10 @@ export function AssetsHomeHeader({ totalValue, changePercent, onSelectMoney, onS
         {/* Money first, then Investments (2026-10-06, direct feedback: swap
             them; "Crypto" renamed to Investments and opens Portfolio's
             Investments tab). */}
-        <BalanceCategoryCard label="Money" value={money}
+        <BalanceCategoryCard label="Spending" value={money}
           changePercent={MONEY_PLACEHOLDER.changePercent} earningRate={MONEY_PLACEHOLDER.earningRate}
           {...(onSelectMoney ? { onClick: onSelectMoney } : {})} />
-        <BalanceCategoryCard label="Investments" value={totalValue} changePercent={changePercent} glow
+        <BalanceCategoryCard label="Investments" value={totalValue} changePercent={changePercent} changePeriod="today" glow
           {...(onSelectInvestments ? { onClick: onSelectInvestments } : {})} />
       </div>
     </div>

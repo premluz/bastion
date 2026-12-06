@@ -1,0 +1,4 @@
+/* Source labels slightly rounded and quieter than the step they cite (2026-12-01, direct feedback). Scoped to the chip:
+   theme.default.css keeps every other Token square (the 2026-08-15 rule). The ids outrank that rule and the themes'. */
+.chip:not(#\#):not(#\#) { border-radius: var(--radius-4); color: var(--ink-secondary); }
+.chip:not(#\#):not(#\#) * { color: inherit; }

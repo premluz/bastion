@@ -125,4 +125,39 @@
   --shell-focus-width: var(--space-2);
   --shell-focus-offset: var(--space-4);
   --shell-radius: var(--radius-12);
+  /* Simulated keyboard (Settings, 2026-12-02): the iPhone keyboard's geometry — 42px keys 6px apart, rows 12px
+     apart, an accessory strip (emoji, dictation) above the home indicator. Keys lift off the panel as the native
+     ones do: whiter than a grey panel in light schemes, lighter than a dark panel in dark ones. */
+  --sim-keyboard-key-height: calc(var(--space-40) + var(--space-2));
+  --sim-keyboard-key-gap: calc(var(--space-4) + var(--space-2));
+  --sim-keyboard-row-gap: var(--space-12);
+  --sim-keyboard-padding-top: var(--space-8);
+  --sim-keyboard-padding-inline: var(--space-4);
+  --sim-keyboard-accessory-height: var(--space-48);
+  --sim-keyboard-home-inset: max(env(safe-area-inset-bottom, 0px), var(--shell-safe-area-preview-bottom));
+  --sim-keyboard-height: calc(4 * var(--sim-keyboard-key-height) + 3 * var(--sim-keyboard-row-gap)
+    + var(--sim-keyboard-padding-top) + var(--sim-keyboard-accessory-height) + var(--sim-keyboard-home-inset));
+  /* Modifiers and the "123" page key sit 1.28 letter keys wide; the bottom row's page and return keys 2.5. */
+  --sim-keyboard-modifier-scale: 1.28;
+  --sim-keyboard-bottom-scale: 2.5;
+  --sim-keyboard-radius: var(--radius-24);
+  --sim-keyboard-key-radius: var(--radius-8);
+  --sim-keyboard-surface: light-dark(color-mix(in oklab, var(--surface-3) 92%, transparent),
+    color-mix(in oklab, var(--surface-0) 92%, transparent));
+  --sim-keyboard-key: light-dark(var(--surface-2), var(--surface-3));
+  --sim-keyboard-modifier: light-dark(color-mix(in oklab, var(--surface-3), var(--ink-primary) 14%), var(--surface-2));
+  --sim-keyboard-key-edge: color-mix(in oklab, var(--ink-primary) 22%, transparent);
+  --sim-keyboard-char-size: var(--text-24);
+  --sim-keyboard-label-size: var(--text-16);
+  --sim-keyboard-preview-size: var(--text-32);
+  --sim-keyboard-duration: var(--duration-320);
+  --sim-keyboard-ease: var(--ease-decel);
+  /* Room the open keyboard takes from the phone (MobileFrame.module.css); zero while it is down. */
+  --keyboard-inset: 0px;
+}
+
+/* The keyboard owns the bottom edge while it is up, so the home-indicator inset no longer pads the dock. */
+:root[data-simulated-keyboard] {
+  --keyboard-inset: var(--sim-keyboard-height);
+  --shell-safe-area-bottom: 0px;
 }

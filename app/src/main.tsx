@@ -26,11 +26,15 @@ import './theme/shell-layout.css';
 import './theme/shell-deck.css';
 import './theme/shell-motion.css';
 import './theme/material.liquid.css';
+import './theme/trend-colors.css';
+import './theme/input-modality.css';
 import { MobileFrame } from './components/shell/MobileFrame';
 import { startAppearance } from './engine/stores/appearanceStore';
 import { startTooltips } from './engine/stores/tooltipsStore';
 import { startSafeAreaPadding } from './engine/stores/safeAreaPaddingStore';
 import { startSubtleCents } from './engine/stores/subtleCentsStore';
+import { startTrendColors } from './engine/stores/trendColorsStore';
+import { startInputModality } from './engine/inputModality';
 
 // The app shell — the one place a screen is mounted from application code
 // (CLAUDE.md §2.1). Theme is set statically on <html> in index.html
@@ -43,6 +47,8 @@ startAppearance();
 startTooltips();
 startSafeAreaPadding();
 startSubtleCents();
+startTrendColors();
+startInputModality();
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html is missing its #root mount point.');
 createRoot(root).render(

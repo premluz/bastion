@@ -1,0 +1,10 @@
+/* The row's hairline sits midway between two sections: the room under it is the group's own row gap (content-group rows). */
+.section { padding-block-end: var(--space-8); border-block-end: var(--hairline-width) solid var(--edge); }
+/* Room before the chevron, which Astryx sets flush against the trigger's content. */
+.summary { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: var(--space-12); min-width: 0; padding-inline-end: var(--space-12); }
+.figures { display: flex; flex-direction: column; align-items: flex-end; gap: var(--shell-label-gap); }
+.body { display: grid; gap: var(--space-12); padding-block-end: var(--space-16); }
+/* The trigger starts on the text line, as the thinking trail's does: it pulls out by its own side padding. */
+.section > button { width: calc(100% + 2 * var(--collapsible-trigger-inset)); margin-inline: calc(-1 * var(--collapsible-trigger-inset)); }
+/* Astryx wraps the trigger content in a span that hugs it; it fills the row so the figures reach the right edge. */
+.section > button > :first-child { flex: 1; min-width: 0; }

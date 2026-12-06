@@ -3,8 +3,26 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { ContributionBarsProps } from '../../contracts/props/contribution-bars';
-import { TabularTick, TokenTooltip } from './chartCraft';
+import { TabularTick } from './chartCraft';
+import { TokenTooltip } from './TokenTooltip';
 import { getChartRevealAnimation } from './chartReveal';
+import gridStyles from './chartGrid.module.css';
+import styles from './ContributionBars.module.css';
+
+// Slightly rounded bars, and the label column only as wide as its labels, so the bars fill the answer (2026-12-01, direct
+// feedback: a fixed 160px label column left the chart small).
+const BAR_RADIUS = 4;
+/** TabularTick's own label size, and the room its dx and recharts' tick mark take beside the label. */
+const TICK_FONT_PX = 11;
+const TICK_ROOM_PX = 16;
+
+// Measured, because recharts' width="auto" cannot see inside a custom tick and collapses the column.
+function labelColumnWidth(labels: readonly string[]) {
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) throw new Error('contribution-bars: no 2D canvas to measure its labels with.');
+  context.font = `${TICK_FONT_PX}px ${getComputedStyle(document.documentElement).getPropertyValue('--face-data')}`;
+  return Math.ceil(Math.max(0, ...labels.map((label) => context.measureText(label).width))) + TICK_ROOM_PX;
+}
 
 // "What drove this one outcome, ranked by contribution?" (node-vocabulary.md,
 // Phase 21 follow-up) — bar-series compares bar HEIGHTS across categories/
@@ -31,6 +49,7 @@ export function ContributionBars({ title, valueSuffix, data }: ContributionBarsP
   // precedent.
   const reveal = useMemo(() => getChartRevealAnimation(), []);
   const series = data.series[0];
+  const labelWidth = useMemo(() => labelColumnWidth(series?.points.map((point) => point.x) ?? []), [series]);
   if (!series || series.points.length === 0) {
     return <EmptyState title="No contribution data" description="No ranked drivers returned for this query." />;
   }
@@ -50,21 +69,21 @@ export function ContributionBars({ title, valueSuffix, data }: ContributionBarsP
   const rowHeight = 44;
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+    <div className={`${styles.root} ${gridStyles.subtleGrid}`}>
       {title && <Text type="label">{title}</Text>}
       <ResponsiveContainer width="100%" height={rows.length * rowHeight}>
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="var(--edge)" horizontal={false} />
-          <XAxis
-            type="number"
-            tick={<TabularTick textAnchor="middle" dx={0} dy={12} tickFormatter={(value) => `${value}${suffix}`} />}
-          />
-          <YAxis type="category" dataKey="x" width={160} interval={0} tick={<TabularTick textAnchor="end" dx={-8} dy={4} />} />
+          {/* The formatter sits on the axis: recharts hands the axis's own to a tick element, over any set on the element. */}
+          <XAxis type="number" tickFormatter={(value) => `${value}${suffix}`} tick={<TabularTick textAnchor="middle" dx={0} dy={12} />} />
+          <YAxis type="category" dataKey="x" width={labelWidth} interval={0} tick={<TabularTick textAnchor="end" dx={-8} dy={4} />} />
           <Tooltip content={TokenTooltip} cursor={{ fill: 'var(--surface-2)' }} />
           <Bar
             dataKey="y"
             name={series.label}
+            unit={suffix}
             fill="var(--accent-signal)"
+            radius={BAR_RADIUS}
             isAnimationActive
             animationDuration={reveal.animationDuration}
             animationEasing={reveal.animationEasing}

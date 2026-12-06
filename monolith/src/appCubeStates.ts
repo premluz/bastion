@@ -15,20 +15,23 @@ const CUBE_MATERIAL = {
 // Light and seam channels per state. The states differ by behaviour (see MODES), so each stays legible at navigation size:
 // present is a still, even ember (attention adds a slow beacon); awake is full, even light that breathes;
 // thinking sends sharp points along the seams; responding keeps even seams and sends fronts out from the core.
+// The active states also light the skin beside the cuts: at logo size the seams alone did not read as "on". That light is
+// the mode's moving veil (see MODES), not spill: strong spill drew straight, even bands along every seam.
+// Working is the brightest of the three, so the assistant's logo is unmistakably busy.
 const DORMANT_LIGHT = {
   core: 0.22, cutLight: 1, innerWallGlow: 0.59, spill: 0.02, bodyLight: 0, halo: 0.3,
   seamSpeed: 0, hotspotFocus: 1, hotspotIntensity: 0, beamWidth: 1,
 } as const;
 const THINKING_LIGHT = {
-  core: 0.3, cutLight: 1, innerWallGlow: 0.6, spill: 0.02, bodyLight: 0, halo: 0.1,
-  seamSpeed: 2, hotspotFocus: 2, hotspotIntensity: 1.2, beamWidth: 0.8,
+  core: 0.45, cutLight: 1, innerWallGlow: 0.8, spill: 0.08, bodyLight: 0, halo: 0.35,
+  seamSpeed: 2, hotspotFocus: 2, hotspotIntensity: 1.6, beamWidth: 0.8,
 } as const;
 const AWAKENING_LIGHT = {
-  core: 0.3, cutLight: 1, innerWallGlow: 0.6, spill: 0.06, bodyLight: 0, halo: 0.12,
+  core: 0.36, cutLight: 1, innerWallGlow: 0.7, spill: 0.06, bodyLight: 0, halo: 0.2,
   seamSpeed: 0, hotspotFocus: 1, hotspotIntensity: 0, beamWidth: 1,
 } as const;
 const RESPONDING_LIGHT = {
-  core: 0.3, cutLight: 1, innerWallGlow: 0.6, spill: 0.05, bodyLight: 0, halo: 0.25,
+  core: 0.4, cutLight: 1, innerWallGlow: 0.7, spill: 0.08, bodyLight: 0, halo: 0.3,
   seamSpeed: 0, hotspotFocus: 1, hotspotIntensity: 0, beamWidth: 1,
 } as const;
 const CUBE_INTELLIGENCE = { ...DEFAULT_SETTINGS.intelligence, mode: 'thinking', style: 'currents', activity: 0.25, flowSpeed: 0.18, impulse: 0.4 } as const;

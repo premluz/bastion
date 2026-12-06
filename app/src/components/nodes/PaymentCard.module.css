@@ -4,40 +4,53 @@
 .root { --payment-end: minmax(0, 1fr); --payment-inset: var(--space-16); }
 .route, .ends { display: grid; grid-template-columns: var(--payment-end) var(--send-lane-width) var(--payment-end); justify-content: center; padding-inline: var(--payment-inset); }
 .card:global(.astryx-card) { position: relative; overflow: hidden; border: var(--approval-edge-width) solid var(--approval-edge); outline: none; box-shadow: none; border-radius: var(--approval-radius); background: var(--approval-pane); }
-/* The agent's proposal carries the brand's slit as its top edge (2026-11-24, design review), in place of the warm wash and
-   the top-lit inner light: one copper hairline along the straight part of the edge (as ApprovalCard). */
-.card:global(.astryx-card)::before { content: ''; position: absolute; top: 0; inset-inline: var(--approval-radius); height: calc(var(--shell-edge-width) * 2); background: var(--accent-signal); pointer-events: none; z-index: 1; }
-/* A confirmation page has no card edge for the slit to sit on (2026-11-24, first look: a loose line over the amount). */
-.root[data-presentation='page'] .card:global(.astryx-card)::before { display: none; }
-.header { padding: var(--space-16); }
+.header { padding: var(--space-16) var(--payment-inset); }
 .route { position: relative; place-items: center; min-height: calc(var(--space-64) * 2); }
-/* One hairline joins the two ends (design review): it fills from the sender to the receiver while the send runs and stays full once sent. */
-.lane { position: relative; display: grid; place-items: center; width: var(--send-lane-width); --route-fill-duration: calc(var(--duration-480) * 5); }
-.lane::before, .lane::after { content: ''; grid-area: 1 / 1; width: 100%; height: calc(var(--shell-edge-width) * 2); border-radius: var(--radius-full); }
-.lane::before { background: var(--edge); }
-.lane::after { background: var(--accent-signal); transform-origin: left center; transform: scaleX(0); }
-.route[data-pending] .lane::after { animation: payment-lane-fill var(--route-fill-duration) var(--motion-enter-ease) forwards; }
-.route[data-success] .lane::after { transform: scaleX(1); }
-/* A slit, not a seal: the result is carried by the title, so the mark stays small. */
-.mark { grid-area: 1 / 1; width: var(--space-24); height: var(--space-4); border-radius: var(--radius-full); background: var(--accent-signal); animation: payment-mark-in var(--send-mark-duration) var(--send-mark-ease) var(--send-mark-delay) backwards; }
-.party { position: relative; z-index: 1; display: grid; place-items: center; justify-self: stretch; }
+/* Three chevrons join the two ends (2026-11-29, direct feedback: back in place of the hairline), stepping toward the receiver while the send runs. */
+.lane { position: relative; display: grid; place-items: center; width: var(--send-lane-width); }
+.chevrons { grid-area: 1 / 1; display: flex; justify-content: center; gap: var(--space-4); width: var(--send-lane-width); color: var(--ink-primary); transition: opacity var(--send-converge-duration) var(--send-converge-ease), scale var(--send-converge-duration) var(--send-converge-ease); }
+.chevron { width: var(--space-20); height: var(--space-20); opacity: var(--send-chevron-rest); }
+.route[data-pending] .chevron { animation: payment-chevron var(--send-chevron-period) var(--motion-enter-ease) infinite; }
+.route[data-pending] .chevron + .chevron { animation-delay: var(--send-chevron-step); }
+.route[data-pending] .chevron + .chevron + .chevron { animation-delay: calc(var(--send-chevron-step) * 2); }
+/* The arrows draw in to the lane's centre as the two ends do, and the check grows out of the point they close on
+   (2026-12-03, design review: the row was swapped for the check; now it becomes it). */
+.route[data-success] .chevrons { opacity: 0; scale: var(--send-mark-from-scale); }
+/* On landing the two discs travel into the lane's centre and merge into the check (2026-11-29, direct feedback: brought back). */
+.mark { position: relative; z-index: 2; grid-area: 1 / 1; display: grid; place-items: center; width: var(--send-mark-size); height: var(--send-mark-size); border-radius: var(--radius-full); background: var(--accent-ok); box-shadow: var(--send-mark-glow); color: var(--surface-0);
+  animation: payment-mark-in var(--send-mark-duration) var(--send-mark-ease) var(--send-mark-delay) backwards, payment-mark-flare var(--send-ripple-period) var(--ease-decel) var(--send-ripple-delay); }
+.check { width: var(--send-check-size); height: var(--send-check-size); }
+.check path { fill: none; stroke: var(--surface-0); stroke-width: var(--send-check-width); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0;
+  animation: payment-check-draw var(--send-check-duration) var(--ease-decel) var(--send-check-delay) backwards; }
+.party { position: relative; z-index: 1; display: grid; place-items: center; justify-self: stretch;
+  transition: translate var(--send-converge-duration) var(--send-converge-ease), scale var(--send-converge-duration) var(--send-converge-ease), opacity var(--send-converge-duration) var(--send-converge-ease); }
+.route[data-success] .party { scale: var(--send-mark-from-scale); opacity: 0; }
+/* Each end meets the other at the lane's centre: half its own column, plus half the lane. */
+.route[data-success] .party[data-side='from'] { translate: calc(50% + var(--send-lane-width) / 2) 0; }
+.route[data-success] .party[data-side='to'] { translate: calc(-50% - var(--send-lane-width) / 2) 0; }
 .disc { display: grid; place-items: center; width: var(--send-avatar-size); height: var(--send-avatar-size); border-radius: var(--radius-full); background: var(--surface-2); color: var(--ink-primary); }
 .accountIcon { width: var(--space-32); height: var(--space-32); }
 /* Close under the discs: the route's room below them (sized for the sending ripples) less the 8 px between. */
 .ends { margin-block-start: calc(var(--space-24) * -1); }
+.sentTo { margin-block-start: calc(var(--space-24) * -1); padding-inline: var(--payment-inset); text-align: center;
+  animation: payment-sent-in var(--duration-320) var(--ease-float) backwards; }
+@keyframes payment-sent-in { from { opacity: 0; translate: 0 var(--space-4); } }
+.root[data-presentation='page'] .sentTo { order: 2; }
 .end { display: grid; gap: var(--space-2); justify-items: center; text-align: center; text-wrap: balance; }
 .end[data-side='to'] { grid-column: 3; }
-.inlineLabel { display: flex; justify-content: center; padding: var(--space-24) var(--space-16) 0; text-align: center; }
-.inlineAmount { padding: var(--space-24) var(--space-16) 0; text-align: center; }
+.inlineLabel { display: flex; justify-content: center; padding: var(--space-24) var(--payment-inset) 0; text-align: center; }
+.inlineAmount { padding: var(--space-24) var(--payment-inset) 0; text-align: center; }
 /* Inline, the two ends sit a lane apart at the centre rather than out at the card's edges, and title, amount, names,
    details and buttons breathe a step wider apart (2026-11-08, direct feedback). */
-.root[data-presentation='inline'] { --payment-end: max-content; }
+/* One fixed width for both rows' end columns, so each name centres under its disc (max-content sized the discs' row and the
+   names' row differently, 2026-11-29, direct feedback). */
+.root[data-presentation='inline'] { --payment-end: calc(var(--send-avatar-size) * 2); }
 .root[data-presentation='inline'] .summary { padding-block: var(--space-32) var(--space-16); }
 .inlineLabelText { display: inline-block; background-image: linear-gradient(90deg, var(--ink-primary) 0%, var(--ink-primary) 35%, var(--payment-label-highlight, var(--accent-signal)) 50%, var(--ink-primary) 65%, var(--ink-primary) 100%); background-size: 250% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; animation: payment-label-shimmer var(--motion-shimmer-duration) linear infinite; }
 .inlineLabelStream { display: inline-block; --streaming-text-tint: var(--payment-label-highlight, var(--accent-signal)); }
 /* Title, amount and the details' line one rhythm apart (2026-11-07, direct feedback), and the line as close to the
    buttons as to the amount: the summary keeps no space of its own under it, the buttons' row brings its own. */
-.summary { display: grid; gap: var(--space-16); padding: var(--space-16) var(--space-16) 0; text-align: center;
+.summary { display: grid; gap: var(--space-16); padding: var(--space-16) var(--payment-inset) 0; text-align: center;
   transition: padding-block-end var(--duration-480) var(--ease-float); }
 /* Once the buttons have gone (confirmed, sending, sent, cancelled), the card keeps room under its last line
    (2026-11-07, direct feedback: the details sat on the card's edge). */
@@ -50,17 +63,22 @@
    a step under it (Astryx reads its secondary-text variable, so the label sets it to the muted ink). */
 .metaLabel { --color-text-secondary: var(--ink-muted); }
 .metaValue { text-align: end; }
-.fields { display: grid; gap: var(--space-16); padding: var(--space-16); }
+.fields { display: grid; gap: var(--space-16); padding: var(--space-16) var(--payment-inset); }
 .actionsViewport { display: grid; grid-template-rows: minmax(0, 1fr); transition: grid-template-rows var(--duration-480) var(--ease-float), opacity var(--duration-200) var(--motion-exit-ease); }
 .actionsViewport[data-hidden] { grid-template-rows: minmax(0, 0fr); opacity: 0; pointer-events: none; }
-.actions { display: flex; gap: var(--space-8); flex-wrap: wrap; padding: var(--space-16); border-top: var(--shell-edge-width) solid var(--approval-edge); }
+.actions { display: flex; gap: var(--space-8); flex-wrap: wrap; padding: var(--space-16) var(--payment-inset); border-top: var(--shell-edge-width) solid var(--approval-edge); }
 .actionsViewport .actions { min-height: 0; overflow: hidden; }
 .actionsViewport .actions { justify-content: flex-end; }
 .actions .chip { border-radius: var(--radius-full); min-height: var(--space-48); padding-inline: var(--space-24); }
 
-@keyframes payment-lane-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes payment-chevron {
+  0%, 60%, 100% { opacity: var(--send-chevron-rest); translate: 0 0; }
+  25% { opacity: 1; translate: var(--space-2) 0; }
+}
 
 @keyframes payment-mark-in { from { opacity: 0; scale: var(--send-mark-from-scale); } }
+@keyframes payment-mark-flare { 15% { box-shadow: var(--send-mark-glow-flare); } }
+@keyframes payment-check-draw { from { stroke-dashoffset: 1; } }
 
 @keyframes payment-label-shimmer {
   from { background-position: 100% 0; }
@@ -68,7 +86,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lane::after, .mark, .inlineLabelText { animation: none; }
+  .chevron, .mark, .check path, .inlineLabelText, .sentTo { animation: none; }
+  .chevrons, .party { transition: none; }
   .root[data-presentation='page'] :is(.route, .ends, .detailsOpen) { animation: none; }
   .actionsViewport { transition: none; }
   .details > div:not(#\#):not(#\#):not(#\#), .details > button[aria-expanded='true'] + div:not(#\#):not(#\#):not(#\#) { transition: none; }
@@ -93,6 +112,10 @@
 .root[data-presentation='page'] .pageAmount { order: 0; }
 .root[data-presentation='page'] .route { order: 1; margin-block-start: var(--space-16); }
 .root[data-presentation='page'] .ends { order: 2; }
+/* On the page the check lands at the discs' own size, so review and done share one geometry and "Sent to" keeps the
+   names' room under it (2026-12-03, direct feedback: the larger check crowded its caption). Inline in the chat too
+   (2026-12-03, direct feedback: embedded back in the assistant, "Sent to" sat tight under the larger check). */
+.root:is([data-presentation='page'], [data-presentation='inline']) .mark { width: var(--send-avatar-size); height: var(--send-avatar-size); }
 .root[data-presentation='page'] .detailsOpen { order: 4; margin-block-start: var(--space-24); padding-inline: var(--space-16); }
 .root[data-presentation='page'] :is(.route, .ends, .detailsOpen) {
   animation: payment-page-in var(--duration-480) var(--ease-float) backwards;
@@ -102,3 +125,5 @@
 @keyframes payment-page-in { from { opacity: 0; translate: 0 var(--space-12); filter: blur(var(--blur-8)); } }
 .detailsOpen { display: grid; gap: var(--space-8); padding-block-start: var(--space-16); text-align: start; color: var(--ink-secondary); }
 .detailsOpen .meta { padding-block-start: 0; }
+/* In the chat the card stands on the outer guide, as panes do, the reply's text on the inner one; its sides pad by the pane inset, so its contents come back to that text guide (2026-11-29, direct feedback). */
+.root[data-presentation='inline'] { margin-inline: var(--page-pane-outset); --payment-inset: var(--shell-pane-inset); }

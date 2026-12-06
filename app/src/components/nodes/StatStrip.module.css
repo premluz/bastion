@@ -1,0 +1,9 @@
+/* Even columns, so the start and end figures stand apart; the strip is its own section above the chart. */
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--space-16); margin: 0 0 var(--shell-gap); }
+.entry { display: grid; align-content: start; gap: var(--shell-label-gap); min-width: 0; }
+/* Flex, so each line is as tall as its own text: as blocks, the label and detail stood in a body-height line box and the
+   gaps around the value came out uneven. */
+.entry dt, .entry dd { display: flex; margin: 0; }
+.value { display: flex; align-items: center; gap: var(--space-4); color: var(--ink-primary); }
+.value[data-tone='up'] { color: var(--delta-up); }
+.value[data-tone='down'] { color: var(--delta-down); }

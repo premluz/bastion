@@ -10,6 +10,10 @@
   --reel-ease: var(--ease-float);
   --reel-stagger: calc(var(--duration-120) / 3);
   --reel-blur: .1em;
+  /* The window reaches past the line by a feather on each edge and fades only inside it (2026-12-06, direct request: the
+     reel ended on a hard clip, Premlab's RollingNumber fades), so a digit at rest is untouched. */
+  --reel-feather: .3em;
+  --reel-window: linear-gradient(to bottom, transparent, black var(--reel-feather), black calc(100% - var(--reel-feather)), transparent);
 }
 .root [data-order='0'] { --reel-order: 0; }
 .root [data-order='1'] { --reel-order: 1; }
@@ -21,14 +25,23 @@
 .root [data-order='7'] { --reel-order: 7; }
 .root [data-order='8'] { --reel-order: 8; }
 
-.reel { position: relative; display: inline-block; clip-path: inset(-.04em 0); }
+.reel {
+  position: relative;
+  display: inline-block;
+  padding-block: var(--reel-feather);
+  margin-block: calc(var(--reel-feather) * -1);
+  clip-path: inset(0 -.35em);
+  mask-image: var(--reel-window);
+}
 .final { opacity: 0; }
 .strip {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block-end: var(--reel-feather);
   display: flex;
   flex-direction: column;
+  /* Keeps the neighbouring digit out of the window's feather once the reel has landed. */
+  row-gap: var(--reel-feather);
   text-align: center;
   animation: reel-turn var(--reel-duration) var(--reel-ease) both;
   animation-delay: calc(var(--reel-order, 0) * var(--reel-stagger));

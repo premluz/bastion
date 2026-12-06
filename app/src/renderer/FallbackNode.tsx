@@ -1,6 +1,6 @@
 import { Banner } from '@astryxdesign/core/Banner';
 
-export type FallbackReason = 'unknown-type' | 'missing-data' | 'invalid-props';
+export type FallbackReason = 'unknown-type' | 'missing-data' | 'invalid-props' | 'render-error';
 
 interface FallbackNodeProps {
   reason: FallbackReason;
@@ -11,6 +11,7 @@ const TITLES: Record<FallbackReason, string> = {
   'unknown-type': 'Unrecognized node',
   'missing-data': 'Missing data',
   'invalid-props': 'Invalid node data',
+  'render-error': 'Node failed to render',
 };
 
 // The renderer's answer to "unknown never crashes" (CLAUDE.md rule 7): a

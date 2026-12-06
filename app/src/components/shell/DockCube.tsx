@@ -32,7 +32,7 @@ export function DockCube({ mode, working, assembly }: { mode: string; working: b
     if (element.parentElement !== null) observer.observe(element.parentElement);
     return () => observer.disconnect();
   }, [mode, isSafeAreaOn]);
-  return <div className={styles.layer} data-hidden={mode === 'conversation'} aria-hidden="true">
+  return <div className={styles.layer} data-hidden={mode === 'conversation'} data-pane-stage-lowers="" aria-hidden="true">
     <span ref={cube} className={styles.cube} data-live-dock-cube=""><MonolithOrb working={mode === 'idle' ? navWorking : working} waking={mode === 'composer'} assembly={assembly} /></span>
   </div>;
 }

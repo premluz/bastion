@@ -1,0 +1,54 @@
+/* The question inside the grown banner (DockAlertQuestion.tsx). The slot is a one-row grid whose row opens from nothing
+   to the question's own height, so the banner's surface grows and folds with no measuring; its timing is the banner's
+   (DockAlert.module.css sets --dock-alert-morph-*). */
+.slot {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  /* Folding eases both ways: the banner's own height stops the fold short of nothing, and a move that only decelerates
+     would be cut off there while still quick. */
+  transition: grid-template-rows var(--dock-alert-morph-duration) var(--ease-swell);
+}
+.slot[data-open] { grid-template-rows: 1fr; transition-timing-function: var(--dock-alert-morph-ease); }
+.clip { min-height: 0; overflow: hidden; }
+
+/* Folding, everything it holds thins away and draws down toward the line it folds onto, ahead of the surface closing over
+   it (2026-12-06, direct feedback: closing scales the content, not only the surface over it). */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-24) var(--space-16) var(--space-16);
+  opacity: 0;
+  scale: var(--pane-enter-scale);
+  transform-origin: 50% 100%;
+  transition: opacity var(--duration-320) var(--motion-exit-ease), scale var(--dock-alert-morph-duration) var(--ease-swell);
+}
+.slot[data-open] .body { opacity: 1; scale: 1; }
+.context { display: flex; flex-direction: column; gap: var(--space-8); padding-inline: var(--space-8); }
+/* Not written yet: its lines keep their room, so nothing moves when the stream reaches them. */
+.unwritten { visibility: hidden; }
+
+/* The choices and Confirm rise one after another once the question starts writing. Held unpainted until then. */
+.choices :global(.astryx-radio-list-item), .action { opacity: 0; }
+.body[data-step='question'] .choices :global(.astryx-radio-list-item), .body[data-step='question'] .action {
+  opacity: 1;
+  animation: dock-alert-question-rise var(--motion-enter-duration) var(--motion-enter-ease) backwards;
+}
+.body[data-step='question'] .choices :global(.astryx-radio-list-item:nth-child(1)) { animation-delay: var(--dock-item-stagger); }
+.body[data-step='question'] .choices :global(.astryx-radio-list-item:nth-child(2)) { animation-delay: calc(var(--dock-item-stagger) * 2); }
+.body[data-step='question'] .choices :global(.astryx-radio-list-item:nth-child(n + 3)) { animation-delay: calc(var(--dock-item-stagger) * 3); }
+.body[data-step='question'] .action { animation-delay: calc(var(--dock-item-stagger) * 4); }
+@keyframes dock-alert-question-rise { from { opacity: 0; translate: 0 var(--space-12); filter: blur(var(--dock-morph-blur)); } }
+
+.action { display: grid; }
+.confirm:global(.astryx-button):not(#\#):not(#\#):not(#\#) {
+  width: 100%;
+  min-height: var(--resolution-confirm-height);
+  border-radius: var(--radius-full);
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot, .body { transition: none; }
+  .body[data-step='question'] .choices :global(.astryx-radio-list-item), .body[data-step='question'] .action { animation: none; }
+}

@@ -1,6 +1,8 @@
-/* A flat matte panel with a hairline edge (2026-11-24, Money brief): no glass, no gradient, no glow. */
+/* A flat matte panel with a hairline edge (2026-11-24, Money brief): no glass, no gradient, no glow. It stands on the
+   outer guide as Home's cards do, so its contents line up with the total above (2026-11-29, direct feedback). */
 .panel {
   display: grid;
+  margin-inline: var(--page-pane-outset);
   border: var(--shell-edge-width) solid var(--edge);
   border-radius: var(--radius-16);
   background: var(--surface-1);
@@ -18,7 +20,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-12);
-  padding: var(--space-12) var(--space-16);
+  padding: var(--space-12) var(--shell-pane-inset);
 }
 
 .row + .row { border-top: var(--shell-edge-width) solid var(--edge); }
@@ -47,12 +49,24 @@
 
 .amount { text-align: end; }
 
+/* The panel's last row: as wide and as padded as the account rows, so the whole strip takes the thumb. */
 .viewAll {
-  justify-self: center;
-  /* Even room on both sides of the hairline above and the panel edge below. */
-  margin-block: var(--space-8);
-  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--shell-pane-inset);
+  border: 0;
+  border-radius: 0 0 var(--radius-16) var(--radius-16);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
+
+.viewAll:active { background: var(--surface-2); }
+.viewAll:focus-visible { outline: var(--shell-focus-width) solid var(--accent-signal); outline-offset: calc(-1 * var(--shell-focus-offset)); }
 
 /* Coin marks fill the disc as the flag does, so every row's icon reads the same size. */
 .logo > * {

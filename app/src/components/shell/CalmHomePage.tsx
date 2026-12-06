@@ -3,9 +3,11 @@ import { resolveAssetsHomeSummary, resolveInvestmentsSeries } from '../../engine
 import { backfillForDisplay, densifyForDisplay } from '../../engine/assetDisplaySeries';
 import { homeAccounts } from '../../engine/homeAccounts';
 import { useBalanceStore } from '../../engine/stores/balanceStore';
+import { useHomeDotsStore } from '../../engine/stores/homeDotsStore';
 import { BalanceTotal } from './BalanceTotal';
 import { BalanceCategoryCard } from './BalanceCategoryCard';
 import { HomePromos } from './HomePromos';
+import { HomeSlides } from './HomeSlides';
 import { PageDots } from './PageDots';
 import { TotalTrend } from './TotalTrend';
 import { MONEY_PLACEHOLDER } from './moneySummary';
@@ -18,12 +20,16 @@ import styles from './CalmHomePage.module.css';
 const TREND_SEED = 'home-total-trend';
 const TREND_WEEKS = 12;
 const TREND_STEPS_BETWEEN = 3;
+/** The span the trend covers, said over the slides home's chart: twelve drawn weeks and the real one. */
+const TREND_RANGE = 'Past 3 months';
 /** The tabs home's card pages: Money and Investments, and what follows (the dots do not move yet). */
 const CARD_PAGES = 3;
 const trendSeries = () => densifyForDisplay(backfillForDisplay(resolveInvestmentsSeries(), TREND_SEED, TREND_WEEKS), TREND_SEED, TREND_STEPS_BETWEEN);
 
 export interface CalmHomePageProps {
   onSelectMoney: () => void;
+  /** The slides home's Saving row (2026-12-05, Spending/Saving brief): Wallet opened on Saving. */
+  onSelectSaving: () => void;
   onSelectInvestments: () => void;
   /** The assistant has a request to work on: the contents leave, bottom-up (AgentHomePage.module.css). */
   isReceding: boolean;
@@ -33,20 +39,27 @@ export interface CalmHomePageProps {
   variant?: 'insights' | 'recent';
   /** The agent home's texture at the top, fading into the page (2026-11-14, direct request with a mock). */
   hasTexture?: boolean;
+  /** 'slides' (2026-12-05, direct request with a brief): the total, chart and accounts as one card in a carousel with
+   *  Insights and Market pulse (HomeSlides), in place of the total and the two tiles; 'pages' (2026-12-06, direct request):
+   *  the same slides at the full pane width, no peek, with dots. */
+  layout?: 'cards' | 'slides' | 'pages';
+  /** Asks the assistant a slide's row (slides layout). */
+  onSuggestion: (text: string, prompt: string) => void;
 }
 
 // The calm home (2026-10-30, direct feedback with a brief and a reference: airy, quiet, an assistant's home). In order of
 // what the user needs first: the day and a greeting, everything they own (and a way to hide it), their two accounts,
 // what needs them, what the assistant noticed, and only then a promotion.
-export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, attention, variant = 'insights', hasTexture = false }: CalmHomePageProps) {
+export function CalmHomePage({ onSelectMoney, onSelectSaving, onSelectInvestments, isReceding, attention, variant = 'insights', hasTexture = false, layout = 'cards', onSuggestion }: CalmHomePageProps) {
   const summary = resolveAssetsHomeSummary();
   // After a transfer (2026-11-09, direct request), the Money balance and the total roll down by what was sent, where the user
   // sees it: behind the assistant the home keeps the figures it last showed, and they roll as it comes back (MoneyText rolls a
   // changed figure); a home that lands fresh turns its reels from those figures instead of counting up to the new ones.
   // The balance is the ledger's (2026-11-20), so any journey that moved money moves these figures too.
-  const money = useMoney().total;
+  const { total: money, spending, saving } = useMoney();
   const shownMoney = useBalanceStore((state) => state.shownMoney) ?? money;
   const markShown = useBalanceStore((state) => state.markShown);
+  const hasDots = useHomeDotsStore((state) => state.enabled);
   useEffect(() => { if (!isReceding) markShown(money); }, [isReceding, money, markShown]);
   const accounts = homeAccounts(isReceding ? shownMoney : money, summary.totalValue);
   const shown = money === shownMoney ? null : homeAccounts(shownMoney, summary.totalValue);
@@ -54,20 +67,27 @@ export function CalmHomePage({ onSelectMoney, onSelectInvestments, isReceding, a
   const totalProps = { label: 'Total assets', value: accounts.total, isHidden, onToggleHidden: () => setIsHidden((value) => !value), level: 2,
     countFrom: shown?.total } as const;
   const balance = <BalanceTotal {...totalProps} />;
+  const trend = trendSeries().map((point) => point.price + accounts.money);
   return (
-    <div className={`${agentStyles.root} ${styles.root}`} data-receding={isReceding ? '' : undefined} data-variant={variant} data-texture={hasTexture ? '' : undefined} inert={isReceding} aria-hidden={isReceding || undefined}>
-      {variant === 'recent' ? <div className={styles.total} data-recede-step="6">
+    <div className={`${agentStyles.root} ${styles.root}`} data-receding={isReceding ? '' : undefined} data-variant={variant} data-texture={hasTexture ? '' : undefined} data-layout={layout} inert={isReceding} aria-hidden={isReceding || undefined}>
+      {layout !== 'cards' ? <div className={styles.slides} data-recede-step="6"><HomeSlides accounts={accounts} shown={shown} spending={spending} saving={saving}
+        isHidden={isHidden} onToggleHidden={totalProps.onToggleHidden} trend={trend} trendRange={TREND_RANGE} isUp={summary.changeAbs >= 0}
+        investmentsChange={summary.changePercent} earningRate={MONEY_PLACEHOLDER.earningRate} holdings={summary.rows}
+        onSelectMoney={onSelectMoney} onSelectSaving={onSelectSaving} onSelectInvestments={onSelectInvestments} onSuggestion={onSuggestion}
+        paging={layout === 'pages' || hasDots ? 'pages' : 'peek'} /></div>
+      : <>{variant === 'recent' ? <div className={styles.total} data-recede-step="6">
         {balance}
         {/* The trend is the investments' week with the money beside it: the total's own history (money holds steady). */}
-        <div className={styles.trend}><TotalTrend values={trendSeries().map((point) => point.price + accounts.money)} isUp={summary.changeAbs >= 0} /></div>
+        <div className={styles.trend}><TotalTrend values={trend} isUp={summary.changeAbs >= 0} /></div>
       </div> : <BalanceTotal {...totalProps} recedeStep="6" />}
       <div className={styles.accounts} data-recede-step="5">
-        <BalanceCategoryCard label="Money" value={accounts.money} changePercent={MONEY_PLACEHOLDER.earningRate}
+        {/* Money shows what it earns, not a change: a stablecoin balance does not move in price (2026-11-29, design review). */}
+        <BalanceCategoryCard label="Spending" value={accounts.money} changePercent={MONEY_PLACEHOLDER.earningRate} earningRate={MONEY_PLACEHOLDER.earningRate} badgeVariant="surface"
           glow isMasked={isHidden} hasChevron={variant === 'recent'} isRoomy={hasTexture} countFrom={shown?.money} onClick={onSelectMoney} />
-        <BalanceCategoryCard label="Investments" value={accounts.investments} changePercent={summary.changePercent}
+        <BalanceCategoryCard label="Investments" value={accounts.investments} changePercent={summary.changePercent} changePeriod="today" badgeVariant="surface"
           glow isMasked={isHidden} hasChevron={variant === 'recent'} isRoomy={hasTexture} onClick={onSelectInvestments} />
       </div>
-      {hasTexture && <div className={styles.dots} data-recede-step="4"><PageDots count={CARD_PAGES} activeIndex={0} /></div>}
+      {hasTexture && <div className={styles.dots} data-recede-step="4"><PageDots count={CARD_PAGES} activeIndex={0} /></div>}</>}
       {variant === 'insights' && <div className={styles.promo} data-recede-step="4"><HomePromos /></div>}
       {attention}
     </div>

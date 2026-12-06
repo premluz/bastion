@@ -99,6 +99,7 @@
 }
 
 .dot {
+  position: relative;
   width: var(--space-8);
   height: var(--space-8);
   padding: 0;
@@ -108,6 +109,13 @@
   cursor: pointer;
   transition: background var(--motion-enter-duration) var(--motion-enter-ease),
     width var(--motion-enter-duration) var(--motion-enter-ease);
+}
+
+/* The thumb's target, not the dot's 8 px: out to half the gap on each side, so neighbours never overlap. */
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-16)) calc(-1 * var(--space-4));
 }
 
 /* Active dot widens into a pill, matching the reference's own indicator

@@ -123,8 +123,9 @@ function buildServer(): McpServer {
         return textResult(`Invalid scene — not pushed:\n${issues.join("\n")}`, true);
       }
       const hydrated = hydrate(parsed.data, universe);
-      broadcastScene(hydrated);
-      return textResult(`Pushed "${hydrated.title}" (${hydrated.id}) to ${1} live channel(s).`);
+      const reached = broadcastScene(hydrated);
+      if (reached === 0) return textResult(`"${hydrated.title}" (${hydrated.id}) is valid, but no app is connected to the live channel — nothing was shown.`, true);
+      return textResult(`Pushed "${hydrated.title}" (${hydrated.id}) to ${reached} live channel(s).`);
     },
   );
 

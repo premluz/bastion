@@ -1,32 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import type { FundingCurrency } from '../contracts/props/funding-choice';
-import { fundingScene, quoteScene, FUNDING_BALANCES } from './buyEthScenes';
+import { applyBuyEthAction, buyEthDeadline, buyEthStatus, createBuyEthState, tickBuyEth, type BuyEthAction, type BuyEthState } from './buyEthState';
+import { useFlowRunner, type ScenarioKind } from './useFlowRunner';
 
-export type BuyEthStage = 'greeting' | 'thinking' | 'choice' | 'acknowledge' | 'price' | 'interface' | 'introduction' | 'quote' | 'confirmed';
-const nextStage: Partial<Record<BuyEthStage, BuyEthStage>> = {
-  greeting: 'thinking', thinking: 'choice', acknowledge: 'price', price: 'interface', interface: 'introduction', introduction: 'quote',
-};
-const timedStages = {
-  thinking: fundingScene.thinking[0]!, price: quoteScene.thinking[0]!, interface: quoteScene.thinking[1]!,
+// No commit: the purchase is not written to the ledger (its USDC/USDT funding balances are the scene's own demo figures).
+const buyEthKind: ScenarioKind<number, BuyEthState, BuyEthAction> = {
+  create: createBuyEthState, apply: applyBuyEthAction, tick: tickBuyEth, deadline: buyEthDeadline,
 };
 
-export function useBuyEthFlow(amount: number) {
-  const [stage, setStage] = useState<BuyEthStage>('greeting');
-  const [currency, setCurrency] = useState<FundingCurrency | null>(null);
-  const [choicePresent, setChoicePresent] = useState(false);
-  const timed = stage === 'thinking' || stage === 'price' || stage === 'interface' ? timedStages[stage] : null;
-  useEffect(() => {
-    if (!timed) return;
-    const timer = setTimeout(() => setStage(nextStage[stage] ?? stage), timed.durationMs);
-    return () => clearTimeout(timer);
-  }, [stage, timed]);
-  useEffect(() => { if (stage === 'choice') setChoicePresent(true); }, [stage]);
-  const advance = () => setStage((current) => nextStage[current] ?? current);
-  const select = (value: FundingCurrency) => {
-    const balance = FUNDING_BALANCES[value];
-    if (stage !== 'choice' || typeof balance !== 'number' || amount > balance) return;
-    setCurrency(value); setStage('acknowledge');
-  };
-  const confirm = () => { if (stage === 'quote') setStage('confirmed'); };
-  return { stage, currency, choicePresent, hideChoice: () => setChoicePresent(false), advance, select, confirm, status: timed?.label };
+/** One buy flow per message that asks for one, so a second purchase starts from its own greeting. */
+type BuyMessage = { id: number; buyAmount?: number };
+export function useBuyEthFlows(messages: BuyMessage[]) {
+  const requests = useMemo(() => messages.map(({ id, buyAmount }) => ({ id, request: buyAmount })), [messages]);
+  return useFlowRunner(requests, buyEthKind);
 }
+
+/** A flow as its transcript uses it: where it is, and what can be done to it. */
+export function buyEthFlowView(state: BuyEthState, dispatch: (action: BuyEthAction) => void) {
+  return { stage: state.stage, currency: state.currency, choicePresent: state.choicePresent, status: buyEthStatus(state),
+    hideChoice: () => dispatch({ type: 'hideChoice' }), advance: () => dispatch({ type: 'advance' }),
+    select: (value: FundingCurrency) => dispatch({ type: 'select', value }), confirm: () => dispatch({ type: 'confirm' }) };
+}
+export type BuyEthFlowView = ReturnType<typeof buyEthFlowView>;

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { WalletAction } from '../actions';
 
 /** The money journeys and search (2026-11-06, after Phantom's own, from the references folder), and the actions that
  *  start them (2026-11-07). */
@@ -9,6 +10,8 @@ export interface FlowParams {
   assetId?: string;
   /** Trade only: whether that asset is the one paid or the one received (Sell pays it, Buy receives it). */
   side?: 'pay' | 'receive';
+  /** Actions only: the action it starts on, chosen elsewhere (the assistant's predictions, 2026-12-06). */
+  action?: WalletAction;
 }
 
 interface FlowState {

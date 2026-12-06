@@ -90,8 +90,5 @@
         "props": { "title": "What drove the move", "valueSuffix": "pp" }
       }
     ]
-  },
-  "followUps": [
-    { "label": "Compare with peers", "intent": "compare zenith with peers" }
-  ]
+  }
 }

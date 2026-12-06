@@ -6,6 +6,7 @@ import type { ThinkingFindingsProps } from '../../contracts/props/thinking-findi
 import { ActivityOrb } from '../trail/ActivityOrb';
 import shimmer from '../trail/ThinkingTrail.module.css';
 import styles from './ThinkingFindings.module.css';
+import { thoughtForLabel } from '../trail/thoughtFor';
 
 export function ThinkingFindings({ label, steps, activeIndex, isComplete }: ThinkingFindingsProps) {
   const visible = isComplete ? steps : steps.slice(0, activeIndex + 1);
@@ -16,7 +17,7 @@ export function ThinkingFindings({ label, steps, activeIndex, isComplete }: Thin
         {/* While it works, the activity orb (2026-10-28, direct request: S2); once done, the sparkle. */}
         {isComplete ? <Icon icon={SparklesIcon} size="sm" /> : <ActivityOrb variant="S2" size="sm" label={label} />}
         <Text color="secondary" className={isComplete ? '' : shimmer.shimmerText}>
-          {isComplete ? `Thought for ${seconds.toFixed(1)} seconds` : label}</Text></span>}>
+          {isComplete ? thoughtForLabel(seconds * 1000) : label}</Text></span>}>
       <ol className={styles.rail} aria-live={isComplete ? 'off' : 'polite'}>
         {visible.map((step, index) => {
           const active = !isComplete && index === activeIndex;

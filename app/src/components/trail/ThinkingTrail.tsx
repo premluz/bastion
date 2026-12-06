@@ -1,15 +1,16 @@
 import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
+import { SparklesIcon } from '@heroicons/react/24/outline';
 import type { ThinkingStep } from '../../contracts/thinking';
 import { StepRow } from './StepRow';
+import { thoughtForLabel } from './thoughtFor';
 import './trail.css';
 import styles from './ThinkingTrail.module.css';
 
 // Synthetic, client-only terminal row appended once the trail completes
 // (direct order, 2026-08-10) — never persisted, never validated against a
-// scene fixture, never counted in the "N reasoning steps" trigger text
-// below (that stays keyed on the real `steps.length`). `kind: 'verify'` is
+// scene fixture. `kind: 'verify'` is
 // a type-satisfying placeholder only: StepRow's icon is status-driven
 // (clock/check), not kind-driven, so this has zero visual effect — it
 // always renders isActive:false, so it always gets the settled check icon
@@ -76,9 +77,10 @@ export function ThinkingTrail({ steps, activeIndex, isComplete, elapsedMs, skip 
         defaultIsOpen={false}
         trigger={
           <div className={styles.triggerHeader}>
-            <Icon icon="wrench" color="secondary" size="sm" />
+            {/* The sparkle, as on the "Thought for" row (ThinkingFindings), not a wrench (2026-11-29, direct feedback). */}
+            <Icon icon={SparklesIcon} color="secondary" size="sm" />
             <Text type="supporting" color="secondary">
-              {`${steps.length} reasoning step${steps.length === 1 ? '' : 's'} · ${(elapsedMs / 1000).toFixed(1)}s`}
+              {thoughtForLabel(elapsedMs)}
             </Text>
           </div>
         }

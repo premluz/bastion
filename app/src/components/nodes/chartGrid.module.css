@@ -1,0 +1,3 @@
+/* Chart gridlines well under the plotted line (2026-12-01, direct feedback: "much subtler"). From a stylesheet, as CSS
+   outranks the stroke attribute recharts writes on each line. */
+.subtleGrid :global(.recharts-cartesian-grid line) { stroke: color-mix(in oklab, var(--edge) calc(var(--opacity-40) * 100%), transparent); }

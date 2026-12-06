@@ -29,3 +29,6 @@ export const TwoCards: Story = {
     )),
   },
 };
+
+// Rear cards narrow and peek straight above the front one (2026-11-29, "Digital Wallet" reference).
+export const Stack: Story = { args: { ...Default.args, layout: 'stack' } };

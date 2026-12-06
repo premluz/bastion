@@ -36,7 +36,7 @@
   translate: 0 calc(var(--space-12) * -1);
   filter: blur(var(--blur-8));
   transition-timing-function: var(--motion-exit-ease);
-  transition-delay: calc(var(--recede-index, 0) * var(--agent-recede-stagger));
+  transition-delay: calc(var(--agent-recede-hold) + var(--recede-index, 0) * var(--agent-recede-stagger));
 }
 /* The page itself sinks into depth as its contents leave (2026-10-26, direct feedback: the page goes
    into the depth and the assistant's landing comes in): it scales back toward its centre on the shell's

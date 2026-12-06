@@ -5,6 +5,7 @@ import { Popover } from '@astryxdesign/core/Popover';
 import { ArrowTrendingUpIcon, Bars3Icon, GlobeAltIcon, HomeIcon, MagnifyingGlassIcon, WalletIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { useFlowStore } from '../../engine/stores/flowStore';
 import type { TabDestination } from './TabBar';
+import type { WalletTab } from './MoneyPage';
 import { useLongPress } from './useLongPress';
 import { MonolithMenuIcon, type MonolithMenuVariant } from './MonolithMenuIcon';
 import pillStyles from './PillNavigation.module.css';
@@ -12,7 +13,7 @@ import styles from './MonolithNavMenu.module.css';
 
 interface MonolithNavMenuProps {
   activeTab: TabDestination;
-  walletTab: 'money' | 'crypto';
+  walletTab: WalletTab;
   onNavigate: (tab: TabDestination) => void;
   onMoney: () => void;
   onInvestments: () => void;
@@ -36,7 +37,7 @@ export function MonolithNavMenu({ activeTab, walletTab, onNavigate, onMoney, onI
     <Button label="Explore" icon={<MonolithMenuIcon icon={GlobeAltIcon} variant={variant} />} variant="ghost" className={styles.item}
       aria-current={activeTab === 'markets' ? 'page' : undefined} onClick={() => navigate('markets')} />
     <Button label="Money" icon={<MonolithMenuIcon icon={WalletIcon} variant={variant} />} variant="ghost" className={styles.item}
-      aria-current={activeTab === 'assets' && walletTab === 'money' ? 'page' : undefined} onClick={openMoney} />
+      aria-current={activeTab === 'assets' && walletTab !== 'crypto' ? 'page' : undefined} onClick={openMoney} />
     <Button label="Investments" icon={<MonolithMenuIcon icon={ArrowTrendingUpIcon} variant={variant} />} variant="ghost" className={styles.item}
       aria-current={activeTab === 'assets' && walletTab === 'crypto' ? 'page' : undefined} onClick={openInvestments} />
     <Button label="Home" icon={<MonolithMenuIcon icon={HomeIcon} variant={variant} />} variant="ghost" className={styles.item}

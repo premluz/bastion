@@ -83,7 +83,7 @@ export function StepRow({ step, isActive, isLast = false }: StepRowProps) {
             </Text>
           )}
           {!isActive && (
-            <Text type="supporting" color="disabled" hasTabularNumbers>
+            <Text type="supporting" color="disabled" hasTabularNumbers className={styles.duration}>
               {(step.durationMs / 1000).toFixed(1)}s
             </Text>
           )}

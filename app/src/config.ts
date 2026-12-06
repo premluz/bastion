@@ -1,6 +1,11 @@
 // Typed config module — the pattern for all future switches (Phase 8B WO-3).
 // Keep values literal and narrow (`as const`); a switch that needs richer
 // shape than a boolean/string/number belongs in its own store, not here.
+/** The chat composer's looks (config.agent.composer). */
+export type ComposerLook = 'card' | 'sheet' | 'bar';
+/** Where an alert with a scenario (the mortgage) is resolved (config.attention.scenarioOpens). */
+export type AlertScenarioRoute = 'banner' | 'sheet' | 'chat';
+
 export const config = {
   artifacts: {
     // Panel auto-opens on trail completion when true. Card-click always
@@ -84,6 +89,10 @@ export const config = {
     orbRises: false,
   },
   agent: {
+    // The chat composer's look on the monolith home (2026-12-05, direct feedback with mocks): 'card', a floating elevated card
+    // holding the field and a row of ghost icons; 'sheet', the same surface edge to edge with glass buttons; 'bar', the
+    // original glass bar with the mic inside it over a row of glass buttons. See ComposerLook.
+    composer: "card",
     // Retained for later: replay piece assembly on chat messages and transcript actions.
     cubeAssembly: false,
     // The wave of light rising up the screen as the chat opens (ChatSweep, 2026-10-31). Off the same day (direct feedback:
@@ -109,6 +118,11 @@ export const config = {
     // image") after the 2026-11-24 design review had turned it off.
     texture: true,
   },
+  cards: {
+    // The cards page's deck (CardDeck, cardDeckPose.ts) and Money's small fan that opens it: 'stack' after the
+    // "Digital Wallet" reference (2026-11-29, direct request: "add this as additional card layout"), 'fan' the earlier one.
+    deckLayout: "stack",
+  },
   attention: {
     // Whether the "due" alert (the mortgage payment) stands out as a warning card above the insights (2026-11-06, direct
     // request). Off: it is one more row at the head of the insights list, only its amber mark keeping it apart.
@@ -120,5 +134,23 @@ export const config = {
     taskCompletesAfterMs: 4000,
     // How long "You're caught up" stays before it sinks away and the section closes.
     caughtUpHoldMs: 1000,
+    // The mortgage banner (2026-12-06, direct request). 'banner': it becomes the question itself — it grows where it stands,
+    // asks where to pay from, folds back to work, then opens the transfer full screen (the fluidity law, DECISIONS
+    // 2026-12-06). 'sheet': the same, asked in a sheet over the page (kept). 'chat': diverted into the assistant (2026-10-31, kept).
+    scenarioOpens: 'banner' as AlertScenarioRoute,
+    // How long the banner's own line is given to unwrite itself before the question starts writing in the grown banner.
+    askStreamDelayMs: 350,
+    // How long each of the banner's statuses holds (2026-12-06; first 1.5 s, then lengthened on direct feedback: "changing too
+    // fast, not able to read the text"). Each includes the line unwriting and rewriting itself (~1.3 s), so what is left is
+    // the time to read it: working before the sheet asks where from, preparing before the transfer opens, done before it leaves.
+    resolvingMs: 3500,
+    preparingMs: 3000,
+    doneHoldMs: 2500,
+    // Items the banner above the dock does not show (2026-12-06, direct request: "hide the next banner, Paul's request"), by
+    // id; they stay in the queue for the homes that list it.
+    dockHiddenIds: ['paul'] as readonly string[],
+    // The resolved banner turns to dust (ParticleDissolve, 2026-12-06, direct request; Premlab's particle-dissolve defaults,
+    // the dust lifting up and to the right).
+    dissolve: { density: 90, size: 1.4, life: 1.1, angle: -60, speed: 70, spread: 0.45, turbulence: 0.6, opacity: 0.9 },
   },
 } as const;

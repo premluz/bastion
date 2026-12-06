@@ -6,10 +6,11 @@
   min-width: max-content;
   padding: var(--space-12) var(--space-16);
   border-radius: calc(var(--radius-12) + var(--radius-4));
-  border: var(--shell-edge-width) solid var(--card-rim);
-  background: var(--list-card-fill-raised);
+  /* The dock popover's own surface (MonolithNavMenu.module.css, 2026-12-02, direct feedback: the popover's blur). */
+  border: var(--shell-edge-width) solid var(--floating-card-rim, var(--card-rim));
+  background: var(--floating-card-fill, var(--list-card-fill-raised));
   backdrop-filter: var(--list-card-backdrop);
-  box-shadow: var(--card-light);
+  box-shadow: var(--floating-card-light, var(--card-light));
 }
 
 .row {

@@ -1,0 +1,33 @@
+/* A pane of the thread as a whole screen (PaneStage, 2026-12-03, direct request): over the app, dock included, as a money
+   journey is (FlowLayer), and laid out as one — its header where theirs stands, under the safe area and the grabber's
+   room. It has no entrance of its own: paneStageMotion.ts opens it out of the pane and closes it back onto it, on the
+   timings below. */
+.root {
+  --pane-stage-grow-duration: var(--duration-550);
+  --pane-stage-shrink-duration: var(--duration-550);
+  --pane-stage-fade-duration: var(--duration-150);
+  /* Closing, how long the screen's own content stays in sight while it draws down into the pane. */
+  --pane-stage-sink-duration: var(--duration-320);
+  --pane-stage-ease: var(--ease-float);
+  /* How far the dock steps down from under the screen, and where the pane comes forward from (a pane's own entrance). */
+  --pane-stage-lower: calc(var(--space-64) * 3);
+  --pane-stage-recede-scale: var(--pane-enter-scale);
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--dock-context-layer) + 1);
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--shell-safe-area-top) + var(--space-16));
+  background: var(--surface-0);
+}
+/* What the screen adds to the pane comes in behind the opening surface, not with it. */
+.root[data-pane-stage='open'] > * {
+  animation: pane-stage-content-in var(--duration-480) var(--ease-float) var(--duration-120) backwards;
+}
+.root[data-pane-stage='closing'] { pointer-events: none; }
+@keyframes pane-stage-content-in { from { opacity: 0; translate: 0 var(--space-12); filter: blur(var(--blur-8)); } }
+@media (prefers-reduced-motion: reduce) { .root[data-pane-stage='open'] > * { animation: none; } }
+
+/* What the closing stage is carrying to the pane: its place in the pane kept, itself unseen until it lands, so nothing
+   shows twice. */
+:global([data-pane-twin]) { visibility: hidden; }

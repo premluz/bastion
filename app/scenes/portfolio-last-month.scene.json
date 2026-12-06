@@ -1,0 +1,436 @@
+{
+  "id": "portfolio-last-month",
+  "title": "How your portfolio did in November",
+  "intents": [
+    "how did my portfolio do last month",
+    "how did my portfolio do",
+    "view portfolio details",
+    "portfolio performance last month",
+    "how are my investments doing",
+    "show my portfolio returns"
+  ],
+  "thinking": [
+    {
+      "id": "plan",
+      "kind": "plan",
+      "label": "Reading last month as 1–30 November, from close to close",
+      "durationMs": 700
+    },
+    {
+      "id": "retrieve",
+      "kind": "retrieve",
+      "label": "Pulling your holdings: three stocks, three coins and your Money account",
+      "sources": [
+        {
+          "name": "Simulated wallet",
+          "ref": "mock-wallet-1"
+        }
+      ],
+      "durationMs": 1000
+    },
+    {
+      "id": "search",
+      "kind": "search",
+      "label": "Pricing each holding for every day in November",
+      "durationMs": 1100
+    },
+    {
+      "id": "correlate",
+      "kind": "correlate",
+      "label": "Splitting the change into stocks, crypto and yield",
+      "durationMs": 900
+    },
+    {
+      "id": "verify",
+      "kind": "verify",
+      "label": "Checking the parts add up to the total",
+      "confidence": 0.93,
+      "durationMs": 700
+    }
+  ],
+  "data": {
+    "portfolio-value": {
+      "kind": "series",
+      "series": [
+        {
+          "id": "total",
+          "label": "Portfolio value",
+          "points": [
+            {
+              "x": "2026-11-01",
+              "y": 10064.33
+            },
+            {
+              "x": "2026-11-02",
+              "y": 10148.21
+            },
+            {
+              "x": "2026-11-03",
+              "y": 10194.92
+            },
+            {
+              "x": "2026-11-04",
+              "y": 10215.78
+            },
+            {
+              "x": "2026-11-05",
+              "y": 10121.71
+            },
+            {
+              "x": "2026-11-06",
+              "y": 10076.06
+            },
+            {
+              "x": "2026-11-07",
+              "y": 10018.46
+            },
+            {
+              "x": "2026-11-08",
+              "y": 10006.39
+            },
+            {
+              "x": "2026-11-09",
+              "y": 10064.56
+            },
+            {
+              "x": "2026-11-10",
+              "y": 9976.18
+            },
+            {
+              "x": "2026-11-11",
+              "y": 10013.97
+            },
+            {
+              "x": "2026-11-12",
+              "y": 9979.26
+            },
+            {
+              "x": "2026-11-13",
+              "y": 10040.52
+            },
+            {
+              "x": "2026-11-14",
+              "y": 10125.03
+            },
+            {
+              "x": "2026-11-15",
+              "y": 10075.65
+            },
+            {
+              "x": "2026-11-16",
+              "y": 10085.68
+            },
+            {
+              "x": "2026-11-17",
+              "y": 10138.6
+            },
+            {
+              "x": "2026-11-18",
+              "y": 10025.38
+            },
+            {
+              "x": "2026-11-19",
+              "y": 10074.3
+            },
+            {
+              "x": "2026-11-20",
+              "y": 10067.29
+            },
+            {
+              "x": "2026-11-21",
+              "y": 10202.05
+            },
+            {
+              "x": "2026-11-22",
+              "y": 10253.35
+            },
+            {
+              "x": "2026-11-23",
+              "y": 10253.97
+            },
+            {
+              "x": "2026-11-24",
+              "y": 10369.33
+            },
+            {
+              "x": "2026-11-25",
+              "y": 10270.27
+            },
+            {
+              "x": "2026-11-26",
+              "y": 10344.45
+            },
+            {
+              "x": "2026-11-27",
+              "y": 10440.57
+            },
+            {
+              "x": "2026-11-28",
+              "y": 10450.47
+            },
+            {
+              "x": "2026-11-29",
+              "y": 10441.47
+            },
+            {
+              "x": "2026-11-30",
+              "y": 10530.43
+            }
+          ]
+        }
+      ]
+    },
+    "group-contribution": {
+      "kind": "series",
+      "series": [
+        {
+          "id": "change",
+          "label": "Change in November",
+          "points": [
+            {
+              "x": "Stocks",
+              "y": 116.78
+            },
+            {
+              "x": "Crypto",
+              "y": 331.69
+            },
+            {
+              "x": "Yield",
+              "y": 17.63
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "layout": {
+    "id": "root",
+    "type": "content-group",
+    "props": {
+      "layout": "stack"
+    },
+    "children": [
+      {
+        "id": "portfolio-headline",
+        "type": "text-block",
+        "reveal": 1,
+        "props": {
+          "text": "Your portfolio rose 4.6% in November, up $466.10 to $10,530.43. Crypto did most of the work, led by Solana (+11.2%). Gala (-6.4%) and Oracle (-2.4%) slipped, and your savings earned $17.63 in yield."
+        }
+      },
+      {
+        "id": "portfolio-chart",
+        "type": "time-series",
+        "reveal": 2,
+        "bind": {
+          "data": "portfolio-value"
+        },
+        "props": {
+          "edgeToEdge": true,
+          "statStrip": [
+            {
+              "label": "1 Nov",
+              "value": "$10,064.33"
+            },
+            {
+              "label": "30 Nov",
+              "value": "$10,530.43"
+            },
+            {
+              "label": "Change",
+              "value": "+4.63%",
+              "deltaPercent": 4.63,
+              "detail": "+$466.10"
+            }
+          ]
+        }
+      },
+      {
+        "id": "portfolio-contribution",
+        "type": "contribution-bars",
+        "reveal": 3,
+        "bind": {
+          "data": "group-contribution"
+        },
+        "props": {
+          "title": "What moved it",
+          "valueSuffix": " USD"
+        }
+      },
+      {
+        "id": "portfolio-sections",
+        "type": "content-group",
+        "props": {
+          "layout": "rows"
+        },
+        "children": [
+          {
+            "id": "portfolio-stocks",
+            "type": "accordion-section",
+            "reveal": 4,
+            "props": {
+              "title": "Stocks",
+              "value": "$2,959.28",
+              "changePercent": 4.11,
+              "defaultOpen": false
+            },
+            "children": [
+              {
+                "id": "portfolio-stocks-rows",
+                "type": "content-group",
+                "props": {
+                  "layout": "rows"
+                },
+                "children": [
+                  {
+                    "id": "holding-dell",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "owned",
+                      "entityId": "dell",
+                      "name": "Dell",
+                      "symbol": "DELL",
+                      "value": "$1,141.10",
+                      "deltaPercent": 9.81,
+                      "quantity": "2",
+                      "href": "#explore/asset/dell"
+                    }
+                  },
+                  {
+                    "id": "holding-nflx",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "owned",
+                      "entityId": "nflx",
+                      "name": "Netflix",
+                      "symbol": "NFLX",
+                      "value": "$928.32",
+                      "deltaPercent": 4.12,
+                      "quantity": "12",
+                      "href": "#explore/asset/nflx"
+                    }
+                  },
+                  {
+                    "id": "holding-orcl",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "owned",
+                      "entityId": "orcl",
+                      "name": "Oracle",
+                      "symbol": "ORCL",
+                      "value": "$889.86",
+                      "deltaPercent": -2.4,
+                      "quantity": "6",
+                      "href": "#explore/asset/orcl"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "portfolio-crypto",
+            "type": "accordion-section",
+            "reveal": 5,
+            "props": {
+              "title": "Crypto",
+              "value": "$4,095.70",
+              "changePercent": 8.81,
+              "defaultOpen": false
+            },
+            "children": [
+              {
+                "id": "portfolio-crypto-rows",
+                "type": "content-group",
+                "props": {
+                  "layout": "rows"
+                },
+                "children": [
+                  {
+                    "id": "holding-eth",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "owned",
+                      "entityId": "eth",
+                      "name": "Ethereum",
+                      "symbol": "ETH",
+                      "value": "$2,849.56",
+                      "deltaPercent": 8.6,
+                      "quantity": "1.2",
+                      "href": "#explore/asset/eth"
+                    }
+                  },
+                  {
+                    "id": "holding-sol",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "owned",
+                      "entityId": "sol",
+                      "name": "Solana",
+                      "symbol": "SOL",
+                      "value": "$1,130.96",
+                      "deltaPercent": 11.2,
+                      "quantity": "8",
+                      "href": "#explore/asset/sol"
+                    }
+                  },
+                  {
+                    "id": "holding-gala",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "owned",
+                      "entityId": "gala",
+                      "name": "Gala",
+                      "symbol": "GALA",
+                      "value": "$115.18",
+                      "deltaPercent": -6.39,
+                      "quantity": "6,500",
+                      "href": "#explore/asset/gala"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "portfolio-yield",
+            "type": "accordion-section",
+            "reveal": 6,
+            "props": {
+              "title": "Yield (cash)",
+              "value": "$3,475.45",
+              "changePercent": 0.51,
+              "defaultOpen": false
+            },
+            "children": [
+              {
+                "id": "portfolio-yield-rows",
+                "type": "content-group",
+                "props": {
+                  "layout": "rows"
+                },
+                "children": [
+                  {
+                    "id": "holding-money",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "owned",
+                      "entityId": "money",
+                      "name": "Money account",
+                      "symbol": "USD",
+                      "value": "$3,475.45",
+                      "deltaPercent": 0.51,
+                      "quantity": "3,475.45",
+                      "href": "#money"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

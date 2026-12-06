@@ -14,8 +14,13 @@ const NUMBER_KNOBS = [
   ['u_feather', '--chat-sweep-feather'], ['u_endStrength', '--chat-sweep-end-strength'], ['u_blob', '--chat-sweep-blob'],
   ['u_grow', '--chat-sweep-grow'],
   ['u_rim', '--chat-sweep-rim'], ['u_wave', '--chat-sweep-wave'], ['u_hueSpread', '--chat-sweep-hue-spread'],
+  ['u_plasma', '--chat-sweep-plasma'], ['u_edge', '--chat-sweep-edge'], ['u_edgeWidth', '--chat-sweep-edge-width'],
+  ['u_vivid', '--chat-sweep-vivid'],
 ] as const;
 const COLOR_KNOBS = ['--chat-sweep-color-1', '--chat-sweep-color-2', '--chat-sweep-color-3', '--chat-sweep-color-4', '--chat-sweep-color-5'] as const;
+
+/** Where the front is, in screen heights from the bottom: what the veil's and the followers' masks are cut at. */
+const CENTRE = '--chat-sweep-centre';
 
 function readNumber(styles: CSSStyleDeclaration, name: string) {
   const value = Number.parseFloat(styles.getPropertyValue(name));
@@ -29,10 +34,11 @@ function readEase(canvas: HTMLCanvasElement, name: string) {
   return ease;
 }
 
-/** One sweep across `canvas`: the dome rises on the token's duration and curve, then the canvas fades out. Each frame the
- *  dome's centre is also set on `veil` (--chat-sweep-centre), whose blur is cut by the same dome. Returns null where
- *  WebGL2 is unavailable; the sweep is decoration, so the caller simply shows none. */
-export function playChatSweep(canvas: HTMLCanvasElement, veil: HTMLElement): ChatSweep | null {
+/** One sweep across `canvas`: the dome rises on the token's duration and curve, the border of light on the screen's edges
+ *  (if any) lingers and leaves, then the canvas fades out. Each frame the dome's centre is also set (--chat-sweep-centre)
+ *  on `veil`, whose blur is cut by the same dome, and on `followers`: the layers the front masks (theme/chat-sweep.css).
+ *  Returns null where WebGL2 is unavailable; the sweep is decoration, so the caller simply shows none. */
+export function playChatSweep(canvas: HTMLCanvasElement, veil: HTMLElement, followers: readonly HTMLElement[]): ChatSweep | null {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true });
   if (!context) return null;
   const gl: WebGL2RenderingContext = context;
@@ -73,17 +79,22 @@ export function playChatSweep(canvas: HTMLCanvasElement, veil: HTMLElement): Cha
   const time = gl.getUniformLocation(program, 'u_time');
   const progress = gl.getUniformLocation(program, 'u_progress');
   const centre = gl.getUniformLocation(program, 'u_centre');
+  const after = gl.getUniformLocation(program, 'u_after');
+  const lingerMs = readNumber(styles, '--chat-sweep-edge') > 0 ? cssDurationMs('--chat-sweep-linger') : 0;
 
   // The curve is a CSS token: an empty animation with its timing is read for the eased progress each frame.
   const travel = canvas.animate([], { duration: cssDurationMs('--chat-sweep-duration'), easing: readEase(canvas, '--chat-sweep-ease'), fill: 'forwards' });
   const start = performance.now();
+  let linger: Animation | undefined;
   let frame = requestAnimationFrame(function draw(now) {
     gl.uniform1f(time, (now - start) / 1000);
     const eased = Number(travel.effect?.getComputedTiming().progress ?? 1);
     const at = domeCentre(eased, domeX, domeY);
     gl.uniform1f(progress, eased);
     gl.uniform1f(centre, at);
-    if (veilShows) veil.style.setProperty('--chat-sweep-centre', String(at));
+    gl.uniform1f(after, linger ? Number(linger.effect?.getComputedTiming().progress ?? 1) : 0);
+    if (veilShows) veil.style.setProperty(CENTRE, String(at));
+    for (const follower of followers) follower.style.setProperty(CENTRE, String(at));
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -92,14 +103,16 @@ export function playChatSweep(canvas: HTMLCanvasElement, veil: HTMLElement): Cha
   let fade: Animation | undefined;
   const dispose = () => {
     cancelAnimationFrame(frame);
+    for (const follower of followers) follower.style.removeProperty(CENTRE);
     gl.deleteBuffer(buffer);
     gl.deleteProgram(program);
     gl.deleteShader(vertex);
     gl.deleteShader(fragment);
   };
   const finished = travel.finished
+    .then(() => (lingerMs > 0 ? (linger = canvas.animate([], { duration: lingerMs, fill: 'forwards' })).finished : undefined))
     .then(() => (fade = canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: cssDurationMs('--chat-sweep-fade'), easing: readEase(canvas, '--chat-sweep-fade-ease'), fill: 'forwards' })).finished)
     .then(() => undefined)
     .finally(dispose);
-  return { finished, cancel: () => { travel.cancel(); fade?.cancel(); } };
+  return { finished, cancel: () => { travel.cancel(); linger?.cancel(); fade?.cancel(); } };
 }

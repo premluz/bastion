@@ -1,0 +1,3 @@
+/* The title's 12px (the section-heading rule) and room above and below, so the chart stands apart from its neighbours
+   (2026-12-01, direct feedback: "more gap, padding top and bottom especially"). */
+.root { display: grid; gap: var(--space-12); padding-block: var(--space-16); }

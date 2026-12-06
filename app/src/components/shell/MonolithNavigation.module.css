@@ -12,6 +12,8 @@
   animation: scrim-in var(--duration-200) var(--motion-enter-ease) both;
 }
 @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+/* A page's + (dockContext.ts) opens over that page: the scrim rises to the dock's own layer, drawn before it so the dock stays on top. */
+.scrim[data-over-page] { z-index: var(--dock-context-layer); }
 /* Closing: the scrim fades over the items' own way out (MonolithNavMenu.module.css), and its end closes the menu. */
 .scrim[data-closing] {
   pointer-events: none;
@@ -112,7 +114,7 @@
 }
 /* Leaving: fast, ease-out, to .8 with a little blur (never from nothing), right to left one short beat apart: the +,
    then the cube, then the menu's icon. */
-.dock[data-dock-context='back'] :is(.leaves, .menu svg),
+.dock[data-dock-context='back'] :is(.leaves:not([data-stays]), .menu svg),
 .dock[data-dock-context='root'] .back svg {
   opacity: 0;
   scale: var(--dock-item-scale);
@@ -137,7 +139,8 @@
     scale var(--dock-context-in-duration) var(--ease-spring-soft) var(--dock-context-in-delay),
     filter var(--dock-context-in-duration) var(--motion-enter-ease) var(--dock-context-in-delay);
 }
-.contextActions:not([inert]) { pointer-events: auto; }
+/* Only the actions take the pointer: the row's own padding lies over the + it keeps and, on the tabs dock, the way back. */
+.contextActions:not([inert]) > * { pointer-events: auto; }
 .contextActions[inert] {
   opacity: 0;
   scale: var(--dock-item-scale);
@@ -147,6 +150,14 @@
   transition-delay: 0s;
 }
 .contextActions > * { flex: 1; min-width: 0; }
+/* A page that keeps the + (dockContext.ts): its actions stop short of it, so the + holds its own corner. */
+.dock[data-keeps-plus] .contextActions { padding-inline-end: calc(var(--dock-context-button-size) + var(--space-8)); }
+/* On the tabs dock the actions' columns start at the cube, half the row: with the + kept, two buttons ran under it
+   (2026-12-02, measured: Buy more ended 9px inside the +). They start beside the way back instead, as on the menu dock. */
+.dock[data-nav-variant='tabs'][data-keeps-plus] .contextActions {
+  grid-column: 1 / -1;
+  padding-inline-start: calc(var(--dock-context-button-size) + var(--space-8));
+}
 /* Every item pinned to the one row: an explicitly placed item is placed first, which would push the rest to a second row. */
 .lead { grid-row: 1; grid-column: 1; }
 .leaves[data-leave-order='2'] { grid-row: 1; grid-column: 2; }

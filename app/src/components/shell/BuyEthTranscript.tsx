@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { ChatMessage, ChatMessageBubble } from '@astryxdesign/core/Chat';
 import { Text } from '@astryxdesign/core/Text';
 import { SceneRenderer } from '../../renderer/SceneRenderer';
 import { buildFundingScene, buildQuoteScene, BUY_ETH_COPY } from '../../engine/buyEthScenes';
-import { useBuyEthFlow } from '../../engine/useBuyEthFlow';
+import { buyEthFlowView, useBuyEthFlows, type BuyEthFlowView } from '../../engine/useBuyEthFlow';
 import { FundingCurrencySchema } from '../../contracts/props/funding-choice';
 import { StreamingReply } from './StreamingReply';
 import shimmer from '../trail/ThinkingTrail.module.css';
@@ -27,13 +27,17 @@ import styles from './BuyEthConversation.module.css';
 // shared flow was passed in.
 export function BuyEthTranscript({ query, amount, hideQuery = false }:
   { query: string; amount: number; hideQuery?: boolean }) {
-  const flow = useBuyEthFlow(amount);
-  return <BuyEthTranscriptView query={query} amount={amount} hideQuery={hideQuery} flow={flow} />;
+  const { flows, dispatch } = useBuyEthFlows(useMemo(() => [{ id: 0, buyAmount: amount }], [amount]));
+  const flow = flows[0];
+  return flow ? <BuyEthTranscriptView query={query} amount={amount} hideQuery={hideQuery} flow={buyEthFlowView(flow, (action) => dispatch(0, action))} /> : null;
 }
 
 export function BuyEthTranscriptView({ query, amount, hideQuery = false, flow }:
-  { query: string; amount: number; hideQuery?: boolean; flow: ReturnType<typeof useBuyEthFlow> }) {
+  { query: string; amount: number; hideQuery?: boolean; flow: BuyEthFlowView }) {
   const acknowledgement = `Perfect. You want to use your ${flow.currency} balance.`;
+  const fundingScene = useMemo(() => buildFundingScene(amount, flow.currency), [amount, flow.currency]);
+  const isConfirmed = flow.stage === 'confirmed';
+  const quoteScene = useMemo(() => flow.currency ? buildQuoteScene(amount, flow.currency, isConfirmed) : null, [amount, flow.currency, isConfirmed]);
   useEffect(() => {
     if (flow.currency && matchMedia('(prefers-reduced-motion: reduce)').matches) flow.hideChoice();
   }, [flow.currency, flow.hideChoice]);
@@ -51,11 +55,11 @@ export function BuyEthTranscriptView({ query, amount, hideQuery = false, flow }:
     {flow.status && <Text key={flow.stage} className={shimmer.shimmerText} role="status">{flow.status}</Text>}
     {flow.choicePresent && <div className={styles.choice} data-leaving={Boolean(flow.currency)} inert={Boolean(flow.currency)}
       onAnimationEnd={(event) => { if (flow.currency && event.target === event.currentTarget) flow.hideChoice(); }}>
-      <SceneRenderer scene={buildFundingScene(amount, flow.currency)} />
+      <SceneRenderer scene={fundingScene} />
     </div>}
     {flow.stage === 'introduction' && <StreamingReply key="intro" text={BUY_ETH_COPY.introduction} onComplete={flow.advance} />}
-    {(flow.stage === 'quote' || flow.stage === 'confirmed') && flow.currency && <>
-      <Text>{BUY_ETH_COPY.introduction}</Text><SceneRenderer scene={buildQuoteScene(amount, flow.currency, flow.stage === 'confirmed')} />
+    {(flow.stage === 'quote' || isConfirmed) && quoteScene && <>
+      <Text>{BUY_ETH_COPY.introduction}</Text><SceneRenderer scene={quoteScene} />
     </>}
   </div>;
 }

@@ -99,3 +99,28 @@
 @media (prefers-reduced-motion: reduce) {
   .dot { transition: none; }
 }
+
+/* Peeking (2026-12-05, direct request: the home's accounts, insights and market pulse as one card each): the edge track,
+   each slide narrower than the page by --carousel-peek so the next one shows at the side. */
+.root:is([data-variant='peek'], [data-variant='pages']) {
+  --carousel-peek: var(--space-24);
+  margin-inline: calc(-1 * var(--carousel-bleed, var(--shell-inset)));
+}
+/* No dots (2026-12-05, direct feedback): the next slide peeking in is the cue, as on the edge variant. */
+.root[data-variant='peek'] .dots { display: none; }
+/* The track takes whatever height the page gives the carousel, and every slide stands that tall. */
+.root:is([data-variant='peek'], [data-variant='pages']) .track {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+  gap: var(--space-12);
+  padding-inline: var(--carousel-gutter, var(--shell-inset));
+  scroll-padding-inline: var(--carousel-gutter, var(--shell-inset));
+  padding-block: var(--carousel-shadow-room);
+  margin-block: calc(-1 * var(--carousel-shadow-room));
+}
+.root:is([data-variant='peek'], [data-variant='pages']) .track > * { width: calc(100% - var(--carousel-peek)); }
+/* Pages (2026-12-06, direct request: the slides home kept with full-width panes, no peek, and dots): each slide is the
+   page's pane width, and the next one waits just past the screen's edge, as on the edge variant. */
+.root[data-variant='pages'] { --carousel-peek: 0px; }
+.root[data-variant='pages'] .track { gap: var(--carousel-gutter, var(--shell-inset)); }

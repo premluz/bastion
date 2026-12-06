@@ -1,0 +1,54 @@
+/* The slides home (HomeSlides.tsx; 2026-12-05, direct request with a brief). Each slide is one raised card, the account
+   tiles' own glass (BalanceCategoryCard.module.css), all as tall as the tallest. */
+.slide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+  /* The panes' own inset (shell.css --shell-pane-inset), so the slide's contents stand on the page's inner guide
+     (--page-inset) like every other pane's; the peek narrows the slide from its far side only (2026-12-06, direct feedback). */
+  padding: var(--space-20) var(--shell-pane-inset);
+  border-radius: var(--list-card-radius);
+  border: var(--shell-edge-width) solid var(--card-rim);
+  background: var(--list-card-fill-raised);
+  backdrop-filter: var(--list-card-backdrop);
+  box-shadow: var(--card-light);
+  /* The total's glow (TotalTrend .glow) reaches up toward the screen's top, but here the carousel's scroll track clips it in
+     a straight line across the picture above the card (2026-12-05, direct feedback: "gradient cut off"); the card keeps it. */
+  overflow: clip;
+}
+
+/* The chart sits right under the figure, its span above it (brief: "the chart has no time range"), and takes the card's
+   spare height, so the accounts stand at its foot (2026-12-05, direct feedback: "chart deeper so the accounts are at
+   bottom"). It runs to the card's sides. */
+.chart {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-rows: auto minmax(var(--space-48), 1fr);
+  gap: var(--space-4);
+  margin-inline: calc(-1 * var(--shell-pane-inset));
+}
+.range { padding-inline: var(--shell-pane-inset); }
+.trend { position: relative; }
+.trend > * { inset: 0; }
+
+/* Spending, Saving and Investments on the shared list-row recipe (shell.css --list-row-*, as RecentTransactions and the
+   asset lists; 2026-12-05, direct feedback: no square hover): no dividers, every row rounded so its hover is its own shape,
+   reaching past the text guide by the hover outset so the text stays in line with the total's. */
+.accounts {
+  display: flex;
+  flex-direction: column;
+}
+.account:not(#\#):not(#\#):not(#\#) {
+  border-radius: var(--list-row-radius);
+  width: calc(100% + 2 * var(--list-row-hover-outset));
+  margin-inline: calc(-1 * var(--list-row-hover-outset));
+  /* Tighter than the lists' rows, on this card only (2026-12-05, direct feedback): no gap between them, a smaller step. */
+  padding: var(--space-8) var(--list-row-hover-outset);
+}
+.account:not(:hover):not(#\#):not(#\#):not(#\#) { background: transparent; }
+.accountEnd { display: flex; align-items: center; gap: var(--space-4); }
+.change { display: inline-flex; align-items: center; gap: var(--space-4); }
+
+/* The suggestion rows' own padding comes back out, so their icons line up with the slide's title. */
+.slide > [data-variant='plain'] { margin-inline: calc(-1 * var(--list-row-padding-inline)); }

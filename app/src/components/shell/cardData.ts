@@ -24,7 +24,7 @@ export const WALLET_CARDS: WalletCard[] = [
   { id: 'card-travel', name: 'Travel card', lastFourDigits: '5192', cashbackPercent: 2, network: 'Mastercard', spendsFrom: 'USDT', image: '/images/card031.jpg' },
 ];
 
-/** The card Money shows (2026-11-24, Money brief: one card, no deck). */
+/** The card the cards page opens on from Money's "Manage cards" row. */
 export const MONEY_CARD: WalletCard = (() => {
   const card = WALLET_CARDS[0];
   if (!card) throw new Error('cardData: WALLET_CARDS is empty, so Money has no card to show.');

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { areScenarioNodesLoaded, preloadScenarioNodes } from '../../registry/registry';
 import type { TranscriptMessage, useMobileFrame } from './useMobileFrame';
 import { trackScenarioPush } from './scenarioPush';
-import { AGENT_SUGGESTIONS } from '../../engine/agentAgenda';
+import { AGENT_SUGGESTIONS, MORTGAGE_TOP_UP } from '../../engine/agentAgenda';
 
 // The glow home's assistant (2026-10-10, direct feedback): the composer opens in
 // place over the home, which stays as it is until the first question; from then
@@ -28,9 +28,9 @@ export function useGlowHome(state: ReturnType<typeof useMobileFrame>) {
   // A home alert with a scenario is asked as its matching suggestion (2026-11-04, direct feedback): the same turn, and the same
   // route into the chat, as tapping that suggestion — the alert's own line is not carried into the conversation.
   const askAlert = (alertId: string) => {
-    const suggestion = AGENT_SUGGESTIONS.find((item) => item.id === alertId);
+    const suggestion = [...AGENT_SUGGESTIONS, MORTGAGE_TOP_UP].find((item) => item.id === alertId);
     if (!suggestion || !('prompt' in suggestion)) throw new Error(`No suggestion to ask for the alert "${alertId}".`);
-    ask(suggestion.text, suggestion.prompt, alertId);
+    ask(suggestion.prompt, suggestion.prompt, alertId);
   };
   // A home alert opens its own scenario (2026-10-31, direct feedback, after Shopify's card-into-page): the card the user tapped
   // travels into the conversation it starts while the rest of the home recedes. It carries the shared name into the

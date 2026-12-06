@@ -129,8 +129,9 @@
    the shadow has room beside the cards too. */
 .cards:not(#\#):not(#\#):not(#\#) {
   --cards-inset: var(--page-inset, var(--space-16));
-  /* The cards' contents, not their edges, on the text line (2026-11-08, Home's rule): ClickableCard's padding={4}. */
-  --cards-track-inset: calc(var(--cards-inset) - var(--space-16));
+  /* The cards' edges on the panes' outer guide (shell.css --page-pane-edge), where Home's slides and Money's cards stand
+     (2026-12-06, direct feedback: the Perps cards sat further in than both). */
+  --cards-track-inset: var(--page-pane-edge);
   width: calc(100% + 2 * var(--cards-inset));
   max-width: none;
   margin: calc(-1 * var(--carousel-shadow-room)) calc(-1 * var(--cards-inset));

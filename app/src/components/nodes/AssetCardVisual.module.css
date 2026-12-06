@@ -4,15 +4,15 @@
 .cardContent {
   display: grid;
   gap: var(--space-12);
-  /* Publishes the OUTER ClickableCard's own inset (its padding={4} =
-     --space-16) so .chartPane below can cancel exactly that and reach the
+  /* Publishes the OUTER ClickableCard's own inset (its padding={6} =
+     --space-24, 2026-11-29: the pane inset, so the card's contents sit on the text guide) so .chartPane below can cancel exactly that and reach the
      card's true edge — bleed.module.css's own contract ("a pane publishes
      its own inset; a child cancels it generically, never naming a spacing
      token itself"). Declared here rather than inherited: the value seen on
      this subtree before was .paneBody's, several levels up — coincidentally
      the same 16px, which would have silently broken the moment either
      padding changed independently. */
-  --pane-inset: var(--space-16);
+  --pane-inset: var(--space-24);
 }
 
 /* Component-scoped, NOT Panel's shared panelFlat class — this pane is

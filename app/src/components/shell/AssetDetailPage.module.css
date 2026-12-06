@@ -17,11 +17,13 @@
      page's own background comes up first and fades the page under it out, then its content follows a beat later, so
      only one page's text is ever legible. */
   transform-origin: var(--launch-x, 50%) var(--launch-y, 100%);
+  /* Enter-only keyframes (`from` only) use `backwards`, never `both`: keeping an `opacity`
+     fill-mode active after finish traps descendant `backdrop-filter` (e.g. chart price popover). */
   animation:
-    asset-page-rise var(--shell-mode-duration) var(--ease-float) both,
-    asset-page-backdrop var(--duration-200) var(--ease-decel) both;
+    asset-page-rise var(--shell-mode-duration) var(--ease-float) backwards,
+    asset-page-backdrop var(--duration-200) var(--ease-decel) backwards;
 }
-.root > * { animation: asset-page-fade var(--duration-250) var(--ease-decel) calc(var(--duration-120) / 2) both; }
+.root > * { animation: asset-page-fade var(--duration-250) var(--ease-decel) calc(var(--duration-120) / 2) backwards; }
 /* Back into the card the same way, quicker than it came (the shell's exit), and in the reverse order: the content
    goes first, then the background clears to the page under it as it sinks and shrinks toward the card. */
 .root[data-closing='true'] {
@@ -54,7 +56,7 @@
 
 /* Reduced motion: the same background-then-content fade, nothing moves or scales. */
 @media (prefers-reduced-motion: reduce) {
-  .root { animation: asset-page-backdrop var(--duration-200) var(--ease-decel) both; }
+  .root { animation: asset-page-backdrop var(--duration-200) var(--ease-decel) backwards; }
   .root[data-closing='true'], .root[data-closing='true'] > * { animation: none; }
   :global([data-asset-launch='up']) { translate: none; }
 }
@@ -97,7 +99,7 @@
    layered behind the chart's own bottom gradient. It is light cast by the line itself, so it stays dark until the chart
    mounts and rises from the left as the line draws across. */
 .chartGlow {
-  --trend-glow: var(--gain-glow);
+  --trend-glow: var(--trend-glow-up);
   position: absolute;
   inset: -40% -25% -30%;
   background: radial-gradient(closest-side at 50% 48%, var(--trend-glow), transparent);
@@ -106,7 +108,7 @@
   pointer-events: none;
   transform-origin: 0% 50%;
 }
-.chartGlow[data-trend='down'] { --trend-glow: var(--delta-down); }
+.chartGlow[data-trend='down'] { --trend-glow: var(--trend-glow-down); }
 @media (prefers-reduced-motion: no-preference) {
   .chartGlow {
     animation: asset-chart-glow var(--motion-chart-reveal-duration) var(--ease-float) var(--duration-200) backwards;
@@ -125,3 +127,5 @@
 /* Without the dock's room, the trade actions close the page, the dock's own row in miniature. */
 .tradeBar { display: flex; align-items: center; gap: var(--space-8); }
 .tradeBar > * { flex: 1; min-width: 0; }
+/* The + keeps its own round size beside the trade buttons. */
+.tradeBar > .tradeMenu { flex: none; }

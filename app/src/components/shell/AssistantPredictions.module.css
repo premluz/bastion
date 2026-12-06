@@ -1,0 +1,19 @@
+/* What the typed words could mean (AssistantPredictions): rows standing just over the assistant's field, by the thumb, as
+   the actions screen's predictions do. In the sheet's column they sit between the thread and the composer, so they never
+   cover an answer. Rows that stay glide (useFlipList); new ones rise in. */
+.predictions {
+  --flip-duration: var(--duration-250);
+  --flip-ease: var(--ease-float);
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8) var(--page-inset);
+}
+.prediction { flex: none; animation: assistant-prediction-in var(--duration-250) var(--ease-decel) both; }
+@keyframes assistant-prediction-in { from { opacity: 0; translate: 0 var(--space-8); } }
+@media (prefers-reduced-motion: reduce) {
+  .prediction { animation: none; }
+}

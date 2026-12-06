@@ -1,7 +1,9 @@
 import topUpJson from '../../scenes/mortgage-top-up.scene.json';
 import { HydratedSceneSchema, type SceneNode } from '../contracts/scene';
-import type { PaymentCardProps, PaymentParty } from '../contracts/props/payment-card';
-import { TOP_UP_DEMO, type TopUpSource, type TopUpState } from './mortgageTopUpState';
+import { PaymentCardPropsSchema, type PaymentCardProps, type PaymentParty } from '../contracts/props/payment-card';
+import { createTopUpState, TOP_UP_DEMO, type TopUpSource, type TopUpState } from './mortgageTopUpState';
+import type { LedgerCommand } from './ledger/commands';
+import { MORTGAGE_ACCOUNT_ID } from './ledger/selectors';
 
 export const topUpScene = HydratedSceneSchema.parse(topUpJson);
 export const topUpStepDurations = topUpScene.thinking.map((step) => step.durationMs);
@@ -42,6 +44,15 @@ function payment(state: TopUpState, presentation: PaymentCardProps['presentation
     purpose: state.stage === 'editing' ? state.draftPurpose : state.purpose,
     from: ACCOUNTS[source], to: { name: 'Mortgage', icon: 'house' }, details: topUpDetails(source, state.amountCents),
     balance: usd(TOP_UP_DEMO.sources[source].balanceCents) } };
+}
+
+/** The top-up resolved from the home's banner (2026-12-06): the chat's own card under review, as the confirmation screen
+ *  shows it, and the ledger write its Confirm runs (the chat's commit, useTopUpFlows). */
+export function alertTopUp(source: TopUpSource): { confirmation: PaymentCardProps & { from: PaymentParty }; command: LedgerCommand } {
+  const state: TopUpState = { ...createTopUpState(0, 0, true), source, stage: 'review' };
+  const card = PaymentCardPropsSchema.parse(payment(state, 'page').props);
+  return { confirmation: { ...card, from: ACCOUNTS[source] },
+    command: { type: 'transfer', from: source, to: MORTGAGE_ACCOUNT_ID, amountCents: state.amountCents, note: state.purpose } };
 }
 
 /** `fromAlert`: the alert the user tapped stands in for the findings and the explanation (TopUpRequest). */

@@ -1,6 +1,35 @@
 /* The floating alert (DockAlert.tsx): one slim pill line — icon, message on the left, round action pill on the right. */
-.press { display: grid; }
-.frame { display: grid; --magic-border-radius: var(--dock-alert-radius); }
+.press {
+  display: grid;
+  /* The banner as its own modal (2026-12-06): how its surface grows into the question and folds back, and the corner it
+     grows to — a floating sheet's. */
+  --dock-alert-open-radius: var(--sheet-floating-radius);
+  /* The pill's corner as a length the grown corner can be reached from (radius-full is no place to animate from). */
+  --dock-alert-shape: min(var(--dock-alert-radius), calc(var(--dock-alert-height) / 2));
+}
+.press[data-alert-asking] { --dock-alert-shape: var(--dock-alert-open-radius); }
+.frame { display: grid; --magic-border-radius: var(--dock-alert-shape); }
+
+/* The one surface: the slim line and the question share its single cell, the line kept at the foot, where it stands on the
+   page, so the surface grows upward from it and folds back onto it. */
+.surface {
+  display: grid;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--dock-alert-shape);
+  /* The assistant's bar's material (theme.bastion.css .astryx-chat-composer > div, GlowDock.module.css), so the banner and
+     the "Ask anything" bar read as one object (2026-11-25, Prem: same size, height etc. as the assistant's search). */
+  border: var(--shell-edge-width) solid transparent;
+  background: var(--glass-sheen) padding-box, linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box, var(--glass-edge) border-box;
+  backdrop-filter: var(--shell-header-backdrop);
+  box-shadow: var(--glass-shadow);
+  transition: border-radius var(--dock-alert-morph-duration) var(--dock-alert-morph-ease);
+}
+/* While the top-up runs the line is a status, not a button: no pointer reaches it, so the card's hover wash cannot paint
+   a lighter band across the foot of a surface that is taller than the line (2026-12-06, seen while it folded). */
+.line[data-busy] { pointer-events: none; }
+.line { grid-area: 1 / 1; align-self: end; display: grid; min-width: 0; min-height: calc(var(--dock-alert-height) - var(--shell-edge-width) * 2); }
 
 .root:not(#\#):not(#\#):not(#\#):not(#\#) {
   display: flex;
@@ -8,23 +37,61 @@
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
-  min-height: var(--dock-alert-height);
   padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
-  border-radius: var(--dock-alert-radius);
-  /* The assistant's bar's material (theme.bastion.css .astryx-chat-composer > div, GlowDock.module.css), so the banner and
-     the "Ask anything" bar read as one object (2026-11-25, Prem: same size, height etc. as the assistant's search). */
-  border: var(--shell-edge-width) solid transparent;
-  background: var(--glass-sheen) padding-box, linear-gradient(var(--glass-fill), var(--glass-fill)) padding-box, var(--glass-edge) border-box;
-  backdrop-filter: var(--shell-header-backdrop);
-  box-shadow: var(--glass-shadow);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   cursor: pointer;
 }
+/* Behind the grown banner (DockAlertScrim.tsx): the phone's whole screen, just under the banner. Asking, the banner's
+   place in the dock rises over the navigation's row with it; folded, it steps back down only once the scrim has gone. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--dock-context-layer) - 1);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-320) var(--ease-standard);
+}
+.scrim[data-open] { opacity: 1; pointer-events: auto; cursor: pointer; }
+/* Grown, the banner takes the floating sheet's own box (Sheet.module.css, data-floating): its place widens to the sheet's
+   side insets and drops to the sheet's foot as the surface grows up, so it fills the area the sheet would (2026-12-06,
+   direct feedback: "not only expand up but also down and sides"). Folding eases both ways, as the question's slot does. */
+:global([data-dock-alert]) {
+  --dock-alert-morph-duration: var(--duration-550);
+  --dock-alert-morph-ease: var(--ease-float);
+  transition: z-index 0s linear var(--duration-320), inset-inline var(--dock-alert-morph-duration) var(--ease-swell),
+    bottom var(--dock-alert-morph-duration) var(--ease-swell);
+}
+:global([data-dock-alert]):has([data-alert-asking]) {
+  z-index: var(--dock-context-layer);
+  inset-inline: var(--shell-inset);
+  bottom: max(var(--shell-inset), var(--shell-safe-area-bottom));
+  transition: z-index 0s, inset-inline var(--dock-alert-morph-duration) var(--dock-alert-morph-ease),
+    bottom var(--dock-alert-morph-duration) var(--dock-alert-morph-ease);
+}
+/* No aurora inside the banner (2026-12-06, direct feedback): while it works only the line along its foot lights; the
+   magic border's clipped inner glow (its last child) is not drawn. */
+.frame > span[aria-hidden='true'] { display: none; }
 /* Every kind's mark in the quiet ink (2026-11-24, design review: the blue person and the red warning belonged to no colour
    system); the words say what it is. A theme may still tone the due mark (--dock-alert-due-tone). */
 .root { --dock-alert-tone: var(--ink-secondary); }
 .root[data-attention-kind='due'] { --dock-alert-tone: var(--dock-alert-due-tone); }
 
 .mark { display: grid; place-items: center; flex-shrink: 0; color: var(--dock-alert-tone); }
+/* The top-up's icon change (2026-12-06, direct request: "submerge and emerge"): the warning sinks out of its slot, then the
+   chat's thinking orb rises into it. Both share the one cell, which clips them. */
+.mark { overflow: hidden; }
+.warning, .orb { grid-area: 1 / 1; }
+.warning { display: grid; transition: translate var(--motion-exit-duration) var(--motion-exit-ease), opacity var(--motion-exit-duration) var(--motion-exit-ease); }
+.mark[data-thinking] .warning { translate: 0 100%; opacity: 0; }
+.orb { display: grid; color: var(--ink-secondary); animation: dock-alert-emerge var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-exit-duration) backwards; }
+@keyframes dock-alert-emerge { from { translate: 0 100%; opacity: 0; } }
 .title {
   flex: 1;
   min-width: 0;
@@ -32,6 +99,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The action folds away while the top-up runs: its column closes to nothing as it fades. */
+.actionSlot {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  transition: grid-template-columns var(--motion-exit-duration) var(--motion-exit-ease), opacity var(--motion-exit-duration) var(--motion-exit-ease);
+}
+.actionSlot[data-folded] { grid-template-columns: 0fr; opacity: 0; }
+.actionSlot > .action { min-width: 0; }
 /* Round pill button on the right, concentric with the slim alert bar. */
 .action {
   flex-shrink: 0;
@@ -47,4 +123,17 @@
   font-size: var(--text-12);
   font-weight: 500;
   white-space: nowrap;
+}
+
+/* While the banner works on its top-up, its status shimmers as a thinking step's does. */
+.busy { composes: shimmerText from '../trail/ThinkingTrail.module.css'; }
+/* The banner's own top-up (2026-12-06): once the transfer is done the banner turns to dust (ParticleDissolve) before the
+   next item comes forward, and the next one rises in as the first did with the dock. */
+.press[data-alert-next] { animation: dock-alert-next-in var(--motion-enter-duration) var(--motion-enter-ease) backwards; }
+@keyframes dock-alert-next-in { from { opacity: 0; translate: 0 var(--space-16); filter: blur(var(--dock-morph-blur)); } }
+@keyframes dock-alert-appear { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .warning, .actionSlot, .surface, .scrim, :global([data-dock-alert]) { transition: none; }
+  .orb { animation: none; }
+  .press[data-alert-next] { animation-name: dock-alert-appear; }
 }

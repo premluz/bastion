@@ -1,0 +1,108 @@
+/* Pinned to the phone's bottom edge and as wide as the phone; it undoes the UA
+   popover box. Down, it sits translated off-screen and takes no pointer
+   events; up, it slides in on the same clock the phone shrinks by. */
+.layer {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, var(--shell-frame-max-width));
+  height: var(--sim-keyboard-height);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  color: var(--ink-primary);
+  font-family: var(--face-ui);
+  translate: 0 100%;
+  pointer-events: none;
+  transition: translate var(--sim-keyboard-duration) var(--sim-keyboard-ease);
+}
+.layer[data-open] { translate: 0 0; pointer-events: auto; }
+/* Re-shown as it rises (SimulatedKeyboard.tsx), so the slide starts from below, on the phone's clock. */
+@starting-style { .layer[data-open][data-rising] { translate: 0 100%; } }
+
+.panel {
+  /* Letter-key width: ten keys and nine gaps fill a row. Resolved against each row's width where it is used. */
+  --sim-key-width: calc((100% - 9 * var(--sim-keyboard-key-gap)) / 10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sim-keyboard-row-gap);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--sim-keyboard-padding-top) var(--sim-keyboard-padding-inline) 0;
+  border-top: var(--hairline-width) solid var(--edge);
+  border-radius: var(--sim-keyboard-radius) var(--sim-keyboard-radius) 0 0;
+  background: var(--sim-keyboard-surface);
+  backdrop-filter: blur(var(--surface-blur));
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: var(--sim-keyboard-key-gap);
+  height: var(--sim-keyboard-key-height);
+}
+
+.key {
+  position: relative;
+  display: grid;
+  flex: 0 0 var(--sim-key-width);
+  place-items: center;
+  border-radius: var(--sim-keyboard-key-radius);
+  background: var(--sim-keyboard-key);
+  box-shadow: 0 var(--hairline-width) 0 var(--sim-keyboard-key-edge);
+  font-size: var(--sim-keyboard-char-size);
+  line-height: 1;
+  cursor: default;
+}
+.key :where(svg) { width: var(--space-24); height: var(--space-24); }
+
+.key:not([data-size='char']) { background: var(--sim-keyboard-modifier); font-size: var(--sim-keyboard-label-size); }
+.key[data-size='space'] { flex: 1 1 0; background: var(--sim-keyboard-key); }
+.key[data-size='modifier'] { flex-basis: calc(var(--sim-key-width) * var(--sim-keyboard-modifier-scale)); }
+.key[data-size='return'],
+[data-row='3'] > .key[data-size='modifier'] {
+  flex-basis: calc(var(--sim-key-width) * var(--sim-keyboard-bottom-scale) + var(--sim-keyboard-key-gap));
+}
+
+/* Shift and delete hug the row's ends with the letters centred between them, as on the native keyboard. */
+[data-row='2'] > [data-size='modifier']:first-child { margin-inline-end: auto; }
+[data-row='2'] > [data-key='delete'] { margin-inline-start: auto; }
+/* The number pages' five punctuation keys share the row's remaining width. */
+.panel:not([data-page='letters']) [data-row='2'] > [data-size='char'] { flex: 1 1 0; }
+
+.key[data-shift='once'],
+.key[data-shift='lock'] { background: var(--sim-keyboard-key); }
+.key[data-shift='lock'] :where(svg) { border-bottom: var(--space-2) solid currentColor; }
+.key[data-accent] { background: var(--accent-signal); color: var(--surface-0); }
+
+/* Pressed: modifiers light up as a letter key; a letter shows the enlarged preview above the finger instead. */
+.key[data-pressed]:not([data-size='char']) { background: var(--sim-keyboard-key); }
+.key[data-pressed][data-preview]::after {
+  content: attr(data-preview);
+  position: absolute;
+  bottom: calc(100% + var(--space-4));
+  left: 50%;
+  display: grid;
+  place-items: center;
+  min-width: calc(100% + var(--space-16));
+  height: calc(var(--sim-keyboard-key-height) + var(--space-12));
+  translate: -50% 0;
+  border-radius: var(--sim-keyboard-key-radius);
+  background: var(--sim-keyboard-key);
+  box-shadow: 0 var(--hairline-width) 0 var(--sim-keyboard-key-edge);
+  font-size: var(--sim-keyboard-preview-size);
+  pointer-events: none;
+}
+
+/* Emoji and dictation, as the native keyboard shows them below the keys; decorative here. */
+.accessories { height: var(--sim-keyboard-accessory-height); }
+
+@media (prefers-reduced-motion: reduce) {
+  .layer { transition: none; }
+}

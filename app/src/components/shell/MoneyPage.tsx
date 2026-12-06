@@ -5,16 +5,16 @@ import { MoneyAccountsList } from './MoneyAccountsList';
 import { MoneyCardRow } from './MoneyCardRow';
 import { ActivityGroups } from './ActivityGroups';
 import { InvestmentsTab } from './InvestmentsTab';
-import { monthlyEarning } from './moneySummary';
+import { MONEY_PLACEHOLDER, monthlyEarning } from './moneySummary';
 import { useMoney } from './useMoney';
 import { BalanceTotal } from './BalanceTotal';
 import { SectionHeading } from '../nodes/SectionHeading';
-import { MONEY_CARD } from './cardData';
+import { MONEY_CARD, WALLET_CARDS } from './cardData';
 import { notifyPrototypeUnavailable } from './PrototypeNotice';
 import { PageTitle } from './PageTitle';
 import styles from './MoneyPage.module.css';
 
-export type WalletTab = 'money' | 'crypto';
+export type WalletTab = 'money' | 'saving' | 'crypto';
 export interface MoneyPageProps {
   tab: WalletTab;
   onTabChange: (tab: WalletTab) => void;
@@ -52,12 +52,14 @@ export interface MoneyPageProps {
 const MONEY_RECENT_COUNT = 3;
 
 const WALLET_TAB_ITEMS = [
-  { id: 'money', label: 'Money' },
+  { id: 'money', label: 'Spending' },
+  { id: 'saving', label: 'Saving' },
   { id: 'crypto', label: 'Investments' },
 ] as const;
 
 export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true, hasTitle = false, isActivityFocused = false }: MoneyPageProps) {
   const [isHidden, setIsHidden] = useState(false);
+  const toggleHidden = () => setIsHidden((value) => !value);
   const activityRef = useRef<HTMLDivElement>(null);
   // Instant jump (default behavior), never smooth: it must not fight the page's enter transition, and it honors reduced motion by having no motion.
   useEffect(() => { if (isActivityFocused && tab === 'money') activityRef.current?.scrollIntoView({ block: 'start' }); }, [isActivityFocused, tab]);
@@ -77,21 +79,31 @@ export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true, 
             PillNavigation's own track/indicator/highlight mechanism. */}
         <WalletTabSwitch items={WALLET_TAB_ITEMS} value={tab} onChange={onTabChange} label="Wallet section" />
       </div>}
-      {hasTitle && <PageTitle title={tab === 'money' ? 'Money' : 'Investments'} />}
+      {hasTitle && <PageTitle title={WALLET_TAB_ITEMS.find((item) => item.id === tab)?.label ?? 'Investments'} />}
       {tab === 'money' ? (
         <>
-          {/* The Money brief's order (2026-11-24): the total and what it earns, the accounts, the card, the latest activity.
-              No action row, no card deck or dots, no percentage beside the total. */}
+          {/* Spending is the cash cards and payments draw on (2026-12-05, Spending/Saving brief): what is available, the way into
+              the cards, the latest activity. The stablecoins and what they earn are Saving's. No action row (Money brief, 2026-11-24). */}
           <div className={styles.balanceBlock}>
-            <BalanceTotal label="Total balance" value={money.total} isHidden={isHidden} onToggleHidden={() => setIsHidden((value) => !value)} level={1} />
-            <Text type="supporting" color="secondary" hasTabularNumbers>{`Earning $${monthlyEarning(money.total)} / month`}</Text>
+            <BalanceTotal label="Available" value={money.spending} isHidden={isHidden} onToggleHidden={toggleHidden} level={1} />
           </div>
-          <MoneyAccountsList balances={money.parts} isMasked={isHidden} onViewAll={notifyPrototypeUnavailable} />
-          <MoneyCardRow card={MONEY_CARD} onManage={(id, rect) => (onCardOpen ? onCardOpen(id, rect) : notifyPrototypeUnavailable())} />
+          <MoneyCardRow cards={WALLET_CARDS} onManage={(rect) => (onCardOpen ? onCardOpen(MONEY_CARD.id, rect) : notifyPrototypeUnavailable())} />
           <div ref={activityRef} className={`${styles.section} ${styles.activity}`}>
             <SectionHeading title="Activity" href="#wallet/activity" hasChevron />
             <ActivityGroups entries={money.history.slice(0, MONEY_RECENT_COUNT)} />
           </div>
+        </>
+      ) : tab === 'saving' ? (
+        <>
+          {/* Saving is the stablecoins, set aside to earn (2026-12-05, Spending/Saving brief): the total, what it earns at the one
+              rate the home shows, and the balances it is made of. Payments still draw on it once Spending runs out. */}
+          <div className={styles.balanceBlock}>
+            <BalanceTotal label="Total saved" value={money.saving} isHidden={isHidden} onToggleHidden={toggleHidden} level={1} />
+            <Text type="supporting" color="secondary" hasTabularNumbers>
+              {`${MONEY_PLACEHOLDER.earningRate}% APY · Earning $${monthlyEarning(money.saving)} / month`}
+            </Text>
+          </div>
+          <MoneyAccountsList balances={money.savingParts} isMasked={isHidden} onViewAll={notifyPrototypeUnavailable} />
         </>
       ) : (
         <InvestmentsTab />

@@ -34,7 +34,7 @@ export function MobileFrameDock({ state, variant, destinationSet = 'standard', t
     else if (item === 'explore') state.selectTab('markets');
     else state.selectTab(item);
   };
-  const walletItem: PillDestination = state.walletTab === 'money' ? 'cash' : 'investments';
+  const walletItem: PillDestination = state.walletTab === 'crypto' ? 'investments' : 'cash';
   const active: PillDestination = isGlow ? (state.activeTab === 'assets' ? walletItem : pillDestinations[state.activeTab])
     : state.mode === 'idle' ? pillDestinations[state.activeTab] : 'assistant';
   if (variant === 'pill') return <PillNavigation activeItem={active} destinationSet={destinationSet}

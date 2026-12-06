@@ -21,15 +21,13 @@ describe('market opportunities scenes', () => {
     expect(await sceneIdFor(prompt)).toBe('market-opportunities');
   });
 
-  it('resolves every follow-up chip to the scene it names, with every node bound', async () => {
-    const sceneByLabel: Record<string, string> = { 'Why is Toncoin moving?': 'opportunity-ton-drivers',
-      'Compare their risk and return': 'opportunity-risk-return', 'Back to opportunities': 'market-opportunities' };
-    const queries = ['view market opportunities', 'why is toncoin moving', 'compare their risk and return'];
+  // Suggested questions came off every answer (2026-12-01, direct feedback).
+  it('resolves each answer with every node bound and valid, and no suggested questions', async () => {
+    const queries = ['view market opportunities', 'why is toncoin moving', 'compare their risk and return', 'how did my portfolio do last month?'];
     for (const query of queries) {
       const scene = (await resolver.resolve(query))?.scene;
       if (!scene) throw new Error(`"${query}" resolved to no scene.`);
-      expect(scene.followUps?.length).toBeGreaterThan(0);
-      for (const followUp of scene.followUps ?? []) expect(await sceneIdFor(followUp.intent)).toBe(sceneByLabel[followUp.label]);
+      expect(scene.followUps).toBeUndefined();
       for (const entry of Object.values(scene.data)) expect(entry.kind).not.toBe('missing');
       for (const node of nodesOf(scene.layout)) {
         const entry = registry[node.type];
@@ -40,5 +38,22 @@ describe('market opportunities scenes', () => {
         expect(parsed.success, `${scene.id}/${node.id}: ${parsed.error?.message ?? ''}`).toBe(true);
       }
     }
+  });
+});
+
+describe('keyword resolver matching', () => {
+  it('resolves every authored intent to its own scene', async () => {
+    const manifest = (await import('../../../scenes/manifest.json')).default as { scenes: { id: string; intents: string[] }[] };
+    const strays: string[] = [];
+    for (const entry of manifest.scenes) for (const intent of entry.intents) {
+      const id = await sceneIdFor(intent);
+      if (id !== entry.id) strays.push(`"${intent}" (${entry.id}) → ${id}`);
+    }
+    expect(strays).toEqual([]);
+  });
+  it('hands back the same hydrated scene on a second ask, and nothing for an unrelated one', async () => {
+    const first = await resolver.resolve('view market opportunities');
+    expect((await resolver.resolve('view market opportunities'))?.scene).toBe(first?.scene);
+    expect(await resolver.resolve('zebra crossing timetable')).toBeNull();
   });
 });

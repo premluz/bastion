@@ -23,6 +23,7 @@ import { OuterGlowBloom } from './scene/OuterGlowBloom';
 import { MAX_FRAME_STEP, SettingsEaser } from './scene/SettingsEaser';
 import { SideGlow } from './scene/sideGlow/SideGlow';
 import { StudioLighting } from './scene/StudioLighting';
+import { SyncRendererSize } from './scene/SyncRendererSize';
 import { TurningGroup } from './scene/TurningGroup';
 import { VariantStage } from './scene/VariantStage';
 import { mergeSettings, resolveState, DEFAULT_STATES } from './states';
@@ -188,6 +189,7 @@ export function BastionMonolith({
           {transparent ? <GlowAlpha /> : <></>}
           {directAppearance && pixelRatio !== undefined ? <EdgeCoverage /> : <></>}
         </EffectComposer>
+        <SyncRendererSize />
       </Canvas>
       {fade !== null && <AppearanceFade key={fade.key} bitmap={fade.bitmap} onDone={appearanceTransition.done} />}
     </div>

@@ -2,14 +2,18 @@
 // enters voice mode and goes over them with the agent, one after another).
 // Authored prompts, not derived data. An item with `prompt` runs a scenario;
 // the rest are said as written and get the assistant's honest "not yet".
+// The mortgage top-up left the list for the portfolio review (2026-12-01, direct feedback). It still answers the home's
+// "Mortgage due today" alert, which asks it with this prompt.
+export const MORTGAGE_TOP_UP = { id: 'mortgage', text: 'Top up the mortgage account, it’s short for today’s repayment.', prompt: 'Top up the mortgage account',
+  handover: 'your mortgage account is $190 short for today’s repayment. Shall we top it up?' } as const;
+
 export const AGENT_SUGGESTIONS = [
-  { id: 'mortgage', text: 'Top up the mortgage account, it’s short for today’s repayment.', prompt: 'Top up the mortgage account',
-    handover: 'your mortgage account is $190 short for today’s repayment. Shall we top it up?' },
-  { id: 'opportunities', text: 'View market opportunities — three assets broke out this week.', prompt: 'Show me market opportunities', sceneId: 'market-opportunities',
+  { id: 'portfolio', text: 'View portfolio details', prompt: 'How did my portfolio do last month?', sceneId: 'portfolio-last-month',
+    handover: 'November has closed. Want to see how your portfolio did?' },
+  { id: 'opportunities', text: 'View market opportunities', prompt: 'View market opportunities', sceneId: 'market-opportunities',
     handover: 'three assets broke out this week, and you hold none of them yet. Want to see them?' },
   { id: 'payment-request', text: 'Review Priya’s $240 payment request.', prompt: 'Review Priya’s payment request',
     handover: 'Priya Nair at Lumen Studio sent you a $240 invoice. Shall we review it?' },
-  { id: 'portfolio', text: 'View portfolio details — it’s up this week.' },
 ] as const;
 
 export type AgendaItem = Extract<(typeof AGENT_SUGGESTIONS)[number], { prompt: string }>;

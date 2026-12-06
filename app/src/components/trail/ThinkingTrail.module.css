@@ -62,3 +62,10 @@
   }
 }
 
+
+/* The trigger starts on the text guide: it pulls out by its own side padding, so the icon lines up with the reply's text
+   and the hover fill reaches past it (2026-11-29, direct feedback). */
+:global(.astryx-collapsible) > button:has(.triggerHeader) {
+  width: calc(100% + 2 * var(--collapsible-trigger-inset));
+  margin-inline: calc(-1 * var(--collapsible-trigger-inset));
+}

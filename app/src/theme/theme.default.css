@@ -369,7 +369,7 @@
    onto, vertical bumped one step, still well short of a full Panel's
    own height. */
 .astryx-collapsible > button {
-  padding: var(--space-12) var(--space-16);
+  padding: var(--space-12) var(--collapsible-trigger-inset);
   border-radius: var(--radius-8);
 }
 

@@ -13,6 +13,11 @@
   /* The ends of the row stop here instead of passing the swipe to the transcript. */
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  /* The row runs to the screen's edges instead of stopping at the text column (2026-11-29, direct feedback: "cards
+     shouldn't be cut off"): the cards start on the outer guide, as panes do, their contents back on the text guide. */
+  margin-inline: calc(-1 * var(--page-inset));
+  padding-inline: var(--page-pane-edge);
+  scroll-padding-inline: var(--page-pane-edge);
 }
 .track::-webkit-scrollbar { display: none; }
 .track > * {

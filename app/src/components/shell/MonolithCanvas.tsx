@@ -6,7 +6,7 @@ import { useMonolithAccent } from './useMonolithAccent';
 import { MONOLITH_ORB_STATES, monolithOrbState, type MonolithOrbMood } from './monolithOrbStates';
 import { dockCubeTurn } from './dockCubeTurn';
 
-const COMPOSITION = { kind: 'monolith', variant: 'chevron-keystone' } as const;
+const COMPOSITION = { kind: 'monolith', variant: 'chevron-slip' } as const;
 // Cube assembly rotates the signature monolith pieces rather than replacing their cuts.
 const CUBE_COMPOSITION = { ...COMPOSITION, assembly: 'cube' } as const;
 // Thin moving cuts need subpixel coverage even on a 1× display; the tiny canvas can afford supersampling.

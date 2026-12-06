@@ -60,6 +60,20 @@
       ]
     },
     {
+      "id": "portfolio-last-month",
+      "file": "portfolio-last-month.scene.json",
+      "module": "assistant",
+      "mount": "inline",
+      "intents": [
+        "how did my portfolio do last month",
+        "how did my portfolio do",
+        "view portfolio details",
+        "portfolio performance last month",
+        "how are my investments doing",
+        "show my portfolio returns"
+      ]
+    },
+    {
       "id": "opportunity-ton-drivers",
       "file": "opportunity-ton-drivers.scene.json",
       "module": "assistant",

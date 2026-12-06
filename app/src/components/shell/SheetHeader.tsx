@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Heading } from '@astryxdesign/core/Heading';
@@ -18,6 +18,8 @@ export interface SheetHeaderProps {
   // that could accumulate multiple buttons over time.
   leading?: 'back' | 'close' | 'none';
   onLeadingClick?: () => void;
+  /** The leading control steps back out of the way (a step that can no longer be left) rather than vanishing. */
+  isLeadingReceded?: boolean;
   // Right affordance — "think of modern mobile native patterns": either
   // a primary CTA (a filled checkmark button, e.g. "confirm and advance")
   // or a plain small text button (e.g. "Skip", "Done"), never a generic
@@ -34,16 +36,33 @@ export interface SheetHeaderProps {
 // in a separate LayoutFooter) confirmed via Merlin research to have no
 // mobile/CTA-in-header precedent. This is Sheet's own header, built for
 // the mobile-native "leading control / title / trailing CTA" row.
-export function SheetHeader({ title, titleState, leading = 'none', onLeadingClick, trailing }: SheetHeaderProps) {
+interface Title { title: string | undefined; titleState: SheetHeaderProps['titleState'] | undefined }
+
+// A progress title hands over rather than cuts (2026-12-03, direct feedback: "the header could reverse stream and
+// Sending… could stream in"): the title on screen is wiped back the way it came, and only then does the next one draw in.
+// A plain title, or reduced motion, swaps at once.
+function useTitleHandover(next: Title) {
+  const [shown, setShown] = useState<Title>(next);
+  const isLeaving = shown.title !== next.title;
+  const arrive = () => setShown(next);
+  if (isLeaving && (!next.titleState || !shown.title || matchMedia('(prefers-reduced-motion: reduce)').matches)) arrive();
+  else if (!isLeaving && shown.titleState !== next.titleState) arrive();
+  return { shown, isLeaving, arrive };
+}
+
+export function SheetHeader({ title: nextTitle, titleState: nextState, leading = 'none', onLeadingClick, isLeadingReceded = false, trailing }: SheetHeaderProps) {
+  const handover = useTitleHandover({ title: nextTitle, titleState: nextState });
+  const { title, titleState } = handover.shown;
   return (
     <header className={styles.header}>
       <div className={styles.headerSide}>
-        {leading !== 'none' && (
+        {leading !== 'none' && <span className={styles.leading} data-receded={isLeadingReceded ? '' : undefined} inert={isLeadingReceded}>
           <IconButton label={leading === 'back' ? 'Back' : 'Close'} variant="secondary" className={navStyles.navButton}
             icon={<Icon icon={leading === 'back' ? ArrowLeftIcon : XMarkIcon} size="lg" />} {...(onLeadingClick ? { onClick: onLeadingClick } : {})} />
-        )}
+        </span>}
       </div>
-      {title && <Heading key={title} level={1} type="display-3" className={styles.headerTitle}
+      {title && <Heading key={title} level={1} type="display-3" className={styles.headerTitle} data-pane-part="title"
+        {...(handover.isLeaving ? { 'data-leaving': '', onAnimationEnd: handover.arrive } : {})}
         {...(titleState ? { 'data-title-state': titleState, 'aria-live': 'polite' as const } : {})}>{title}</Heading>}
       <div className={styles.headerSide} data-align="end">{trailing}</div>
     </header>

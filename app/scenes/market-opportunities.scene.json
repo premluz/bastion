@@ -68,6 +68,47 @@
           "deltaPercent": 9.42
         }
       ]
+    },
+    "mover-changes": {
+      "kind": "series",
+      "series": [
+        {
+          "id": "change-7d",
+          "label": "7-day change",
+          "points": [
+            {
+              "x": "LSK",
+              "y": 27.39,
+              "entityId": "lisk"
+            },
+            {
+              "x": "TON",
+              "y": 12.84,
+              "entityId": "ton"
+            },
+            {
+              "x": "XMR",
+              "y": 9.42,
+              "entityId": "xmr"
+            },
+            {
+              "x": "BTC",
+              "y": 3.74,
+              "entityId": "btc"
+            },
+            {
+              "x": "HYPE",
+              "y": -1.2,
+              "entityId": "hype"
+            },
+            {
+              "x": "KSM",
+              "y": -6.85,
+              "entityId": "ksm"
+            }
+          ]
+        }
+      ]
     }
   },
   "layout": {
@@ -79,27 +120,404 @@
         "type": "text-block",
         "reveal": 1,
         "props": {
-          "text": "Three assets broke out this week, and you hold none of them yet. Toncoin is the steadiest: up 12.84% as new wallet sign-ups climbed. Lisk jumped 27.39% after an exchange listing, but trading is thin, so the move can reverse quickly. Monero is up 9.42% as privacy coins drew interest; some exchanges still restrict it."
+          "text": "Three assets broke out this week, and you hold none of them yet. Lisk moved most, Toncoin moved steadiest, and Monero rode interest in privacy coins."
         }
       },
       {
-        "id": "opportunities-cards",
-        "type": "asset-card-grid",
+        "id": "opportunities-tabs",
+        "type": "tab-group",
         "reveal": 2,
-        "bind": {
-          "data": "opportunity-cards"
-        }
+        "props": {
+          "label": "Market opportunities",
+          "tabs": [
+            "Top movers",
+            "Breaking out"
+          ]
+        },
+        "children": [
+          {
+            "id": "top-movers",
+            "type": "scene-grid",
+            "children": [
+              {
+                "id": "movers-bars",
+                "type": "contribution-bars",
+                "reveal": 3,
+                "bind": {
+                  "data": "mover-changes"
+                },
+                "props": {
+                  "title": "7-day change"
+                }
+              },
+              {
+                "id": "movers-rows",
+                "type": "content-group",
+                "reveal": 4,
+                "props": {
+                  "layout": "rows"
+                },
+                "children": [
+                  {
+                    "id": "mover-lisk",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "market",
+                      "entityId": "lisk",
+                      "name": "Lisk",
+                      "symbol": "LSK",
+                      "value": "$0.9719",
+                      "deltaPercent": 27.39,
+                      "marketCap": "$228.3M",
+                      "volume": "$7.2M",
+                      "href": "#explore/asset/lisk"
+                    }
+                  },
+                  {
+                    "id": "mover-ton",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "market",
+                      "entityId": "ton",
+                      "name": "Toncoin",
+                      "symbol": "TON",
+                      "value": "$5.21",
+                      "deltaPercent": 12.84,
+                      "marketCap": "$13.2B",
+                      "volume": "$312.4M",
+                      "href": "#explore/asset/ton"
+                    }
+                  },
+                  {
+                    "id": "mover-xmr",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "market",
+                      "entityId": "xmr",
+                      "name": "Monero",
+                      "symbol": "XMR",
+                      "value": "$162.40",
+                      "deltaPercent": 9.42,
+                      "marketCap": "$3.0B",
+                      "volume": "$96.3M",
+                      "href": "#explore/asset/xmr"
+                    }
+                  },
+                  {
+                    "id": "mover-btc",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "market",
+                      "entityId": "btc",
+                      "name": "Bitcoin",
+                      "symbol": "BTC",
+                      "value": "$63,480.00",
+                      "deltaPercent": 3.74,
+                      "marketCap": "$1.25T",
+                      "volume": "$549.11M",
+                      "href": "#explore/asset/btc"
+                    }
+                  },
+                  {
+                    "id": "mover-hype",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "market",
+                      "entityId": "hype",
+                      "name": "Hyperliquid",
+                      "symbol": "HYPE",
+                      "value": "$42.18",
+                      "deltaPercent": -1.2,
+                      "marketCap": "$14.1B",
+                      "volume": "$154.31M",
+                      "href": "#explore/asset/hype"
+                    }
+                  },
+                  {
+                    "id": "mover-ksm",
+                    "type": "asset-row",
+                    "props": {
+                      "variant": "market",
+                      "entityId": "ksm",
+                      "name": "Kusama",
+                      "symbol": "KSM",
+                      "value": "$18.62",
+                      "deltaPercent": -6.85,
+                      "marketCap": "$282.6M",
+                      "volume": "$41.9M",
+                      "href": "#explore/asset/ksm"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "breaking-out",
+            "type": "scene-grid",
+            "children": [
+              {
+                "id": "breaking-cards",
+                "type": "content-group",
+                "reveal": 3,
+                "props": {
+                  "layout": "cards"
+                },
+                "children": [
+                  {
+                    "id": "breaking-lisk",
+                    "type": "prominent-asset-card",
+                    "reveal": 4,
+                    "props": {
+                      "entityId": "lisk",
+                      "symbol": "LSK",
+                      "primary": "LSK",
+                      "secondary": "$7.2M Vol",
+                      "price": "$0.9719",
+                      "deltaPercent": 27.39,
+                      "href": "#explore/asset/lisk"
+                    },
+                    "children": [
+                      {
+                        "id": "breaking-lisk-spark",
+                        "type": "sparkline",
+                        "props": {
+                          "points": [
+                            {
+                              "x": "0",
+                              "y": 100.0
+                            },
+                            {
+                              "x": "1",
+                              "y": 99.56
+                            },
+                            {
+                              "x": "2",
+                              "y": 103.56
+                            },
+                            {
+                              "x": "3",
+                              "y": 103.45
+                            },
+                            {
+                              "x": "4",
+                              "y": 104.48
+                            },
+                            {
+                              "x": "5",
+                              "y": 103.39
+                            },
+                            {
+                              "x": "6",
+                              "y": 100.54
+                            },
+                            {
+                              "x": "7",
+                              "y": 104.07
+                            },
+                            {
+                              "x": "8",
+                              "y": 109.76
+                            },
+                            {
+                              "x": "9",
+                              "y": 112.99
+                            },
+                            {
+                              "x": "10",
+                              "y": 114.46
+                            },
+                            {
+                              "x": "11",
+                              "y": 122.21
+                            },
+                            {
+                              "x": "12",
+                              "y": 122.74
+                            },
+                            {
+                              "x": "13",
+                              "y": 127.39
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "breaking-ton",
+                    "type": "prominent-asset-card",
+                    "reveal": 5,
+                    "props": {
+                      "entityId": "ton",
+                      "symbol": "TON",
+                      "primary": "TON",
+                      "secondary": "$312.4M Vol",
+                      "price": "$5.21",
+                      "deltaPercent": 12.84,
+                      "href": "#explore/asset/ton"
+                    },
+                    "children": [
+                      {
+                        "id": "breaking-ton-spark",
+                        "type": "sparkline",
+                        "props": {
+                          "points": [
+                            {
+                              "x": "0",
+                              "y": 100.0
+                            },
+                            {
+                              "x": "1",
+                              "y": 104.6
+                            },
+                            {
+                              "x": "2",
+                              "y": 103.73
+                            },
+                            {
+                              "x": "3",
+                              "y": 102.73
+                            },
+                            {
+                              "x": "4",
+                              "y": 107.01
+                            },
+                            {
+                              "x": "5",
+                              "y": 109.75
+                            },
+                            {
+                              "x": "6",
+                              "y": 110.37
+                            },
+                            {
+                              "x": "7",
+                              "y": 113.31
+                            },
+                            {
+                              "x": "8",
+                              "y": 112.39
+                            },
+                            {
+                              "x": "9",
+                              "y": 111.12
+                            },
+                            {
+                              "x": "10",
+                              "y": 118.25
+                            },
+                            {
+                              "x": "11",
+                              "y": 118.23
+                            },
+                            {
+                              "x": "12",
+                              "y": 112.78
+                            },
+                            {
+                              "x": "13",
+                              "y": 112.84
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "breaking-xmr",
+                    "type": "prominent-asset-card",
+                    "reveal": 6,
+                    "props": {
+                      "entityId": "xmr",
+                      "symbol": "XMR",
+                      "primary": "XMR",
+                      "secondary": "$96.3M Vol",
+                      "price": "$162.40",
+                      "deltaPercent": 9.42,
+                      "href": "#explore/asset/xmr"
+                    },
+                    "children": [
+                      {
+                        "id": "breaking-xmr-spark",
+                        "type": "sparkline",
+                        "props": {
+                          "points": [
+                            {
+                              "x": "0",
+                              "y": 100.0
+                            },
+                            {
+                              "x": "1",
+                              "y": 97.88
+                            },
+                            {
+                              "x": "2",
+                              "y": 99.62
+                            },
+                            {
+                              "x": "3",
+                              "y": 98.25
+                            },
+                            {
+                              "x": "4",
+                              "y": 100.91
+                            },
+                            {
+                              "x": "5",
+                              "y": 98.63
+                            },
+                            {
+                              "x": "6",
+                              "y": 97.28
+                            },
+                            {
+                              "x": "7",
+                              "y": 97.76
+                            },
+                            {
+                              "x": "8",
+                              "y": 98.72
+                            },
+                            {
+                              "x": "9",
+                              "y": 100.51
+                            },
+                            {
+                              "x": "10",
+                              "y": 99.88
+                            },
+                            {
+                              "x": "11",
+                              "y": 102.84
+                            },
+                            {
+                              "x": "12",
+                              "y": 106.57
+                            },
+                            {
+                              "x": "13",
+                              "y": 109.42
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "breaking-detail",
+                "type": "text-block",
+                "reveal": 7,
+                "props": {
+                  "text": "Toncoin is the steadiest: up 12.84% as new wallet sign-ups climbed. Lisk jumped 27.39% after an exchange listing, but trading is thin, so the move can reverse quickly. Monero is up 9.42% as privacy coins drew interest; some exchanges still restrict it."
+                }
+              }
+            ]
+          }
+        ]
       }
     ]
-  },
-  "followUps": [
-    {
-      "label": "Why is Toncoin moving?",
-      "intent": "why is toncoin moving"
-    },
-    {
-      "label": "Compare their risk and return",
-      "intent": "compare their risk and return"
-    }
-  ]
+  }
 }

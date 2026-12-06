@@ -12,9 +12,11 @@
 .phone {
   position: relative;
   width: min(100%, var(--shell-frame-max-width));
-  height: 100%;
+  /* Shrinks by the simulated keyboard while it is up, as the viewport does for a real one. */
+  height: calc(100% - var(--keyboard-inset));
   overflow: hidden;
   background: var(--phone-backdrop);
+  transition: height var(--sim-keyboard-duration) var(--sim-keyboard-ease);
   color: var(--ink-primary);
   font-family: var(--face-ui);
 }
@@ -239,11 +241,13 @@
      while the page is at its top): --shell-mask-top runs 0 → --shell-mask-span
      over the first header-height of scroll, in step with the header shade. */
   --shell-mask-top: var(--shell-mask-span);
-  mask: linear-gradient(to bottom,
+  /* Named, so the chat sweep's front can cut the page as well without losing this fade (theme/chat-sweep.css). */
+  --shell-page-mask: linear-gradient(to bottom,
     transparent, transparent var(--shell-mask-inset),
     var(--surface-0) calc(var(--shell-mask-inset) + var(--shell-mask-top)),
     var(--surface-0) calc(100% - var(--shell-mask-inset) - var(--shell-bottom-fade-height)),
     transparent calc(100% - var(--shell-mask-inset)), transparent);
+  mask: var(--shell-page-mask);
 }
 @supports (animation-timeline: scroll()) {
   .page {

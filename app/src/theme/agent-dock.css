@@ -23,6 +23,9 @@
      apart, then the thread rises in their place. */
   --agent-recede-duration: var(--duration-320);
   --agent-recede-stagger: var(--motion-assembly-stagger);
+  /* How long the contents wait before they leave. None, except under the chat sweep, whose front takes them
+     (theme/chat-sweep.css). */
+  --agent-recede-hold: 0s;
   --agent-thread-duration: var(--duration-480);
   --agent-thread-delay: calc(var(--agent-recede-stagger) * 6);
 }

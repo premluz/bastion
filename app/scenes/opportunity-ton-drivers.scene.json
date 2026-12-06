@@ -83,15 +83,5 @@
         }
       }
     ]
-  },
-  "followUps": [
-    {
-      "label": "Compare their risk and return",
-      "intent": "compare their risk and return"
-    },
-    {
-      "label": "Back to opportunities",
-      "intent": "show me market opportunities"
-    }
-  ]
+  }
 }

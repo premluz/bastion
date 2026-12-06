@@ -1,0 +1,9 @@
+/* Focus rings for the keyboard only (engine/inputModality.ts; 2026-12-06, direct feedback: rings stuck after a tap). While
+   the last input was a pointer, no outline is drawn by focus: not on the focused control, not on the parts Astryx outlines
+   inside it, not on the wrappers it outlines around it. Text fields keep their focus glow (the themes'
+   .astryx-text-input:focus-within), a box-shadow. The id-like :not()s outrank Astryx's focus rules, which carry three. */
+:root[data-input-modality='pointer'] :focus-visible:not(#\#):not(#\#):not(#\#):not(#\#),
+:root[data-input-modality='pointer'] :focus-visible *:not(#\#):not(#\#):not(#\#):not(#\#),
+:root[data-input-modality='pointer'] :has(:focus-visible):not(#\#):not(#\#):not(#\#):not(#\#) {
+  outline: none;
+}

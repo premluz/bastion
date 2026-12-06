@@ -37,6 +37,8 @@ import { RiskReturnScatterPropsSchema } from '../contracts/props/risk-return-sca
 import { AssetTrendCardPropsSchema } from '../contracts/props/asset-trend-card';
 import { ApprovalCardPropsSchema } from '../contracts/props/approval-card';
 import { PurchaseCardPropsSchema, PurchaseDetailPropsSchema } from '../contracts/props/purchase-card';
+import { AccordionSectionPropsSchema } from '../contracts/props/accordion-section';
+import { TabGroupPropsSchema } from '../contracts/props/tab-group';
 
 interface RegistryEntry {
   component: ComponentType<never>;
@@ -99,6 +101,14 @@ export const registry: Record<string, RegistryEntry> = {
   'content-group': {
     component: contentGroup.component,
     propSchema: ContentGroupPropsSchema,
+  },
+  'accordion-section': {
+    component: lazy(() => import('../components/nodes/AccordionSection').then((m) => ({ default: m.AccordionSection }))),
+    propSchema: AccordionSectionPropsSchema,
+  },
+  'tab-group': {
+    component: lazy(() => import('../components/nodes/TabGroup').then((m) => ({ default: m.TabGroup }))),
+    propSchema: TabGroupPropsSchema,
   },
   'link-chips': {
     component: lazy(() => import('../components/nodes/LinkChips').then((m) => ({ default: m.LinkChips }))),

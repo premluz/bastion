@@ -1,10 +1,12 @@
-import { Button } from '@astryxdesign/core/Button';
+import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
+import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { CoinLogo } from './CoinLogo';
 import { MoneyText } from '../trail/MoneyText';
 import { formatUsd } from './BalanceTotal';
 import { fiatFlag } from '../../assets/identity/artwork';
 import type { ContributingBalance } from './ContributingBalanceRow';
+import pressStyles from '../../theme/press.module.css';
 import styles from './MoneyAccountsList.module.css';
 
 export interface MoneyAccountsListProps {
@@ -37,6 +39,10 @@ export function MoneyAccountsList({ balances, isMasked = false, onViewAll }: Mon
         </li>;
       })}
     </ul>
-    <Button label="View all" variant="ghost" size="sm" className={styles.viewAll} onClick={onViewAll} />
+    {/* A full-width row, not a small centred button (2026-11-29, direct feedback: mobile patterns). */}
+    <button type="button" className={`${styles.viewAll} ${pressStyles.press}`} onClick={onViewAll}>
+      <Text type="body" color="secondary">All accounts</Text>
+      <Icon icon={ChevronRightIcon} size="sm" color="secondary" />
+    </button>
   </section>;
 }

@@ -27,6 +27,11 @@ export const AttentionHomeMonolithRecentStackMenu: Story = { args: { homeVariant
 // The same home with Home and Explore on a pill in place of the menu button (holding it opens the actions), the alert
 // floating just above the dock, and the agent home's texture at the top (2026-11-14, direct request with a mock).
 export const TabsHome: Story = { args: { homeVariant: 'attention', orbVariant: 'monolith', homeContent: 'recent', menuVariant: 'stack', dockVariant: 'tabs' } };
+// The tabs home with the total, its chart and the two accounts as one card, swiped to Insights and Market pulse (2026-12-05,
+// direct request with a brief).
+export const TabsHomeSlides: Story = { args: { ...TabsHome.args, homeLayout: 'slides' } };
+// The same slides at the full pane width, no peek, with dots (2026-12-06, direct request).
+export const TabsHomePages: Story = { args: { ...TabsHome.args, homeLayout: 'pages' } };
 export const Default: Story = {};
 // Agent-first home (2026-10-09): assistant suggestions instead of the coin
 // list, and a sleeping orb dock that wakes in place.

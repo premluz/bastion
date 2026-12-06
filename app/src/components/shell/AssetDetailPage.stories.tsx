@@ -13,7 +13,7 @@ const meta: Meta<typeof AssetDetailPage> = { title: 'Shell/AssetDetailPage', com
 export default meta;
 type Story = StoryObj<typeof AssetDetailPage>;
 
-/** Held: the position, Send / Receive / Swap, and its history. */
+/** Held: the position, Send / Receive / Swap in the +, and its history. */
 export const Owned: Story = { args: { detail: requireAsset('eth') } };
 /** Not held: the market and the assistant's take, with Trade. */
 export const NotOwned: Story = { args: { detail: requireAsset('btc') } };

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { ChatMessage } from '@astryxdesign/core/Chat';
 import { Text } from '@astryxdesign/core/Text';
@@ -7,12 +8,19 @@ import { buildSendQuestionScene, buildSendTransferScene } from '../../engine/sen
 import { displayDollars, dollars, type SendState, type SendAction, type SendInteractionMode } from '../../engine/sendMoneyState';
 import { recipientName } from '../../engine/sendMoneyQuestions';
 import type { PaymentCardProps } from '../../contracts/props/payment-card';
+import { useConfirmationStage } from './useConfirmationStage';
 import styles from './SendMoneyTranscript.module.css';
 
 export function SendMoneyTranscript({ state, presentation, interactionMode, dispatch }: {
   state: SendState; presentation: PaymentCardProps['presentation']; interactionMode: SendInteractionMode; dispatch: (action: SendAction) => void;
 }) {
-  return <section aria-label="Send money conversation" data-send-stage={state.stage} className={styles.root}
+  const questionScene = useMemo(() => buildSendQuestionScene(state, interactionMode), [state, interactionMode]);
+  const transferScene = useMemo(() => state.stage !== 'checking' && state.stage !== 'options' ? buildSendTransferScene(state, presentation) : null,
+    [state, presentation]);
+  const confirmation = useConfirmationStage({ flowStage: state.stage, isEnabled: presentation === 'inline' && interactionMode === 'chat',
+    scene: transferScene,
+    onConfirm: () => dispatch({ type: 'accept' }) });
+  return <section ref={confirmation.scope} aria-label="Send money conversation" data-send-stage={state.stage} className={styles.root}
     onChange={(event) => {
       if (!(event.target instanceof HTMLInputElement)) return;
       const question = event.target.closest('[data-approval-card]');
@@ -29,9 +37,10 @@ export function SendMoneyTranscript({ state, presentation, interactionMode, disp
       if (type === 'accept') dispatch({ type, deferSending: interactionMode === 'voice' });
       else if (type === 'edit' || type === 'save' || type === 'cancel') dispatch({ type });
     }}>
-    <SceneRenderer scene={buildSendQuestionScene(state, interactionMode)} />
-    {state.stage !== 'checking' && state.stage !== 'options' && <SceneRenderer scene={buildSendTransferScene(state, presentation)} />}
-    {state.stage === 'sent' && <div className={styles.followUp}>
+    <SceneRenderer scene={questionScene} />
+    {confirmation.scene && <SceneRenderer scene={confirmation.scene} />}
+    {confirmation.stage}
+    {state.stage === 'sent' && !confirmation.isUp && <div className={styles.followUp}>
       <ChatMessage sender="assistant"><Text type="body" as="p" className={styles.agentReply}>
         <StreamedText text={`${displayDollars(state.amountCents)} was sent to ${recipientName(state)}. Anything else, Prem?`} />
       </Text></ChatMessage>

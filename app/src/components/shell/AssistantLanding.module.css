@@ -31,6 +31,23 @@
    blur, rising into place as a page does on arriving (2026-10-26, direct feedback: the page behind sinks
    into depth and this one comes in; `--shell-page-enter-rise`, as MobileFrame's page enter). */
 .list { margin-block-start: var(--space-24); min-height: 0; overflow-y: auto; }
+/* Short of room (the keyboard up), the list scrolls rather than squashing its rows and clipping their icons (2026-12-05,
+   direct feedback). */
+.list > * { flex-shrink: 0; }
+/* With the keyboard up (2026-12-05, direct feedback) room is short: the welcome stands at the top of the screen, not below
+   a header's height, and the welcome and the rows scroll as one, as a page does, not the list inside a fixed title. They
+   fade into the composer over the pages' own ramp (--shell-mask-span), ending at its top edge (--glow-composer-reach,
+   useComposerReach), and the last row can scroll clear of that fade. */
+:global(:root[data-simulated-keyboard]) .landing {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  padding-top: max(var(--shell-inset), var(--shell-safe-area-top));
+  padding-bottom: calc(var(--glow-composer-reach, var(--glow-landing-bottom)) + var(--shell-mask-span));
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--glow-composer-reach, var(--glow-landing-bottom)) - var(--shell-mask-span)),
+    transparent calc(100% - var(--glow-composer-reach, var(--glow-landing-bottom))));
+}
+:global(:root[data-simulated-keyboard]) .list { overflow: visible; flex-shrink: 0; }
 .welcome, .list > * {
   opacity: 0;
   filter: blur(var(--blur-8));
@@ -58,6 +75,16 @@
   translate: 0 var(--space-16);
   transition: opacity var(--duration-250) var(--motion-exit-ease), translate var(--duration-250) var(--motion-exit-ease);
 }
+
+/* Typed words that name an asset, a person or an action get their own rows over the field (AssistantPredictions,
+   2026-12-06): the suggestions leave before those stand in their place, and come back when the field clears. */
+.landing[data-open][data-predicting]:not([data-away]) .list {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--duration-200) var(--motion-exit-ease), visibility 0s var(--duration-200);
+}
+.list { transition: opacity var(--duration-200) var(--motion-enter-ease); }
 
 @media (prefers-reduced-motion: reduce) {
   .welcome, .list > * { transition-property: opacity; transition-delay: 0s; filter: none; translate: none; }

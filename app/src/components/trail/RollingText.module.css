@@ -9,6 +9,11 @@
   --roll-stagger: calc(var(--duration-120) / 4);
   --roll-shift: .6em;
   --roll-blur: .12em;
+  /* A soft window (2026-12-06, direct request, after Premlab's RollingNumber): each moving character sits in a box taller
+     than the line by a feather each side, faded only inside the feathers, so it rolls out through a soft edge instead of
+     ending sharp, and a character at rest is untouched. */
+  --roll-feather: .3em;
+  --roll-window: linear-gradient(to bottom, transparent, black var(--roll-feather), black calc(100% - var(--roll-feather)), transparent);
 }
 .root [data-order='1'] { --roll-order: 1; }
 .root [data-order='2'] { --roll-order: 2; }
@@ -23,7 +28,8 @@
 .next, .prev, .enter, .leave { animation-duration: var(--roll-duration); animation-timing-function: var(--roll-ease);
   animation-delay: calc(var(--roll-order, 0) * var(--roll-stagger)); animation-fill-mode: both; }
 .next { display: inline-block; animation-name: roll-in; }
-.prev { position: absolute; inset-inline: 0; inset-block-start: 0; text-align: center; animation-name: roll-out; }
+.prev { position: absolute; inset-inline: 0; inset-block-start: var(--roll-feather); text-align: center; animation-name: roll-out; }
+.roll, .enter, .leave { padding-block: var(--roll-feather); margin-block: calc(var(--roll-feather) * -1); mask-image: var(--roll-window); }
 .enter, .leave { display: inline-grid; white-space: pre; }
 .enter { grid-template-columns: minmax(0, 1fr); animation-name: roll-open; }
 .leave { grid-template-columns: minmax(0, 0fr); opacity: 0; animation-name: roll-close; }

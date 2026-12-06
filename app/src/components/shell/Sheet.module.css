@@ -159,6 +159,13 @@
 }
 /* Done lands in the plain ink (2026-11-24, design review): green means a market moved up, never that a step finished. */
 .headerTitle[data-title-state='done'] { --sheet-title-highlight: var(--ink-primary); }
+/* The title on its way out (SheetHeader useTitleHandover): wiped back toward where it drew in from. After the state
+   rules, so it replaces their animations. */
+.headerTitle[data-leaving] { animation: sheet-title-leave var(--duration-200) var(--motion-exit-ease) forwards; }
+@keyframes sheet-title-leave { to { clip-path: inset(0 100% 0 0); opacity: 0; } }
+/* The leading control stepping back out of the way: it keeps its place, so the title does not move. */
+.leading { display: flex; transition: scale var(--duration-320) var(--ease-float), opacity var(--duration-200) var(--motion-exit-ease); }
+.leading[data-receded] { scale: var(--pane-enter-scale); opacity: 0; }
 @keyframes sheet-title-reveal {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
@@ -170,6 +177,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .headerTitle[data-title-state] { animation: none; clip-path: none; background-image: none; color: var(--ink-primary); }
+  .leading { transition: none; }
   .scrim { animation: none; }
   .sheet { transition: none; }
 }

@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { resolveAssetDetail } from '../../engine/assetDetail';
 import { useAssetDetailStore } from '../../engine/stores/assetDetailStore';
+import { useFlowStore } from '../../engine/stores/flowStore';
 import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { AssetDetailPage } from './AssetDetailPage';
-import { AssetTradeActions } from './AssetTradeActions';
+import { assetMenuActions, AssetTradeActions } from './AssetTradeActions';
 import { ROOT_DOCK, type DockContext } from './dockContext';
 
 function useOpenAsset() {
@@ -13,15 +14,18 @@ function useOpenAsset() {
   return useMemo(() => (assetId ? resolveAssetDetail(assetId) : undefined), [assetId, ledger]);
 }
 
-/** The dock: while an asset page is open in the monolith dock, its way back and its trade actions beside it; else the page
+/** The dock: while an asset page is open in the monolith dock, its way back and, held, its moves in the +
+ *  (not held, Trade beside the way back); else the page
  *  under it's own (the card view's way back, `otherwise`), else the navigation. */
 export function useAssetDock(isBackInDock: boolean, otherwise: DockContext | undefined): DockContext {
   const detail = useOpenAsset();
   const isClosing = useAssetDetailStore((state) => state.isClosing);
   const requestClose = useAssetDetailStore((state) => state.requestClose);
+  const openFlow = useFlowStore((state) => state.open);
   if (!isBackInDock || !detail || isClosing) return otherwise ?? ROOT_DOCK;
   return { kind: 'back', label: 'Back', onBack: requestClose,
-    actions: <AssetTradeActions assetId={detail.id} isOwned={Boolean(detail.position)} symbol={detail.symbol} /> };
+    ...(detail.position ? { menuActions: assetMenuActions(detail.id, openFlow) }
+      : { actions: <AssetTradeActions assetId={detail.id} symbol={detail.symbol} /> }) };
 }
 
 // The asset page over whatever page opened it (2026-11-06), from the store any asset list writes to. An id nothing can

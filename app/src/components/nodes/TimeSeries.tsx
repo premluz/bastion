@@ -3,9 +3,11 @@ import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Too
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { TimeSeriesProps } from '../../contracts/props/time-series';
-import { ChartBleedAxes, ChartReferenceLines, TokenTooltip } from './chartCraft';
+import { ChartBleedAxes, ChartReferenceLines } from './chartCraft';
+import { TokenTooltip } from './TokenTooltip';
 import { getChartRevealAnimation } from './chartReveal';
-import { Metric } from './Metric';
+import { StatStrip } from './StatStrip';
+import { EdgeSeriesChart } from './EdgeSeriesChart';
 import { renderExtremes } from './ChartExtremes';
 import glowStyles from '../../theme/glow.module.css';
 
@@ -16,6 +18,8 @@ const SERIES_COLORS = ['var(--accent-signal)', 'var(--viz-2)', 'var(--viz-3)'];
 // top of their distinct color — legible even without color (screenshots,
 // colorblind-safe), not just a duplicate visual channel. Primary series
 // stays undefined (solid), matching its existing Area rendering.
+/** The edge-to-edge chart's height when the scene gives none: the plot plus its date band. */
+const EDGE_CHART_HEIGHT = 260;
 const SERIES_DASH: (string | undefined)[] = [undefined, '6 4', '2 3'];
 
 // The primary series renders as a token-gradient area (fill fading to
@@ -48,6 +52,7 @@ export function TimeSeries({
   rightAxisSeriesId,
   bleed,
   bleedHeight,
+  edgeToEdge,
   glow,
   yAutoScale,
   xTicks,
@@ -89,11 +94,7 @@ export function TimeSeries({
     <>
       {title && <Text type="label">{title}</Text>}
       {statStrip && statStrip.length > 0 && (
-        <div style={{ display: 'flex', gap: 'var(--space-16)', flexWrap: 'wrap' }}>
-          {statStrip.map((entry) => (
-            <Metric key={entry.label} label={entry.label} value={entry.value} detail={entry.detail} />
-          ))}
-        </div>
+        <StatStrip entries={statStrip} />
       )}
       {/* recharts animates line-draw on mount by default — disabled below
           (isAnimationActive) on every series EXCEPT the primary Area when
@@ -110,6 +111,7 @@ export function TimeSeries({
           full reasoning), not a reversal of it. bleed also gets a taller
           320px (vs. every other usage's 200px) — direct feedback
           (2026-08-17): "make the chart on asset detail larger height." */}
+      {edgeToEdge && primary ? <EdgeSeriesChart series={primary} height={bleedHeight ?? EDGE_CHART_HEIGHT} /> : (
       <ResponsiveContainer width="100%" height={bleed ? (bleedHeight ?? 320) : 200}>
         <ComposedChart data={rows} {...(bleed ? { margin: { top: 0, right: 0, bottom: 0, left: 0 } } : {})}>
           <defs>
@@ -193,6 +195,7 @@ export function TimeSeries({
           })}
         </ComposedChart>
       </ResponsiveContainer>
+      )}
     </>
   );
 

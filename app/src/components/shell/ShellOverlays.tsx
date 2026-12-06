@@ -21,7 +21,7 @@ export function ShellOverlays({ isBackInDock }: { isBackInDock: boolean }) {
     <AssetDetailMount isBackInDock={isBackInDock} />
     {flow && <FlowLayer key={flow} aria-label={FLOW_LABELS[flow]} isClosing={isClosing} onExited={close} onDismiss={requestClose}>
       {flow === 'search' ? <SearchFlow onClose={requestClose} />
-        : flow === 'actions' ? <ActionsFlow onClose={requestClose} />
+        : flow === 'actions' ? <ActionsFlow onClose={requestClose} {...(params.action ? { initial: params.action } : {})} />
         : flow === 'send' ? <SendFlow assetId={params.assetId} onClose={requestClose} />
         : flow === 'receive' ? <ReceiveFlow onClose={requestClose} />
         : flow === 'add-cash' ? <AddCashFlow onClose={requestClose} />

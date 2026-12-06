@@ -18,8 +18,9 @@
 .swipe[data-monolith] {
   --glow-rest-opacity: 0;
   --glow-full-opacity: var(--opacity-12);
-  /* The chat's bottom row stands where the home's buttons do (GlowDockMonolith.module.css), so the landing clears it too. */
-  --glow-landing-bottom: calc(var(--dock-bar-height) + var(--dock-cube-gap) + var(--dock-controls-height) + var(--dock-bottom-inset) + var(--shell-label-gap) + var(--glow-landing-composer-gap));
+  /* The chat's bottom row stands where the home's buttons do (GlowDockMonolith.module.css), so the landing clears it too.
+     Open, the composer's measured reach (useComposerReach) replaces the sum, which only the bar look matches. */
+  --glow-landing-bottom: calc(var(--glow-composer-reach, calc(var(--dock-bar-height) + var(--dock-cube-gap) + var(--dock-controls-height) + var(--dock-bottom-inset) + var(--shell-label-gap))) + var(--glow-landing-composer-gap));
 }
 /* How far the one orb has risen to the landing screen: with the finger, held while the
    landing is up (and handed back by a slide down to close). */
@@ -107,7 +108,10 @@
   flex-direction: column;
   justify-content: safe flex-end;
   gap: var(--shell-gap);
-  padding: var(--shell-header-height) var(--page-inset) calc(var(--shell-bottom-fade-height) + var(--thread-reserve, 0px)); /* pages' guide (2026-11-24 review) */
+  /* The thread's foot: scrolled to the end, the last line rests this far above the composer (2026-12-03, direct feedback: the
+     nav's height left a large gap), and the bottom fade covers only that room, so the line itself is never faded. */
+  --thread-foot: var(--space-32);
+  padding: var(--shell-header-height) var(--page-inset) calc(var(--thread-foot) + var(--thread-reserve, 0px)); /* pages' guide (2026-11-24 review) */
   overflow-y: auto;
   scroll-timeline: --dock-thread-scroll y;
   overflow-wrap: anywhere;
@@ -115,7 +119,7 @@
   mask: linear-gradient(to bottom,
     transparent, transparent var(--shell-mask-inset),
     var(--surface-0) calc(var(--shell-mask-inset) + var(--shell-mask-span)),
-    var(--surface-0) calc(100% - var(--shell-bottom-fade-height)), transparent)
+    var(--surface-0) calc(100% - var(--thread-foot)), transparent)
     0 0 / 100% 100% no-repeat;
   animation: glow-thread-in var(--agent-thread-duration) var(--motion-enter-ease) var(--agent-thread-delay) both;
 }
@@ -185,7 +189,7 @@
 @keyframes glow-shade-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .composer { transition: none; }
-  .thread, .shade { animation: none; }
+  .thread, .shade, .alert { animation: none; }
 }
 
 /* The status line over the trailing orb; it fades with the pill's own morph as the finger rises. */
@@ -198,7 +202,11 @@
   z-index: 4;
   display: grid;
   opacity: calc(1 - var(--glow-progress) * var(--glow-morph-fade));
+  /* It emerges as the dock comes back (2026-12-03, direct feedback: back from the assistant it popped in), once the
+     composer has mostly landed. Backwards only: after it, the swipe's fade above owns the opacity again. */
+  animation: dock-alert-in var(--motion-enter-duration) var(--motion-enter-ease) var(--dock-input-in-delay) backwards;
 }
+@keyframes dock-alert-in { from { opacity: 0; translate: 0 var(--space-16); filter: blur(var(--dock-morph-blur)); } }
 .status {
   position: absolute;
   inset-inline-end: var(--pill-inset);

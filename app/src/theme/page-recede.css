@@ -25,7 +25,7 @@ main[data-glow-page][data-receded][data-scene-page] > * {
   translate: 0 calc(var(--space-12) * -1);
   filter: blur(var(--blur-8));
   transition-timing-function: var(--motion-exit-ease);
-  transition-delay: calc((5 - var(--page-section-index, 0)) * var(--agent-recede-stagger));
+  transition-delay: calc(var(--agent-recede-hold) + (5 - var(--page-section-index, 0)) * var(--agent-recede-stagger));
 }
 @media (prefers-reduced-motion: reduce) {
   main[data-glow-page] { transition: none; }

@@ -87,15 +87,5 @@
         }
       }
     ]
-  },
-  "followUps": [
-    {
-      "label": "Why is Toncoin moving?",
-      "intent": "why is toncoin moving"
-    },
-    {
-      "label": "Back to opportunities",
-      "intent": "show me market opportunities"
-    }
-  ]
+  }
 }

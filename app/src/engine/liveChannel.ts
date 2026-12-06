@@ -20,7 +20,13 @@ export function connectLiveChannel(): () => void {
   const source = new EventSource(config.liveChannel.url);
 
   source.onmessage = (event) => {
-    const payload: unknown = JSON.parse(event.data);
+    let payload: unknown;
+    try {
+      payload = JSON.parse(event.data);
+    } catch (error) {
+      console.error("liveChannel: received a message that is not JSON", error);
+      return;
+    }
     const parsed = HydratedSceneSchema.safeParse(payload);
     if (!parsed.success) {
       // The server already validates against SceneSchema before

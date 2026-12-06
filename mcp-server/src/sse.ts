@@ -15,9 +15,11 @@ export function removeClient(res: ServerResponse): void {
   clients.delete(res);
 }
 
-export function broadcastScene(scene: HydratedScene): void {
+/** Sends the scene to every connected app and returns how many that was. */
+export function broadcastScene(scene: HydratedScene): number {
   const payload = `data: ${JSON.stringify(scene)}\n\n`;
   for (const client of clients) {
     client.write(payload);
   }
+  return clients.size;
 }

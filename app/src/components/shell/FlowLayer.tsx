@@ -36,7 +36,7 @@ export function FlowLayer({ 'aria-label': label, isClosing, onExited, onDismiss,
 /** A journey step: the sheets' own header (close or back, title, an action), then the step's content. */
 export function FlowStep({ header, children, footer }: { header: SheetHeaderProps; children: ReactNode; footer?: ReactNode }) {
   const back = useContext(BackContext);
-  const goBack = header.leading === 'back' ? header.onLeadingClick : undefined;
+  const goBack = header.leading === 'back' && !header.isLeadingReceded ? header.onLeadingClick : undefined;
   useEffect(() => {
     back.current = goBack ?? null;
     return () => { back.current = null; };

@@ -18,6 +18,10 @@ interface BalanceCategoryCardProps {
   // When set, an "Earning N%" pill replaces the change row (2026-10-06,
   // direct feedback, Money tile on Home).
   earningRate?: number;
+  /** The change's period after it in the pill, e.g. "today" (2026-12-03, direct feedback: say what the % covers). */
+  changePeriod?: string;
+  /** The pill's fill: its tone's tint, or the next surface up with only the text coloured (2026-12-03, direct request). */
+  badgeVariant?: 'tinted' | 'surface';
   // A subtle bottom glow in the change's own colour (2026-10-23, direct feedback: Investments tile on Home).
   glow?: boolean;
   /** Balances hidden (the home's eye toggle): the figure reads as dots. */
@@ -42,7 +46,7 @@ interface BalanceCategoryCardProps {
 // className/padding/onClick actually apply as a real interactive
 // surface (confirmed earlier this session Card spreads ...props,
 // unlike RadioList).
-export function BalanceCategoryCard({ label, value, changePercent, earningRate, glow = false, isMasked = false, hasChevron = false, isRoomy = false, countFrom, onClick }: BalanceCategoryCardProps) {
+export function BalanceCategoryCard({ label, value, changePercent, earningRate, changePeriod, badgeVariant = 'tinted', glow = false, isMasked = false, hasChevron = false, isRoomy = false, countFrom, onClick }: BalanceCategoryCardProps) {
   const tone = deltaTone(changePercent);
   const isUp = tone !== 'down';
   // The balance counts up to itself as the home lands (MoneyText's countFrom), like the total above it.
@@ -60,9 +64,12 @@ export function BalanceCategoryCard({ label, value, changePercent, earningRate, 
       <Text type="large" weight="medium" hasTabularNumbers className={styles.value}>
         <MoneyText text={isMasked ? '••••••' : text} {...(isMasked ? {} : { countFrom: formatUsd(countFrom ?? countUpStart(value)) })} />
       </Text>
-      {earningRate !== undefined ? <EarningBadge rate={earningRate} /> : <span className={styles.badge} data-tone={tone}>
-        <TrendDelta value={changePercent} />
-      </span>}
+      <span className={styles.badge} data-tone={earningRate !== undefined ? 'earning' : tone} data-badge={badgeVariant}>
+        {earningRate !== undefined ? <EarningBadge rate={earningRate} isDelta /> : <>
+          <TrendDelta value={changePercent} />
+          {changePeriod && <Text type="supporting" className={styles.period}>{changePeriod}</Text>}
+        </>}
+      </span>
     </Card>
   );
 }

@@ -1,5 +1,6 @@
 import { SendingScreenMount, isSendingScreenOpen } from './SendingScreenMount';
 import { TouchIndicators } from './TouchIndicators';
+import { SimulatedKeyboard } from './SimulatedKeyboard';
 import { AccountExperience } from './AccountExperience';
 import { AssetsHomePage } from './AssetsHomePage';
 import { AgentHomePage } from './AgentHomePage';
@@ -9,9 +10,8 @@ import { useGlowHome } from './useGlowHome';
 import { useAttentionQueue } from './useAttentionQueue';
 import { AttentionSection } from './AttentionSection';
 import { DockAlert } from './DockAlert';
-import { ResolutionSheet } from './ResolutionSheet';
+import { AttentionOverlays } from './AttentionOverlays';
 import { OrbTrigger } from './OrbTrigger';
-import { AgentWorkQueue } from './AgentWorkQueue';
 import { useAgentHome } from './useAgentHome';
 import { MoneyPage } from './MoneyPage';
 import { CardDetailPage } from './CardDetailPage';
@@ -102,7 +102,8 @@ export function MobileFrame(props: MobileFrameProps) {
   // neither assistant overlay opens and the page stays live under the dock.
   // Sliding the assistant up from any other page makes that page's contents leave
   // bottom-up, as the home's do (theme/page-recede.css, 2026-10-14, direct feedback).
-  const pageRecede = isGlowHome ? { 'data-glow-page': '', ...(glow.isOpen ? { 'data-receded': '', inert: true } : {}) } : {};
+  const sweepSide = isGlowHome ? { 'data-chat-sweep-side': 'ahead' } : {}; // The page the chat sweep's front cuts away (theme/chat-sweep.css).
+  const pageRecede = isGlowHome ? { 'data-glow-page': '', ...sweepSide, ...(glow.isOpen ? { 'data-receded': '', inert: true } : {}) } : {};
   const chromeInert = !hasAgentPage && state.mode !== 'idle';
   const selectedCardData = state.selectedCard && WALLET_CARDS.find((candidate) => candidate.id === state.selectedCard!.id);
   // The monolith's dock carries an open card's way back (dockContext.ts); other docks leave it in the card's header.
@@ -127,7 +128,7 @@ export function MobileFrame(props: MobileFrameProps) {
     <div className={styles.stage}>
       <div className={styles.phone} data-testid="mobile-shell" data-dock={isTabsDock ? 'tabs' : undefined} data-mode={state.mode} data-home={isAttentionHome ? 'glow' : props.homeVariant ?? 'assets'} data-headerless={isMonolithDock && !isHome ? '' : undefined} data-home-content={props.homeContent}>
         <AccountExperience initialView={props.initialAccountView ?? 'closed'}>{(openAccounts) => (
-        <div className={styles.chrome} inert={chromeInert} aria-hidden={chromeInert}>
+        <div className={styles.chrome} inert={chromeInert} aria-hidden={chromeInert} data-pane-stage-host="">
           {(isHome || !isMonolithDock) && <MobileFrameHeader isHome={isHome} isMonolithDock={isMonolithDock} isMonolithVoice={isMonolithVoice}
             isRecentHome={isRecentHome} isGlowHome={isGlowHome} hasAgentPage={hasAgentPage} onOpenAccounts={openAccounts} />}
           {/* Independent overlay elements, not .header/.dock pseudo-elements
@@ -138,9 +139,9 @@ export function MobileFrame(props: MobileFrameProps) {
               page and the header/dock's own z-index. */}
           <div className={styles.topFade} aria-hidden="true" />
           {isHome ? (
-            <main key="home" className={styles.page} aria-label="Home" tabIndex={0}>
-              {isMonolithDock ? <CalmHomePage onSelectMoney={state.openMoney} onSelectInvestments={state.openInvestments} isReceding={glow.isOpen}
-                attention={attentionSection} variant={props.homeContent ?? 'insights'} hasTexture={isTabsDock && config.home.texture} />
+            <main key="home" className={styles.page} aria-label="Home" tabIndex={0} {...sweepSide}>
+              {isMonolithDock ? <CalmHomePage onSelectMoney={state.openMoney} onSelectSaving={state.openSaving} onSelectInvestments={state.openInvestments} isReceding={glow.isOpen}
+                attention={attentionSection} variant={props.homeContent ?? 'insights'} hasTexture={isTabsDock && config.home.texture} layout={props.homeLayout ?? 'cards'} onSuggestion={glow.ask} />
                 : hasAgentPage ? <AgentHomePage onSelectMoney={state.openMoney} onSelectInvestments={state.openInvestments}
                 onSuggestion={isGlowHome ? glow.ask : agent.ask} isReceding={isAgentHome ? agent.isWorking : glow.isOpen} heroBleed={isGlowHome}
                 {...(isAttentionHome ? { attention: attentionSection } : {})} />
@@ -161,10 +162,10 @@ export function MobileFrame(props: MobileFrameProps) {
           <div className={styles.bottomFade} aria-hidden="true" />
           {isGlowHome ? <GlowDock state={state} onOpen={glow.open} onClose={glow.close} isWorking={glow.isWorking} threadRef={composerScrollRef} onSuggestion={glow.ask} orb={isAttentionHome ? 'none' : 'plasma'}
             landingMonolith={isMonolithDock} menuVariant={props.menuVariant ?? 'panel'} navVariant={isTabsDock ? 'tabs' : 'menu'}
-            {...(isTabsDock && isHome ? { alert: <DockAlert queue={attention} onScenario={(item) => glow.askAlert(item.id)} /> } : {})}
-            monolithWorking={attention.tasks.length > 0 || glow.isWorking}
+            {...(isTabsDock && isHome ? { alert: <DockAlert queue={attention} onScenario={(item) => (config.attention.scenarioOpens === 'chat' ? glow.askAlert(item.id) : attention.topUp.start(item))} /> } : {})}
+            monolithWorking={attention.tasks.length > 0 || glow.isWorking || attention.topUp.isWorking}
             dockContext={dock}
-            {...(isAttentionHome ? { trailing: <OrbTrigger onOpen={glow.open} variant={props.orbVariant ?? 'plasma'} working={attention.tasks.length > 0 || glow.isWorking} />, status: <AgentWorkQueue tasks={attention.tasks} variant="status" /> } : {})}
+            {...(isAttentionHome ? { trailing: <OrbTrigger onOpen={glow.open} variant={props.orbVariant ?? 'plasma'} working={attention.tasks.length > 0 || glow.isWorking} /> } : {})}
             thread={transcript.slice(glow.threadStart)} composer={<MobileFrameComposer isActionsOutside state={state} onVoiceStart={startConversationVoice} voiceSupported={speech.supported} />}
             composerActions={<MobileFrameComposerActions state={state} onVoiceStart={startConversationVoice} voiceSupported={speech.supported} />} />
             : isAgentHome ? <AgentDock isAwake={agent.isAwake} activeTab={state.activeTab} onWake={agent.wake} onSleep={agent.sleep}
@@ -176,7 +177,7 @@ export function MobileFrame(props: MobileFrameProps) {
           <ShellOverlays isBackInDock={isMonolithDock} />
           </div> )}</AccountExperience>
         {/* Over the whole phone, glow dock included: the chrome stops short of the bottom edge. */}
-        {attention.openItem && <ResolutionSheet key={attention.openItem.id} item={attention.openItem} onClose={attention.close} onConfirm={attention.confirm} />}
+        <AttentionOverlays queue={attention} />
       </div>
       <ComposerModeOverlay isOpen={state.mode === 'composer' && !isGlowHome} onClose={state.closeComposer} scrollRef={composerScrollRef} isReceded={sendingOpen}
         composer={isGlowHome ? null : <MobileFrameComposer state={state} onVoiceStart={startConversationVoice} voiceSupported={speech.supported} />}>
@@ -189,6 +190,7 @@ export function MobileFrame(props: MobileFrameProps) {
         {transcript}
       </ConversationModeOverlay>
       {sendPresentation === 'overlay' && <SendingScreenMount flows={send.flows} dispatch={send.dispatch} />}
+      <SimulatedKeyboard />
       <TouchIndicators />
     </div>
     </MonolithFamilyContext>

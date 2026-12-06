@@ -6,8 +6,10 @@ export interface PromoCarouselProps {
   children: ReactNode[];
   'aria-label': string;
   /** `bleed` runs the slides edge to edge of the screen (no dots).
-      `edge` slides cards across the whole screen width, each resting aligned with the page. */
-  variant?: 'card' | 'bleed' | 'edge';
+      `edge` slides cards across the whole screen width, each resting aligned with the page.
+      `peek` is `edge` with the next slide showing at the side, filling the height it is given (2026-12-05, the slides home).
+      `pages` is `peek` with every slide the page's full pane width and dots in place of the peek (2026-12-06). */
+  variant?: 'card' | 'bleed' | 'edge' | 'peek' | 'pages';
 }
 
 // One-at-a-time carousel with dot navigation (2026-09-15, direct feedback:

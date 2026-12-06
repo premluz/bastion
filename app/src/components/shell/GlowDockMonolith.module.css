@@ -10,6 +10,20 @@
 }
 .actions.actions { min-height: var(--dock-context-button-size); }
 
+/* The keyboard covers the row (2026-12-02, direct feedback: no back and no cube while it is up, one seamless move). The row
+   stays where it stands on screen while the phone shrinks under it (MobileFrame's .phone), so the keyboard slides up over
+   it; the bar gives up the row's room and settles on the keyboard. Both follow the keyboard's own timing, so the row
+   never moves and the bar rides the keyboard's top. Return on the keyboard sends, so the covered Send is not missed. */
+.actions.actions {
+  --chat-actions-height: max(var(--dock-context-button-size), var(--dock-cube-size));
+  transition: margin-top var(--sim-keyboard-duration) var(--sim-keyboard-ease),
+    translate var(--sim-keyboard-duration) var(--sim-keyboard-ease);
+}
+:global(:root[data-simulated-keyboard]) .actions.actions {
+  margin-top: calc(var(--space-8) - var(--dock-bottom-inset) - var(--chat-actions-height));
+  translate: 0 var(--keyboard-inset);
+}
+
 /* The menu's and the + button's material and size (PillNavigation.module.css `.toggle`, MonolithNavigation.module.css). */
 .actions button:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding: 0;
@@ -40,3 +54,112 @@
 .actions button :where(span, div):has(> svg):not(#\#):not(#\#):not(#\#):not(#\#) { width: var(--space-24); height: var(--space-24); }
 .actions button svg:not(#\#):not(#\#):not(#\#):not(#\#) { width: var(--space-24); height: var(--space-24); max-width: none; }
 
+
+/* The composer's looks (config.agent.composer, 2026-12-05, direct feedback with mocks). 'bar' is the original: none of the
+   rules below. 'sheet' and 'card' share one elevated surface holding the field and the row under it; the bar inside gives
+   up its own glass so the field reads as the surface's first line. The surface is painted on ::before so it can rise on
+   its own while the contents stay where they stand: DockCube measures its slot once, as the chat opens. */
+.composer.composer:not([data-composer='bar']) {
+  padding-top: var(--space-16);
+  isolation: isolate;
+}
+.composer.composer:not([data-composer='bar'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--sheet-floating-radius) var(--sheet-floating-radius) 0 0;
+  /* The panes' keyline, open at the screen's foot on the sheet. */
+  border: var(--shell-edge-width) solid var(--edge);
+  border-bottom: 0;
+  /* Elevated, as the raised cards are (Explore's prominent card, the Home tiles): their fill and inner light.
+     A flat surface vanished into the page; the buttons' matte glass read too flat. */
+  background: var(--list-card-fill-raised);
+  backdrop-filter: var(--list-card-backdrop);
+  box-shadow: var(--card-light);
+  pointer-events: none;
+}
+.composer.composer:not([data-composer='bar']) :global(.astryx-chat-composer > div) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding-inline: 0;
+}
+
+/* 'card': the surface floats, inset from the screen's sides and foot, rounded and keylined all round; its buttons are
+   ghost icons, not glass circles: only the card is raised. */
+/* Where the navigation's floating pill and + stand, and as tight (2026-12-05, direct feedback): the dock's edge inset on the
+   sides and foot (it follows Settings' safe-area switch), and the pill's own inset around the buttons. */
+.composer.composer[data-composer='card'] {
+  margin: 0 var(--dock-edge-inset) var(--dock-edge-inset);
+  padding: var(--space-16) var(--dock-tabs-inset) var(--dock-tabs-inset);
+}
+/* The card's material is the home navigation's (2026-12-05, direct feedback: "same style elevated" as Home/Explore and +;
+   theme/navButton.module.css): clear glass with its edge, sheen, shadow and blur. */
+.composer.composer[data-composer='card']::before {
+  border-radius: var(--sheet-floating-radius);
+  border: var(--shell-edge-width) solid transparent;
+  background: var(--glass-sheen) padding-box, linear-gradient(var(--glass-fill-clear), var(--glass-fill-clear)) padding-box, var(--glass-edge) border-box;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--shell-header-backdrop);
+}
+.composer.composer[data-composer='card'] :global(.astryx-chat-composer > div) { padding-inline: var(--space-12); min-height: 0; }
+/* Compact (2026-12-05, direct feedback: too much room above the field and between it and the icons): the bar's own 12 px
+   above and below the field are the card's only gaps, the row adds none. */
+.composer.composer[data-composer='card'] { padding-top: var(--space-4); }
+.composer.composer[data-composer='card'] .actions.actions { margin-top: 0; }
+/* The cube, smaller here and level with the icons: its slot shrinks to the cube's drawn size, so the row is the buttons'
+   height and the cube's centre theirs; the live cube (DockCube) centres on the slot and scales about its centre. */
+.composer.composer[data-composer='card'] [data-chat-cube] {
+  width: calc(var(--dock-cube-size) * var(--dock-card-cube-scale));
+  height: calc(var(--dock-cube-size) * var(--dock-card-cube-scale));
+}
+:global(html:has([data-composer='card']) [data-live-dock-cube]) { scale: var(--dock-card-cube-scale); }
+
+/* The card with the keyboard up (2026-12-05, direct feedback): unlike the other looks (the 2026-12-02 rule above), its row
+   stays, the card sitting just above the keys; back gives its place to hiding the keyboard, and the microphone (Send
+   once typed) stays where it is. Both follow the keyboard's own timing. */
+.composer.composer[data-composer='card'] {
+  transition: margin var(--sim-keyboard-duration) var(--sim-keyboard-ease);
+}
+:global(:root[data-simulated-keyboard]) .composer.composer[data-composer='card'] { margin-bottom: var(--space-8); }
+:global(:root[data-simulated-keyboard]) .composer[data-composer='card'] .actions.actions { margin-top: 0; translate: none; }
+.composer[data-composer='card'] [data-dock-item='hide-keyboard']:not(#\#):not(#\#):not(#\#):not(#\#) { display: none; }
+:global(:root[data-simulated-keyboard]) .composer[data-composer='card'] [data-dock-item='hide-keyboard']:not(#\#):not(#\#):not(#\#):not(#\#) {
+  display: inline-flex;
+}
+:global(:root[data-simulated-keyboard]) .composer[data-composer='card'] [data-dock-item='back']:not(#\#):not(#\#):not(#\#):not(#\#) { display: none; }
+.composer[data-composer='card'] .actions button:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* In and out with the chat: the surface rises from the screen's foot and the field fades in on it (the row's controls
+   arrive by their own stagger, dock-cube.css); the bar no longer travels from the navigation. Leaving, the composer
+   unmounts, so it is named for that transition alone, its contents unnamed, and sinks as one image. */
+:global(:root:active-view-transition-type(cube-to-chat)) .composer.composer:not([data-composer='bar'])::before {
+  animation: glow-sheet-in var(--sheet-enter-duration) var(--sheet-enter-ease) both;
+}
+:global(:root:active-view-transition-type(cube-to-chat)) .composer.composer:not([data-composer='bar']) :global(.astryx-chat-composer > div) {
+  animation: glow-field-in var(--sheet-enter-duration) var(--sheet-enter-ease) both;
+}
+:global(:root:active-view-transition-type(cube-to-nav)) .composer.composer:not([data-composer='bar']) { view-transition-name: glow-sheet; }
+:global(:root:active-view-transition-type(cube-to-nav)) .composer.composer:not([data-composer='bar']) :global(*):not([data-chat-cube]) {
+  view-transition-name: none !important;
+}
+:global(:root:active-view-transition-type(cube-to-nav)::view-transition-old(glow-sheet)) {
+  animation: glow-sheet-out var(--sheet-exit-duration) var(--sheet-exit-ease) both;
+}
+:global(:root:active-view-transition-type(cube-to-nav)::view-transition-new(glow-sheet)) { display: none; }
+@keyframes glow-sheet-in { from { translate: 0 100%; opacity: 0; } }
+@keyframes glow-field-in { from { opacity: 0; } }
+@keyframes glow-sheet-out { to { translate: 0 100%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :global(:root:active-view-transition-type(cube-to-chat)) .composer.composer:not([data-composer='bar'])::before,
+  :global(:root:active-view-transition-type(cube-to-chat)) .composer.composer:not([data-composer='bar']) :global(.astryx-chat-composer > div) {
+    animation: none;
+  }
+}

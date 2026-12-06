@@ -61,6 +61,14 @@
 }
 .badge[data-tone='up'] { background: var(--delta-up-bg); }
 .badge[data-tone='down'] { background: var(--delta-down-bg); }
+/* A yearly rate, not a return: the accent's pill (2026-12-03, direct feedback). */
+.badge[data-tone='earning'] { background: var(--earning-badge-bg); }
+/* Surface variant: the next surface up from the card, the colour left to the text (2026-12-03, direct request). */
+.badge[data-badge='surface']:is([data-tone]) { background: var(--surface-2); }
+/* The change's period beside it, in the pill's own colour (2026-12-03, direct feedback: "+1.97%" alone read like the rate). */
+.badge { display: inline-flex; align-items: baseline; gap: var(--space-4); }
+.badge[data-tone='up'] .period { color: var(--delta-up); }
+.badge[data-tone='down'] .period { color: var(--delta-down); }
 
 /* Roomy (2026-11-15, direct request with a mock): taller by half again, the contents centred in the extra height. */
 .root[data-roomy] {

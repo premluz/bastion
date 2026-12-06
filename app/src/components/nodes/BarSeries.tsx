@@ -3,7 +3,8 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { BarSeriesProps } from '../../contracts/props/bar-series';
-import { TabularTick, TokenTooltip } from './chartCraft';
+import { TabularTick } from './chartCraft';
+import { TokenTooltip } from './TokenTooltip';
 
 // Signal hue for the primary series only, same rule as time-series —
 // additional series fall back to the viz palette, never a second accent.

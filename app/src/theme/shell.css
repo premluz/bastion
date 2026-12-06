@@ -78,6 +78,9 @@
   --list-accessory-size: calc(var(--space-32) + var(--space-4));
   /* The circle to its two lines: a third of the circle, as in the same reference (Astryx's Item sets 8 px). */
   --list-accessory-gap: var(--space-12);
+  /* A Collapsible trigger's side padding (theme.default.css). A trigger that should start on the text guide pulls out by it,
+     so its icon lines up with the text and its hover fill reaches past (2026-11-29, direct feedback, the thinking rows). */
+  --collapsible-trigger-inset: var(--space-16);
   /* A merchant's logo inside that circle (2026-11-07): an icon's measure, so the mark has the circle's fill around it. */
   --list-logo-size: var(--space-20);
   --list-accessory-ring: var(--shell-edge-width) solid var(--edge);

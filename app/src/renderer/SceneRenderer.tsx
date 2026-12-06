@@ -1,19 +1,22 @@
 import '../theme/pane-entry.css';
-import { Suspense, createElement, type ComponentType, type ReactNode } from 'react';
+import { Suspense, createElement, memo, type ComponentType, type ReactNode } from 'react';
 import type { HydratedScene, SceneNode } from '../contracts/scene';
 import { registry } from '../registry/registry';
 import { resolveBindings } from './bindings';
 import { AfterReply } from './AfterReply';
 import { FallbackNode } from './FallbackNode';
+import { NodeBoundary } from './NodeBoundary';
 import styles from './assembly.module.css';
 
 interface SceneRendererProps {
   scene: HydratedScene;
 }
 
-export function SceneRenderer({ scene }: SceneRendererProps) {
+// Memoised on the scene's identity: walking a scene validates every node's props, and the transcript re-renders on
+// every keystroke, trail step and flow tick.
+export const SceneRenderer = memo(function SceneRenderer({ scene }: SceneRendererProps) {
   return <Suspense fallback={null}>{renderNode(scene.layout, scene.data)}</Suspense>;
-}
+});
 
 // The panes that wait for the reply before them (theme/pane-entry.css names the same two for their entrance).
 const PANES_AFTER_REPLY = new Set(['approval-card', 'payment-card']);
@@ -53,7 +56,7 @@ function renderNode(node: SceneNode, data: HydratedScene['data'], previous?: Sce
   // already checked.
   const Component = entry.component as ComponentType<Record<string, unknown>>;
   const finalProps = { ...(parsed.data as Record<string, unknown>), children };
-  const pane = wrap(node, createElement(Component, finalProps));
+  const pane = wrap(node, <NodeBoundary node={node}>{createElement(Component, finalProps)}</NodeBoundary>);
   const reply = previous?.type === 'text-block' ? previous.props?.text : undefined;
   return PANES_AFTER_REPLY.has(node.type) && typeof reply === 'string' ? <AfterReply key={node.id} text={reply}>{pane}</AfterReply> : pane;
 }

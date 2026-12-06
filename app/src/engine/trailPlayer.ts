@@ -6,8 +6,13 @@ import type { ThinkingStep } from "../contracts/thinking";
 // can never overwrite the store (or fire the wrong onComplete) after a
 // second query arrives before the first trail finished.
 let generation = 0;
+// The trail in flight's own finish. A new playTrail() runs it first, so the
+// turn it replaces still settles (its onComplete is what attaches its scene)
+// instead of being left without an answer.
+let settleInFlight: (() => void) | null = null;
 
 export function playTrail(steps: ThinkingStep[], onComplete: () => void): void {
+  settleInFlight?.();
   const myGeneration = ++generation;
   const startedAt = Date.now();
   let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
@@ -17,6 +22,7 @@ export function playTrail(steps: ThinkingStep[], onComplete: () => void): void {
   function finishNow() {
     if (!isCurrent()) return;
     if (timeoutHandle) clearTimeout(timeoutHandle);
+    settleInFlight = null;
     useTrailStore.getState().finish(Date.now() - startedAt);
     onComplete();
   }
@@ -32,6 +38,7 @@ export function playTrail(steps: ThinkingStep[], onComplete: () => void): void {
     timeoutHandle = setTimeout(() => playStep(index + 1), step.durationMs);
   }
 
+  settleInFlight = finishNow;
   useTrailStore.getState().start(steps, finishNow);
 
   if (steps.length === 0) {
@@ -46,5 +53,6 @@ export function playTrail(steps: ThinkingStep[], onComplete: () => void): void {
 // unresolved-query path, which has no trail to play.
 export function cancelTrail(): void {
   generation += 1;
+  settleInFlight = null;
   useTrailStore.getState().clear();
 }

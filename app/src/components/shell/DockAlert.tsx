@@ -1,10 +1,12 @@
-import { ClickableCard } from '@astryxdesign/core/ClickableCard';
-import { Icon } from '@astryxdesign/core/Icon';
-import { Text } from '@astryxdesign/core/Text';
+import { useState } from 'react';
 import type { AttentionItem } from '../../engine/attentionQueue';
 import type { AttentionQueue } from './useAttentionQueue';
-import { ATTENTION_ICON } from './attentionIcons';
+import { config } from '../../config';
 import { MagicBorder } from './MagicBorder';
+import { ParticleDissolve } from './ParticleDissolve';
+import { DockAlertLine } from './DockAlertLine';
+import { DockAlertQuestion } from './DockAlertQuestion';
+import { DockAlertScrim } from './DockAlertScrim';
 import pressStyles from '../../theme/press.module.css';
 import styles from './DockAlert.module.css';
 
@@ -19,18 +21,33 @@ export interface DockAlertProps {
 // the round cards of the page. A separate component, not a restyled AttentionCard: it lives in the dock, not the page,
 // and it is lower and tighter, its action under the title. Resolved, it goes and the next item takes its place.
 export function DockAlert({ queue, onScenario }: DockAlertProps) {
-  const item = queue.items[0];
+  // Some items are not the banner's to show (config.attention.dockHiddenIds): the first one it may show is its item.
+  const item = queue.items.find((candidate) => !config.attention.dockHiddenIds.includes(candidate.id));
+  // The first item arrives with the dock (GlowDock's .alert); one that follows a resolved item comes in on its own.
+  const [firstId] = useState(item?.id);
   if (!item) return null;
-  const isProcessing = queue.processing.includes(item.id);
+  const topUp = queue.topUp.item?.id === item.id ? queue.topUp : null;
+  const isProcessing = queue.processing.includes(item.id) || Boolean(topUp);
+  // Asking, the banner is the question (2026-12-06, the fluidity law in DECISIONS): its line clears (DockAlertLine) and the
+  // one surface grows around DockAlertQuestion; answered, it folds back onto the line and the status writes in.
+  const isAsking = Boolean(topUp?.isAsking);
   const open = () => (item.scenario ? onScenario(item) : queue.open(item.id));
-  return <div className={`${styles.press} ${pressStyles.press}`}>
-    <MagicBorder isActive={isProcessing} variant="bottom" className={styles.frame}>
-      <ClickableCard key={item.id} className={styles.root} padding={0} onClick={open} data-attention-kind={item.kind} data-attention-item={item.id}
-        label={`${item.title}${item.action ? `, ${item.action}` : ''}${isProcessing ? ', in progress' : ''}`}>
-        <span className={styles.mark}><Icon icon={ATTENTION_ICON[item.kind]} size="sm" /></span>
-        <Text type="supporting" className={styles.title}>{item.title}</Text>
-        {item.action && <span className={styles.action}>{item.action}</span>}
-      </ClickableCard>
-    </MagicBorder>
-  </div>;
+  // The top-up's banner is the active component (2026-12-06); once the transfer is done it turns to dust (same day, direct
+  // request: "the banner dissolves particle") before the next item comes forward.
+  return <>
+    {item.scenario && <DockAlertScrim isOpen={isAsking} onClose={queue.topUp.cancel} />}
+    <div key={item.id} ref={topUp ? topUp.bannerRef : null} className={isAsking ? styles.press : `${styles.press} ${pressStyles.press}`}
+      data-alert-next={item.id === firstId ? undefined : ''} data-alert-asking={isAsking ? '' : undefined}>
+      <ParticleDissolve dissolved={topUp?.phase === 'leaving'} settings={config.attention.dissolve} onDone={queue.topUp.left}>
+      <MagicBorder isActive={isProcessing && !isAsking} variant="bottom" className={styles.frame}>
+        <div className={styles.surface}>
+          <div className={styles.line} inert={isAsking} data-busy={topUp ? '' : undefined}>
+            <DockAlertLine item={item} topUp={topUp} isProcessing={isProcessing} onOpen={open} />
+          </div>
+          {item.scenario && <DockAlertQuestion item={item} isOpen={isAsking} onConfirm={queue.topUp.choose} onCancel={queue.topUp.cancel} />}
+        </div>
+      </MagicBorder>
+      </ParticleDissolve>
+    </div>
+  </>;
 }

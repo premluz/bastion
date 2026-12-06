@@ -2,3 +2,10 @@
 .rail { list-style: none; display: flex; flex-direction: column; gap: var(--space-12); margin: var(--space-8) 0 var(--space-8) var(--space-8); padding: 0 0 0 var(--space-16); border-left: var(--shell-edge-width) solid var(--edge); }
 .row { display: flex; align-items: baseline; gap: var(--space-8); }
 .row > :first-child { flex-shrink: 0; }
+
+/* The trigger starts on the text guide: it pulls out by its own side padding, so the icon lines up with the reply's text
+   and the hover fill reaches past it (2026-11-29, direct feedback). */
+:global(.astryx-collapsible) > button:has(.trigger) {
+  width: calc(100% + 2 * var(--collapsible-trigger-inset));
+  margin-inline: calc(-1 * var(--collapsible-trigger-inset));
+}

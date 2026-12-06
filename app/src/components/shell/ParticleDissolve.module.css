@@ -1,0 +1,39 @@
+/* ParticleDissolve (2026-12-06, direct request, after Premlab's particle-dissolve): a front sweeps across the element from
+   the left, the element vanishing behind it through a soft band while dust lifts away. The front is this registered
+   property, animated here; the dust's driver reads it each frame, so mask and dust stay in step. */
+@property --dust-front { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+.root {
+  position: relative;
+  display: grid;
+  border-radius: inherit;
+  /* The fading band behind the front, in percent of the element's width (a number, read by the driver too). */
+  --dust-soft: 14;
+  /* How far past the element the dust may travel. */
+  --dust-room: var(--space-64);
+  --dust-duration: calc(var(--duration-480) + var(--duration-320));
+}
+.content { display: grid; min-width: 0; border-radius: inherit; }
+.root[data-phase='dissolving'] .content {
+  --dust-edge: calc(var(--dust-front) * (100% + var(--dust-soft) * 1%));
+  mask-image: linear-gradient(to right, transparent calc(var(--dust-edge) - var(--dust-soft) * 1%), black var(--dust-edge));
+  animation: dust-sweep var(--dust-duration) var(--ease-swell) forwards;
+}
+.root[data-phase='gone'] .content { visibility: hidden; }
+@keyframes dust-sweep { from { --dust-front: 0; } to { --dust-front: 1; } }
+
+/* The dust's colours, resolved by the browser and read once per sweep: two in the primary ink, one in the secondary, one
+   in the accent (the money has moved). Canvas fills cannot read var(). */
+.canvas {
+  position: absolute;
+  inset: calc(var(--dust-room) * -1);
+  width: calc(100% + var(--dust-room) * 2);
+  height: calc(100% + var(--dust-room) * 2);
+  pointer-events: none;
+  color: var(--ink-primary);
+  outline-color: var(--ink-secondary);
+  text-decoration-color: var(--accent-signal);
+}
+@media (prefers-reduced-motion: reduce) {
+  .root[data-phase='dissolving'] .content { animation: none; mask-image: none; }
+}

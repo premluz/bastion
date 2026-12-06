@@ -12,4 +12,5 @@ function MoneyPageHarness({ initialTab = 'money' as WalletTab }) {
 }
 
 export const Default: Story = { render: () => <MoneyPageHarness /> };
+export const SavingTab: Story = { render: () => <MoneyPageHarness initialTab="saving" /> };
 export const CryptoTab: Story = { render: () => <MoneyPageHarness initialTab="crypto" /> };

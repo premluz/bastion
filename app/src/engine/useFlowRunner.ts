@@ -51,7 +51,9 @@ export function useFlowRunner<R, S, A>(requests: readonly { id: number; request?
   }, [flows, kind, run]);
   const dispatch = (id: number, action: A) => setFlows((current) => {
     const state = current[id];
-    return state === undefined ? current : { ...current, [id]: kind.apply(state, action, Date.now()) };
+    if (state === undefined) return current;
+    const next = kind.apply(state, action, Date.now());
+    return next === state ? current : { ...current, [id]: next };
   });
   return { flows, dispatch };
 }

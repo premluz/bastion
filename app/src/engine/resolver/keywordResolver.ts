@@ -1,5 +1,5 @@
 import type { IntentResolver, SceneMount } from "./types";
-import { SceneSchema } from "../../contracts/scene";
+import { SceneSchema, type HydratedScene } from "../../contracts/scene";
 import { hydrateScene, loadUniverse } from "../../contracts/hydrate";
 import manifestJson from "../../../scenes/manifest.json";
 
@@ -34,12 +34,18 @@ function tokenize(text: string): string[] {
     .filter(Boolean);
 }
 
-function overlapScore(queryTokens: string[], intentTokens: string[]): number {
-  if (queryTokens.length === 0) return 0;
-  const intentSet = new Set(intentTokens);
-  const shared = queryTokens.filter((token) => intentSet.has(token)).length;
-  return shared / queryTokens.length;
+// score: how much of the query the intent holds. coverage: how much of the intent the query holds — only a
+// tie-break, so a short query that sits whole inside several intents goes to the one it says most of, not to
+// whichever scene the manifest lists first.
+interface Match { score: number; coverage: number }
+
+function overlap(queryTokens: string[], intentTokens: ReadonlySet<string>): Match {
+  if (queryTokens.length === 0 || intentTokens.size === 0) return { score: 0, coverage: 0 };
+  const shared = queryTokens.filter((token) => intentTokens.has(token)).length;
+  return { score: shared / queryTokens.length, coverage: new Set(queryTokens.filter((token) => intentTokens.has(token))).size / intentTokens.size };
 }
+
+const beats = (a: Match, b: Match) => a.score > b.score || (a.score === b.score && a.coverage > b.coverage);
 
 // At least half the query's tokens must land in a single intent phrase to
 // count as a match — loose enough for natural phrasing, tight enough that
@@ -48,27 +54,38 @@ const MATCH_THRESHOLD = 0.5;
 
 export function createKeywordResolver(): IntentResolver {
   const universe = loadUniverse();
-  const entries = (manifestJson as { scenes: ManifestEntry[] }).scenes;
+  // Tokenised once, not on every query.
+  const entries = (manifestJson as { scenes: ManifestEntry[] }).scenes.map((entry) => ({
+    entry,
+    intents: entry.intents.map((intent) => new Set(tokenize(intent))),
+  }));
+  // Scenes are static files: each is parsed and hydrated the first time it resolves, and reused after.
+  const hydrated = new Map<string, HydratedScene>();
 
   return {
     async resolve(query: string) {
       const queryTokens = tokenize(query);
-      let best: { entry: ManifestEntry; score: number } | undefined;
+      let best: { entry: ManifestEntry; match: Match } | undefined;
 
-      for (const entry of entries) {
-        const score = Math.max(...entry.intents.map((intent) => overlapScore(queryTokens, tokenize(intent))));
-        if (!best || score > best.score) {
-          best = { entry, score };
+      for (const { entry, intents } of entries) {
+        for (const intent of intents) {
+          const match = overlap(queryTokens, intent);
+          if (!best || beats(match, best.match)) best = { entry, match };
         }
       }
 
-      if (!best || best.score < MATCH_THRESHOLD) {
+      if (!best || best.match.score < MATCH_THRESHOLD) {
         return null;
       }
 
-      const raw = sceneRawByFile.get(best.entry.file);
-      const scene = SceneSchema.parse(raw);
-      return { scene: hydrateScene(scene, universe), mount: best.entry.mount ?? "artifact" };
+      let scene = hydrated.get(best.entry.id);
+      if (!scene) {
+        const raw = sceneRawByFile.get(best.entry.file);
+        if (raw === undefined) throw new Error(`Manifest entry "${best.entry.id}" names ${best.entry.file}, which is not in scenes/.`);
+        scene = hydrateScene(SceneSchema.parse(raw), universe);
+        hydrated.set(best.entry.id, scene);
+      }
+      return { scene, mount: best.entry.mount ?? "artifact" };
     },
   };
 }

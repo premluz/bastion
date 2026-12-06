@@ -16,6 +16,9 @@ export interface StreamingTextProps {
   edge?: number;
   /** Colour the edge with --streaming-text-tint; off, the edge only fades from the ink. */
   tinted?: boolean;
+  /** 'out' plays the stream backwards (2026-12-06, direct request: "reverse streaming"): the text clears from its end
+   *  behind the same feathered edge, and stays cleared. */
+  direction?: 'in' | 'out';
   /** Called once per text, when the last glyph has settled (at once under reduced motion). */
   onComplete?: () => void;
   className?: string;
@@ -27,14 +30,15 @@ const DEFAULT_EDGE = 8;
 // Text that streams in behind a feathered edge (2026-11-09, direct request: the composer's soft stream everywhere, the
 // "Pay Priya" header's rough mask replaced by it), ported from premlab's StreamingText without its scramble, caret and
 // mono options. Still one plain text node when it has settled.
-export function StreamingText({ text, unit = 'character', speed = DEFAULT_SPEED, catchUp = true, edge = DEFAULT_EDGE, tinted = false, onComplete, className }: StreamingTextProps) {
+export function StreamingText({ text, unit = 'character', speed = DEFAULT_SPEED, catchUp = true, edge = DEFAULT_EDGE, tinted = false, direction = 'in', onComplete, className }: StreamingTextProps) {
   const units = useMemo(() => tokenize(text, unit), [text, unit]);
   const reduced = prefersReducedMotion();
   const total = units.length + edge;
-  const shown = useStreamingText(`${unit}:${text}`, total, { rate: speed, catchUp, reduced, onComplete });
+  const progress = useStreamingText(`${direction}:${unit}:${text}`, total, { rate: speed, catchUp, reduced, onComplete });
+  const shown = direction === 'out' ? total - progress : progress;
   const rootClass = className ? `${styles.root} ${className}` : styles.root;
-  if (reduced || shown >= total) return <span data-phase="done" className={rootClass}>{text}</span>;
-  const segments = split(units, shown, edge);
+  if (direction === 'in' && (reduced || shown >= total)) return <span data-phase="done" className={rootClass}>{text}</span>;
+  const segments = split(units, direction === 'out' && reduced ? 0 : shown, edge);
   return (
     <span data-phase="streaming" aria-busy="true" className={rootClass}>
       <span className={styles.assistive}>{text}</span>

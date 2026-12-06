@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TranscriptMessage } from './transcriptMessage';
 import type { ChatComposerInputHandle } from '@astryxdesign/core/Chat';
 import type { TabDestination } from './TabBar';
+import type { WalletTab } from './MoneyPage';
 import { parseBuyEthAmount } from '../../engine/buyEthScenes';
 import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
 import { playTrail } from '../../engine/trailPlayer';
@@ -28,6 +29,9 @@ export interface MobileFrameProps {
   orbVariant?: 'plasma' | 'monolith';
   /** The attention home's body under the cards: the assistant's insights, or the recent transactions (with the alert banner shown and no promotion). */
   homeContent?: 'insights' | 'recent';
+  /** The monolith home's top: the total and two account tiles, or 'slides' — one card at a time with Insights and Market pulse (2026-12-05);
+   *  'pages': those slides at the full pane width with dots, no peek (2026-12-06). */
+  homeLayout?: 'cards' | 'slides' | 'pages';
   /** The monolith dock's menus: a glass pane (default) or a stack of round buttons with labels (2026-11-07). */
   menuVariant?: 'panel' | 'stack';
   /** The monolith dock's way around (2026-11-14): the menu button, or 'tabs' — Home and Explore on a pill, the alert floating above the dock, the texture at the top. */
@@ -62,7 +66,7 @@ export function useMobileFrame({ initialMode = 'idle', initialMessages = [], ini
   // "Money" BalanceCategoryCard, which also presets the Money/Crypto tab
   // to Money specifically. walletTab lives here rather than as local
   // state inside MoneyPage so Home's shortcut can drive it from outside.
-  const [walletTab, setWalletTab] = useState<'money' | 'crypto'>('money');
+  const [walletTab, setWalletTab] = useState<WalletTab>('money');
   // The home's Activity heading opens Money scrolled to its Activity section; every other way in opens at the top.
   const [isActivityFocused, setIsActivityFocused] = useState(false);
   // Card Details screen (2026-09-16): lifted to the shell, not local state
@@ -162,7 +166,7 @@ export function useMobileFrame({ initialMode = 'idle', initialMessages = [], ini
           ? { ...message, scene: resolved.scene, trail: resolved.scene.thinking, trailElapsedMs }
           : message)));
       });
-    });
+    }).catch((error: unknown) => console.error(`Resolving “${trimmed}” failed; its message stays unanswered.`, error));
   };
   const say = (text: string, agendaOffer?: AgendaItemId) => {
     const id = nextId.current++;
@@ -189,8 +193,9 @@ export function useMobileFrame({ initialMode = 'idle', initialMessages = [], ini
   // Money currently only opens from Home or the nav's own Wallet icon.
   const openMoney = () => { setActiveTab('assets'); setWalletTab('money'); setIsActivityFocused(false); setMode('idle'); };
   const openMoneyActivity = () => { setActiveTab('assets'); setWalletTab('money'); setIsActivityFocused(true); setMode('idle'); };
+  const openSaving = () => { setActiveTab('assets'); setWalletTab('saving'); setIsActivityFocused(false); setMode('idle'); };
   const openInvestments = () => { setActiveTab('assets'); setWalletTab('crypto'); setIsActivityFocused(false); setMode('idle'); };
   return { mode, setMode, activeTab, value, setValue, messages, liveTrailMessageId, inputRef, submit, recognizesVoiceScenario,
     say, decline, selectTab, openConversation, closeConversation, toggleComposer, assistantRef, closeComposer, conversationRef, submitAlert,
-    walletTab, setWalletTab, openMoney, openMoneyActivity, isActivityFocused, openInvestments, selectedCard, openCard, closeCard, isCardClosing, requestCloseCard };
+    walletTab, setWalletTab, openMoney, openMoneyActivity, isActivityFocused, openSaving, openInvestments, selectedCard, openCard, closeCard, isCardClosing, requestCloseCard };
 }

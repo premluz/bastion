@@ -1,0 +1,3 @@
+/* Out to the screen's edge from the answer's text guide. row-gap is not layout here (one child): it is the label room the
+   chart reads back in px (useGeometry), so that space stays a token. */
+.edge { margin-inline: calc(-1 * var(--page-inset)); row-gap: var(--space-16); display: grid; }

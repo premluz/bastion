@@ -60,6 +60,9 @@
   align-items: baseline;
 }
 
+/* A step's time never breaks ("0.7" over "s", 2026-12-01, direct feedback): it keeps its width, the label wraps instead. */
+.duration { flex-shrink: 0; white-space: nowrap; }
+
 .sourceChips {
   display: flex;
   gap: var(--space-4);

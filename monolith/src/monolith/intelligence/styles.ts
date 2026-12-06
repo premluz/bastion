@@ -49,13 +49,15 @@ const QUIET = { motes: 0, impulseWindow: 0, impulseChance: 0, veil: 0, contrast:
  * States differ by behaviour, not only brightness, so they stay distinct at navigation size:
  * dormant is a still, low ember; attention is that ember with a brief, slow beacon; awakening is full, even light
  * that breathes; thinking sends points along the seams; responding sends fronts out from the core.
+ * The three active states also carry a veil: plasma-shaped light that drifts over the skin near the cuts, so the lit
+ * walls move and change shape instead of standing as even bands beside each seam.
  */
 export const MODES: Record<IntelligenceMode, ModeCharacter> = {
   dormant: { ...QUIET, ...STEADY, base: 0.24, tempo: 0.25, exterior: 0.5, level: 1 },
   attention: { ...QUIET, ...STEADY, base: 0.24, tempo: 0.25, exterior: 0.5, level: 1.25, swell: 0.7, swellFocus: 8, swellSeconds: 5 },
-  awakening: { ...QUIET, ...STEADY, base: 0.38, tempo: 1.1, exterior: 1.2, level: 1.8, swell: 0.4 },
-  thinking: { ...QUIET, ...STEADY, base: 0.4, tempo: 2.6, exterior: 1, level: 1.5 },
-  responding: { ...QUIET, ...STEADY, base: 0.4, tempo: 1.1, exterior: 1, level: 1.7, ripple: 2.2 },
+  awakening: { ...QUIET, ...STEADY, base: 0.38, tempo: 1.1, exterior: 1.2, level: 1.8, swell: 0.4, veil: 0.5, contrast: 0.5 },
+  thinking: { ...QUIET, ...STEADY, base: 0.4, tempo: 2.6, exterior: 1, level: 1.5, veil: 1.2, contrast: 0.75 },
+  responding: { ...QUIET, ...STEADY, base: 0.4, tempo: 1.1, exterior: 1, level: 1.7, ripple: 2.2, veil: 0.8, contrast: 0.6 },
 };
 
 export interface StyleCharacter {

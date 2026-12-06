@@ -6,6 +6,9 @@
 
 /* Registered as a time so the calc below resolves to one value the renderer can read (cssDuration.ts). */
 @property --chat-sweep-duration { syntax: '<time>'; inherits: true; initial-value: 0s; }
+/* Where the front is, in screen heights from the bottom; far below until a sweep's first frame. Set each frame on the few
+   layers cut by it and not inherited, so a frame restyles those layers alone, never the page under them. */
+@property --chat-sweep-centre { syntax: '<number>'; inherits: false; initial-value: -2; }
 
 :root {
   /* Its own pace, no longer the recede's even stride (2026-11-06, direct feedback: "feels linear"; animate skill: never
@@ -38,7 +41,19 @@
   /* What is left of the strength by the end of the travel: it starts strong and dissolves as it goes (0 gone, 1 none). */
   --chat-sweep-end-strength: 0;
   /* Drifting clouds across the wash (0 a plain band, 1 patchy): the reference's diffuse blobs. */
-  --chat-sweep-blob: .6;
+  /* .8 with the plasma (2026-12-03): its masses need the depth to read as shapes of light, not a tinted band. */
+  --chat-sweep-blob: .8;
+  /* Plasma (2026-12-03, direct request: "plasma like", "similar to plasma on cube"): 0 keeps the sine clouds, 1 replaces
+     them with one warped field whose masses drift and merge, burn toward the leading colours and lick ahead of the rim. */
+  --chat-sweep-plasma: 1;
+  /* More light around (same request, with Premlab's WashSweep edge glow for reference): behind the front a border of
+     light on the screen's edges, this strong (0 none) and at most this wide (screen widths), which stays this long after
+     the front has gone and then leaves the way it went. */
+  --chat-sweep-edge: .6;
+  --chat-sweep-edge-width: .09;
+  --chat-sweep-linger: var(--duration-480);
+  /* More saturated, and partly added to the screen as light rather than laid over it as paint (0 paint only). */
+  --chat-sweep-vivid: .5;
   /* The white glow along the leading edge (0 none, 1 full), and the waves along it (screen heights). */
   --chat-sweep-rim: .08;
   --chat-sweep-wave: .006;
@@ -54,13 +69,14 @@
      the accent's orange through magenta to a dark page's blue-grey. */
   /* The leading edge is the page colour itself (2026-11-09, direct feedback), so the band comes out of the background; the
      accent builds in the middle. */
-  --chat-sweep-color-1: color-mix(in oklab, var(--accent-signal) 6%, var(--surface-0));
-  --chat-sweep-color-2: color-mix(in oklab, var(--accent-signal) 45%, var(--surface-0));
-  /* Only blues (2026-11-10, direct feedback: the yellow and violet out, then the near-white too, "other scales of the accent
-     blue"): the accent stepped toward the theme's own light blue, so the band is one hue at several depths. */
-  --chat-sweep-color-3: color-mix(in oklab, var(--prism-blue) 75%, var(--accent-signal));
-  --chat-sweep-color-4: color-mix(in oklab, var(--prism-blue) 35%, var(--accent-signal));
-  --chat-sweep-color-5: color-mix(in oklab, var(--accent-signal) 70%, var(--surface-0));
+  /* The accent alone, as fire (2026-12-03, direct feedback: "more branded (orange)"; the prism blue of 2026-11-10 out): hot
+     and pale at the leading edge, the accent itself behind it, then cooling into the page colour down the wake. The plasma
+     pulls its dense masses back toward the hot end, so the wake glows in patches as the cube does. */
+  --chat-sweep-color-1: color-mix(in oklab, var(--accent-signal) 65%, var(--ink-primary));
+  --chat-sweep-color-2: var(--accent-signal);
+  --chat-sweep-color-3: color-mix(in oklab, var(--accent-signal) 80%, var(--surface-0));
+  --chat-sweep-color-4: color-mix(in oklab, var(--accent-signal) 55%, var(--surface-0));
+  --chat-sweep-color-5: color-mix(in oklab, var(--accent-signal) 30%, var(--surface-0));
   /* How much the hue drifts across the dome, so one side of the rim sits deeper in the palette than the other. */
   --chat-sweep-hue-spread: .5;
   /* What is still ahead of the wave: blurred by this much, dimmed toward the page colour by this fraction (the phone
@@ -70,6 +86,9 @@
   --chat-sweep-blur: 0px;
   --chat-sweep-dim: 0;
   --chat-sweep-veil-soft: 12%;
+  /* The front as a mask: how much of the dome, just behind its edge, the leaving page and the arriving landing cross over
+     in. Under the rim's light, so the hand-over is never seen as a line. */
+  --chat-sweep-reveal-soft: 16%;
   /* Above everything in the phone, the dock's contextual way back (11) included: the band crosses the whole screen. */
   --chat-sweep-layer: calc(var(--dock-context-layer) + 1);
 }
@@ -79,3 +98,41 @@
 ::view-transition-group(chat-sweep) { z-index: var(--chat-sweep-layer); animation: none; }
 ::view-transition-new(chat-sweep) { animation: none; }
 ::view-transition-old(chat-sweep) { display: none; }
+
+/* The front is a mask (2026-12-03, direct feedback: the wave faded the page out and the new content came too late, "almost
+   as it's a kind of like a mask"). While a sweep's canvas is mounted, the page that leaves ("ahead") is cut to where the
+   front has not been, and the landing that arrives ("behind") to where it has: each stays itself right up to the rim.
+   The page keeps its own edge fade (--shell-page-mask) inside the cut. Without a sweep (reduced motion, the switch in
+   config.ts) none of this matches and both keep their timed stagger. */
+/* The dome's cap at the front's centre: inside it (and below its centre) the front has been. Declared on the masked
+   layers themselves, where the centre is set; on the root it would be worked out once, from a centre that never moves. */
+:root:has([data-chat-sweep]) [data-chat-sweep-side] {
+  --chat-sweep-cap: ellipse calc(var(--chat-sweep-dome-x) * 100%) calc(var(--chat-sweep-dome-y) * 100%) at 50% calc((1 - var(--chat-sweep-centre)) * 100%);
+}
+:root:has([data-chat-sweep]) [data-chat-sweep-side='ahead'] {
+  mask-image:
+    radial-gradient(var(--chat-sweep-cap), transparent calc(100% - var(--chat-sweep-reveal-soft)), black 100%),
+    linear-gradient(to top, transparent calc(var(--chat-sweep-centre) * 100%), black calc(var(--chat-sweep-centre) * 100%)),
+    var(--shell-page-mask, linear-gradient(black, black));
+  mask-composite: intersect;
+  /* Its contents wait for the front instead of leaving on the clock: they hold for the sweep, then are gone at once,
+     by then wholly behind the front (page-recede.css, AgentHomePage.module.css). */
+  --agent-recede-hold: var(--chat-sweep-duration);
+  --agent-recede-duration: 0s;
+  --agent-recede-stagger: 0s;
+}
+/* The home's picture leaves on its own clock (CalmHomePage.module.css): it waits for the front as well. */
+:root:has([data-chat-sweep]) [data-chat-sweep-side='ahead'] [data-texture][data-receding]::before {
+  transition-duration: 0s;
+  transition-delay: var(--chat-sweep-duration);
+}
+:root:has([data-chat-sweep]) [data-chat-sweep-side='behind'] {
+  mask-image:
+    radial-gradient(var(--chat-sweep-cap), black calc(100% - var(--chat-sweep-reveal-soft)), transparent 100%),
+    linear-gradient(to top, black calc(var(--chat-sweep-centre) * 100%), transparent calc(var(--chat-sweep-centre) * 100%));
+  mask-composite: add;
+  /* All of it is there from the first frame; the front, not a delay, decides when each row is seen. */
+  --glow-landing-text-delay: 0s;
+  --glow-landing-list-delay: 0s;
+  --glow-landing-list-stagger: 0s;
+}

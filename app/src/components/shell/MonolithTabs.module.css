@@ -21,6 +21,10 @@
   padding: 0;
   border-radius: var(--nav-button-radius);
   background: none;
+  /* Bare marks inside the one pill (2026-12-05, direct feedback): no ring or shadow of their own (the themes give ghost
+     buttons inset highlight and shade lines). */
+  border: 0;
+  box-shadow: none;
   color: var(--icon-ink-quiet);
   transition: scale var(--press-release-duration) var(--press-release-ease), color var(--pill-duration) var(--pill-ease);
 }

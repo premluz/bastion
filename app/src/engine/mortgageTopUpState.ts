@@ -23,7 +23,7 @@ export type TopUpAction = { type: 'source'; value: TopUpSource; advance?: boolea
   | { type: 'continue' | 'accept' | 'edit' | 'save' | 'cancel' }
   | { type: 'change'; field: 'amount' | 'purpose'; value: string };
 
-const isSource = (value: string): value is TopUpSource => value in TOP_UP_DEMO.sources;
+export const isSource = (value: string): value is TopUpSource => value in TOP_UP_DEMO.sources;
 const dollars = (cents: number) => (cents / 100).toFixed(2);
 
 // Speech engines write "top-up", "top up", "topup" and mishear "up" as "of",

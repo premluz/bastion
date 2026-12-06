@@ -95,6 +95,13 @@ export function matchActions(query: string, assets: { tradable: AssetDetail[]; h
   return found.slice(0, MAX_RESULTS);
 }
 
+/** The journey an action hands over to when it has one of its own (Add money, Receive, Swap); null when Actions runs it. */
+export function ownJourney(target: ActionTarget): { flow: 'add-cash' | 'receive' | 'trade'; assetId?: string } | null {
+  if (target.kind === 'flow') return { flow: target.flow };
+  if (target.kind === 'swap') return { flow: 'trade', assetId: target.asset.id };
+  return null;
+}
+
 export function filterByCategory(actions: readonly WalletAction[], filter: ActionFilter): WalletAction[] {
   return actions.filter((action) => filter === 'all' || action.category === filter);
 }

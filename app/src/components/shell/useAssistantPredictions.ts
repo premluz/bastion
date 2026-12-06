@@ -1,0 +1,32 @@
+import { useMemo } from 'react';
+import { ownJourney } from '../../engine/actions';
+import { classifyInput, type IntentResult } from '../../engine/assistantIntent';
+import { useAssetDetailStore } from '../../engine/stores/assetDetailStore';
+import { useFlowStore } from '../../engine/stores/flowStore';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
+import { heldAssets, tradableAssets } from '../../engine/walletAssets';
+import type { useMobileFrame } from './useMobileFrame';
+import { dismissKeyboard } from './useSimulatedKeyboard';
+
+type Composer = Pick<ReturnType<typeof useMobileFrame>, 'value' | 'setValue' | 'submit'>;
+
+/** What the assistant's field offers for the words in it, and what choosing a row does: View opens the asset's page, an
+ *  action opens its journey (which ends on its own confirmation), and the last row sends the words to the assistant. */
+export function useAssistantPredictions({ value, setValue, submit }: Composer) {
+  const ledger = useLedgerStore((state) => state.ledger);
+  const assets = useMemo(() => ({ tradable: tradableAssets(), held: heldAssets() }), [ledger]);
+  const { intent, results } = useMemo(() => classifyInput(value, assets), [value, assets]);
+  const openAsset = useAssetDetailStore((state) => state.open);
+  const openFlow = useFlowStore((state) => state.open);
+  function choose(result: IntentResult) {
+    dismissKeyboard();
+    if (result.kind === 'ask') { submit(value); return; }
+    setValue('');
+    if (result.kind === 'view') { openAsset(result.assetId); return; }
+    if (result.kind === 'send-asset') { openFlow('send', { assetId: result.assetId }); return; }
+    const journey = ownJourney(result.action.target);
+    if (journey) openFlow(journey.flow, journey.assetId ? { assetId: journey.assetId, side: 'pay' } : {});
+    else openFlow('actions', { action: result.action });
+  }
+  return { intent, results, choose };
+}

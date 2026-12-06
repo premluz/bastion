@@ -55,9 +55,8 @@
   gap: var(--shell-gap);
   padding: 0 var(--page-inset) var(--shell-inset);
 }
-/* The way back is at the bottom, in the dock (2026-10-30): the header keeps only Add card, on the right, and the page
+/* The way back is at the bottom, in the dock (2026-10-30): the header is empty, and the page
    ends clear of the dock so its last rows can be scrolled above the back button. */
-.root[data-back-in-dock] .header { justify-content: flex-end; }
 .root[data-back-in-dock] .body {
   padding-bottom: calc(var(--dock-context-button-size) + var(--pill-inset) * 2 + var(--shell-safe-area-bottom));
 }
@@ -69,33 +68,17 @@
    escape hatch AssetsHomeHeader's own --glow-color/--glow-strength
    already uses, just via direct style writes here instead of a custom
    property (no static CSS rule could express these). */
-/* The card is the page's pane: it stands on the outer guide, as panes do everywhere (shell.css --page-pane-outset). */
-.cardStage {
+/* The deck is the page's pane: it stands on the outer guide, as panes do everywhere (shell.css --page-pane-outset).
+   It grows from Money's card fan (CardDetailPage.tsx), scaled about its top-left corner. */
+.deckStage {
   margin-inline: var(--page-pane-outset);
-  /* VirtualCardPlaceholder's own .root is height:100% of whatever box
-     hosts it (by design — CardDeck provides the height itself elsewhere)
-     — same real ID-1 card ratio CardDeck.module.css's own .card uses, so
-     this stage gives it one too, otherwise the card art collapses to
-     zero height (caught live via screenshot: an empty gap where the card
-     should be). */
-  aspect-ratio: 1.586 / 1;
+  transform-origin: 0 0;
 }
 
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-8);
-}
-
-.dot {
-  width: var(--space-8);
-  height: var(--space-8);
-  border-radius: var(--radius-full);
-  background: var(--edge);
-}
-
-.dot[data-active='true'] {
-  background: var(--ink-primary);
+.caption {
+  display: grid;
+  row-gap: var(--shell-label-gap);
+  justify-items: center;
 }
 
 .balanceBlock {

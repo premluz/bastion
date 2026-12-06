@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ATTENTION_ITEMS, type AgentTask, type AttentionItem } from '../../engine/attentionQueue';
 import { config } from '../../config';
+import { useAlertTopUp, type AlertTopUp } from './useAlertTopUp';
 
 /** The end of the queue: "You're caught up" holds, then sinks away, then the section is gone. */
 export type CaughtUpPhase = 'none' | 'showing' | 'leaving' | 'gone';
@@ -21,6 +22,8 @@ export interface AttentionQueue {
   finishCaughtUp: () => void;
   /** Resolved elsewhere (its scenario, in the assistant): the item leaves the queue. Idempotent. */
   resolve: (id: string) => void;
+  /** The mortgage banner's top-up, resolved in place (2026-12-06); done, its item leaves the queue. */
+  topUp: AlertTopUp;
 }
 
 // The attention home's state (2026-10-23): resolving an item adds it to the assistant's work,
@@ -60,7 +63,8 @@ export function useAttentionQueue(): AttentionQueue {
     return () => window.clearTimeout(timer);
   }, [isEmpty]);
   const open = useCallback((id: string) => { if (!processing.includes(id)) setOpenId(id); }, [processing]);
+  const resolve = useCallback((id: string) => setItems((current) => (current.some((item) => item.id === id) ? current.filter((item) => item.id !== id) : current)), []);
+  const topUp = useAlertTopUp(resolve);
   return { items, processing, openItem, tasks, caughtUp, open, close: useCallback(() => setOpenId(null), []), confirm,
-    finishCaughtUp: useCallback(() => setCaughtUp('gone'), []),
-    resolve: useCallback((id: string) => setItems((current) => (current.some((item) => item.id === id) ? current.filter((item) => item.id !== id) : current)), []) };
+    finishCaughtUp: useCallback(() => setCaughtUp('gone'), []), resolve, topUp };
 }

@@ -1,29 +1,43 @@
 import { useRef } from 'react';
-import { Button } from '@astryxdesign/core/Button';
+import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
+import { ChevronRightIcon } from '@heroicons/react/24/outline';
+import { config } from '../../config';
 import type { WalletCard } from './cardData';
+import pressStyles from '../../theme/press.module.css';
 import styles from './MoneyCardRow.module.css';
 
+/** How many cards the fan shows: the deck's own visible depth (CardDeck.tsx). */
+const FAN_DEPTH = 3;
+
 export interface MoneyCardRowProps {
-  card: WalletCard;
-  /** Opens the card's page from the thumbnail's place on screen. */
-  onManage: (id: string, rect: DOMRect) => void;
+  cards: readonly WalletCard[];
+  /** Opens the cards page from the fan's front card's place on screen. */
+  onManage: (rect: DOMRect) => void;
 }
 
-// One compact row for the card (2026-11-24, Money brief), in place of the stacked deck and its dots: a matte black
-// thumbnail crossed by the brand's one copper slit, the card's name, where it spends from, and Manage.
-export function MoneyCardRow({ card, onManage }: MoneyCardRowProps) {
-  const thumb = useRef<HTMLSpanElement>(null);
+// Money's way into the cards (2026-11-29, direct feedback: "manage cards rather than showing one"): the whole row is
+// the tap target, as a phone list row is, led by a small fan of the user's cards. The fan is the deck's rest pose in
+// small, in the deck's layout (config.cards.deckLayout), so the cards page can grow its deck out of it.
+export function MoneyCardRow({ cards, onManage }: MoneyCardRowProps) {
+  const front = useRef<HTMLSpanElement>(null);
   const manage = () => {
-    if (!thumb.current) throw new Error('MoneyCardRow: the card thumbnail is not mounted.');
-    onManage(card.id, thumb.current.getBoundingClientRect());
+    if (!front.current) throw new Error('MoneyCardRow: the fan has no front card.');
+    onManage(front.current.getBoundingClientRect());
   };
-  return <section className={styles.panel} aria-label="Card">
-    <span ref={thumb} className={styles.thumb} aria-hidden="true"><span className={styles.slit} /></span>
-    <span className={styles.name}>
-      <Text type="body" hasTabularNumbers>{`${card.network} •••• ${card.lastFourDigits}`}</Text>
-      <Text type="supporting" color="secondary">{`Spends from ${card.spendsFrom}`}</Text>
-    </span>
-    <Button label="Manage" variant="secondary" size="sm" className={styles.manage} onClick={manage} data-manage-cards />
+  // Rear cards first, so the front card paints last without a z-index.
+  const fanned = cards.slice(0, FAN_DEPTH).reverse();
+  return <section className={styles.panel} aria-label="Cards">
+    <button type="button" className={`${styles.row} ${pressStyles.press}`} onClick={manage}>
+      <span className={styles.fan} data-layout={config.cards.deckLayout} aria-hidden="true">
+        {fanned.map((card, index) => <span key={card.id} className={styles.thumb}
+          {...(index === fanned.length - 1 ? { ref: front } : {})}><span className={styles.slit} /></span>)}
+      </span>
+      <span className={styles.name}>
+        <Text type="body">Manage cards</Text>
+        <Text type="supporting" color="secondary">{cards.length === 1 ? '1 card' : `${cards.length} cards`}</Text>
+      </span>
+      <Icon icon={ChevronRightIcon} size="sm" color="secondary" />
+    </button>
   </section>;
 }

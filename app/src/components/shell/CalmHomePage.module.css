@@ -126,3 +126,12 @@
 
 /* The card pages' dots (PageDots), one section gap under the cards. */
 .dots { display: grid; margin-block-start: var(--space-16); }
+
+/* The slides home (HomeSlides): the carousel stands where the total and the tiles were, its slides run to the cards' edge
+   like the tiles (recent variant's --carousel-*), and it grows to the foot of the screen (2026-12-05, direct feedback: the
+   full height on a taller screen): above the dock, or above the floating alert while there is one. */
+.root:is([data-layout='slides'], [data-layout='pages']) { box-sizing: border-box; min-height: 100%; }
+.slides { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); }
+:global([data-dock='tabs']:has([data-dock-alert] > *)) .root:is([data-layout='slides'], [data-layout='pages']) {
+  padding-block-end: calc(var(--dock-alert-bottom) + var(--dock-alert-height) - var(--agent-dock-height));
+}

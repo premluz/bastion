@@ -10,6 +10,12 @@ export interface MoneyView {
   total: number;
   /** What it is made of: the current account, then each stablecoin. */
   parts: ContributingBalance[];
+  /** Spending: the current account, the cash cards and payments draw on first, in dollars. */
+  spending: number;
+  /** Saving: the stablecoins, which earn the rate (2026-12-05, Spending/Saving brief), in dollars. They and Spending add up to Money. */
+  saving: number;
+  /** Saving's balances: each stablecoin. */
+  savingParts: ContributingBalance[];
   history: HistoryEntry[];
 }
 
@@ -17,9 +23,10 @@ export interface MoneyView {
 // and the home's recent rows all subscribe here, so a confirmed payment shows on every one of them at once.
 export function useMoney(): MoneyView {
   const ledger = useLedgerStore((state) => state.ledger);
-  return useMemo(() => ({
-    total: moneyCents(ledger) / 100,
-    parts: moneyParts(ledger).map(({ id, code, cents, assetId }) => ({ id, code, amount: cents / 100, ...(assetId ? { assetId } : {}) })),
-    history: moneyHistory(ledger),
-  }), [ledger]);
+  return useMemo(() => {
+    const totalCents = moneyCents(ledger);
+    const parts = moneyParts(ledger).map(({ id, code, cents, assetId }) => ({ id, code, amount: cents / 100, ...(assetId ? { assetId } : {}) }));
+    return { total: totalCents / 100, parts, spending: ledger.cashCents / 100, saving: (totalCents - ledger.cashCents) / 100,
+      savingParts: parts.filter((part) => part.assetId !== undefined), history: moneyHistory(ledger) };
+  }, [ledger]);
 }

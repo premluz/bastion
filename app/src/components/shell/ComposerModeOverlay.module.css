@@ -2,8 +2,8 @@
   /* Matches ConversationModeOverlay's own sizing so both assistant
      screens cover the phone identically. */
   width: min(100%, var(--shell-frame-max-width));
-  height: 100dvh;
-  max-height: 100dvh;
+  height: calc(100dvh - var(--keyboard-inset));
+  max-height: calc(100dvh - var(--keyboard-inset));
   margin: auto;
   padding: 0;
   border: 0;

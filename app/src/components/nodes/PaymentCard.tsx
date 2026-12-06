@@ -5,7 +5,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { CurrencyDollarIcon, HomeIcon, WalletIcon } from '@heroicons/react/24/outline';
+import { ChevronRightIcon, CurrencyDollarIcon, HomeIcon, WalletIcon } from '@heroicons/react/24/outline';
 import { RollingText } from '../trail/RollingText';
 import { StreamingText } from '../trail/StreamingText';
 import { PaymentTransferDetails } from './PaymentTransferDetails';
@@ -32,14 +32,25 @@ function PartyDisc({ party }: { party: PaymentParty }) {
   return <Icon className={styles.accountIcon} />;
 }
 
+// data-pane-part marks what a full-screen stage and the card in the thread both show, so it can travel between the two
+// (shell PaneStage; attributes only, CLAUDE.md rule 7).
 function TransferRoute({ from, to, isSuccess, isPending, inline }: {
   from: PaymentParty; to: PaymentParty; isSuccess: boolean; isPending: boolean; inline: boolean;
 }) {
   return <div className={styles.route} data-success={isSuccess ? '' : undefined}
     data-pending={isPending ? '' : undefined} data-inline={inline ? '' : undefined} aria-hidden="true">
-    <span className={styles.party} data-side="from"><span className={styles.disc}><PartyDisc party={from} /></span></span>
-    <span className={styles.lane}>{isSuccess && <span className={styles.mark} />}</span>
-    <span className={styles.party} data-side="to"><span className={styles.disc}><PartyDisc party={to} /></span></span>
+    <span className={styles.party} data-side="from" data-pane-part="party-from"><span className={styles.disc}><PartyDisc party={from} /></span></span>
+    <span className={styles.lane} data-pane-part="lane">
+      <span className={styles.chevrons}>
+        <ChevronRightIcon className={styles.chevron} />
+        <ChevronRightIcon className={styles.chevron} />
+        <ChevronRightIcon className={styles.chevron} />
+      </span>
+      {isSuccess && <span className={styles.mark}>
+        <svg viewBox="0 0 24 24" className={styles.check}><path d="M6.5 12.5l3.5 3.5 7.5-8" pathLength={1} /></svg>
+      </span>}
+    </span>
+    <span className={styles.party} data-side="to" data-pane-part="party-to"><span className={styles.disc}><PartyDisc party={to} /></span></span>
   </div>;
 }
 
@@ -50,24 +61,27 @@ function TransferRoute({ from, to, isSuccess, isPending, inline }: {
 function InlineStateLabel({ label, pending }: { label: string; pending: boolean }) {
   return <div className={styles.inlineLabel} role="status">
     {pending
-      ? <Heading key={label} level={3} className={styles.inlineLabelText} data-pending="">{label}</Heading>
-      : <Heading key={label} level={3} className={styles.inlineLabelStream}><StreamingText text={label} tinted /></Heading>}
+      ? <Heading key={label} level={3} className={styles.inlineLabelText} data-pending="" data-pane-part="title">{label}</Heading>
+      : <Heading key={label} level={3} className={styles.inlineLabelStream} data-pane-part="title"><StreamingText text={label} tinted /></Heading>}
   </div>;
 }
 
 function Amount({ amount, page }: { amount: string; page: boolean }) {
-  return <Text type="display-1" className={`${heroBalanceStyles.heroAmount}${page ? ` ${styles.pageAmount}` : ''}`} hasTabularNumbers display="block">${amount}</Text>;
+  return <Text type="display-1" className={`${heroBalanceStyles.heroAmount}${page ? ` ${styles.pageAmount}` : ''}`} hasTabularNumbers display="block" data-pane-part="amount">${amount}</Text>;
 }
 
-// Each end's name, always (2026-11-07, direct feedback), and what the transfer does to it, centred under its disc. Once the transfer lands the caption rolls to
-// its outcome and stays (2026-10-31, direct feedback: the result is left on screen, not tidied away): "$3,475.45 →
-// $3,285.45" closes up to "$3,285.45", only the part that changed moving.
+// Each end's name, always (2026-11-07, direct feedback), and what the transfer does to it, centred under its disc. Once
+// the transfer lands the two ends have met in the check, so their names give way to one line under it, "Sent to …"
+// (2026-12-03, direct feedback; supersedes the 2026-10-31 captions rolling to their outcome and staying).
 function PartyCaptions({ from, to, isLanded }: { from: PaymentParty; to: PaymentParty; isLanded: boolean }) {
+  if (isLanded) return <div className={styles.sentTo} data-pane-part="sent-to">
+    <Text type="supporting" weight="medium">Sent to {to.name}</Text>
+  </div>;
   return <div className={styles.ends}>
-    {([['from', from], ['to', to]] as const).map(([side, party]) => <div key={side} className={styles.end} data-side={side}>
+    {([['from', from], ['to', to]] as const).map(([side, party]) => <div key={side} className={styles.end} data-side={side} data-pane-part={`end-${side}`}>
       <Text type="supporting" weight="medium">{party.name}</Text>
       {party.caption && <Text type="supporting" color="secondary" hasTabularNumbers>
-        <RollingText text={isLanded && party.outcome ? party.outcome : party.caption} />
+        <RollingText text={party.caption} />
       </Text>}
     </div>)}
   </div>;

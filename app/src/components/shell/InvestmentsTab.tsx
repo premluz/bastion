@@ -1,5 +1,4 @@
 import { useState, type MouseEvent } from 'react';
-import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { TrendChart } from '../nodes/TrendChart';
@@ -20,9 +19,7 @@ import {
 import { backfillForDisplay, densifyForDisplay } from '../../engine/assetDisplaySeries';
 import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { MoneyText } from '../trail/MoneyText';
-import { countUpStart } from '../trail/countUp';
-import { formatSignedAmount, formatUsd } from './BalanceTotal';
-import heroBalanceStyles from '../../theme/heroBalance.module.css';
+import { BalanceTotal, formatSignedAmount } from './BalanceTotal';
 import styles from './InvestmentsTab.module.css';
 
 // Renamed from "Crypto" (2026-09-16, direct feedback: "let's change it to
@@ -49,7 +46,8 @@ import styles from './InvestmentsTab.module.css';
 // this project's own no-fabrication discipline, 24H/7D render the real
 // window; 1M/1Y/MAX render an honest empty state instead of silently
 // reusing the same week under a longer label (2026-09-16 ruling).
-const DEFAULT_PERIOD: InvestmentsPeriod = '7D';
+// Today first, the same change Home's Investments card shows (2026-11-29, design review: the two disagreed).
+const DEFAULT_PERIOD: InvestmentsPeriod = '24H';
 const PERIOD_OPTIONS = INVESTMENTS_PERIODS.map((id) => ({ id }));
 
 // Chart line only, not the headline/delta (2026-09-16 follow-up, direct
@@ -93,18 +91,19 @@ const CATEGORY_CHIPS = [
 
 export function InvestmentsTab() {
   const [period, setPeriod] = useState<InvestmentsPeriod>(DEFAULT_PERIOD);
+  const [isHidden, setIsHidden] = useState(false);
   const [category, setCategory] = useState('all');
   // Follows the ledger: the engine reads it non-reactively, so a Confirm re-renders this only through the subscription.
   useLedgerStore((state) => state.ledger);
   const summary = resolveAssetsHomeSummary();
   const series = resolveInvestmentsSeries();
   const hasCoverage = investmentsPeriodHasCoverage(period);
-  // The change figure above the chart describes the line drawn below it (2026-10-12,
-  // direct feedback: "153.94 +2.91%" should match the chart's span), so both read the
-  // same backfilled series; the headline total stays the real balance.
   const chartSeries = hasCoverage ? backfillForDisplay(series, CHART_DISPLAY_SEED) : [];
   const displaySeries = densifyForDisplay(chartSeries, CHART_DISPLAY_SEED);
-  const periodDelta = resolveInvestmentsPeriodDelta(period, chartSeries);
+  // The change says what its label says (2026-11-29, design review): today is the holdings' real day change, the one Home
+  // shows; the past week is the real week. It no longer reads the backfilled line, which spans half a year.
+  const periodDelta = period === '24H' ? { changeAbs: summary.changeAbs, changePercent: summary.changePercent }
+    : resolveInvestmentsPeriodDelta(period, series);
   const isUp = (periodDelta?.changeAbs ?? 0) >= 0;
 
   function onCategoryClick(event: MouseEvent<HTMLElement>) {
@@ -119,14 +118,12 @@ export function InvestmentsTab() {
   return (
     <>
       <div className={styles.balanceBlock}>
-        {/* The headline counts up to itself as the page lands, with the shared subtle cents (2026-11-06, direct request). */}
-        <Heading level={1} type="display-1" className={heroBalanceStyles.heroBalance}>
-          <MoneyText text={formatUsd(summary.totalValue)} countFrom={formatUsd(countUpStart(summary.totalValue))} />
-        </Heading>
+        {/* Money's total with its hide-balance eye (2026-11-29, design review); it counts up as the page lands. */}
+        <BalanceTotal label="Total balance" value={summary.totalValue} isHidden={isHidden} onToggleHidden={() => setIsHidden((value) => !value)} level={1} />
         {periodDelta ? (
           <div className={styles.changeRow}>
             <Text type="supporting" hasTabularNumbers className={isUp ? styles.deltaUp : styles.deltaDown}>
-              <MoneyText text={formatSignedAmount(periodDelta.changeAbs)} />
+              <MoneyText text={isHidden ? '••••' : formatSignedAmount(periodDelta.changeAbs)} />
             </Text>
             <TrendDelta value={periodDelta.changePercent} />
             <Text type="supporting" color="secondary">{INVESTMENTS_PERIOD_LABELS[period]}</Text>

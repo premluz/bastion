@@ -9,6 +9,7 @@ import { MonolithTabs } from './MonolithTabs';
 import { useExitAnimation } from './useExitAnimation';
 import type { MonolithMenuVariant } from './MonolithMenuIcon';
 import type { TabDestination } from './TabBar';
+import type { WalletTab } from './MoneyPage';
 import agentStyles from './AgentDock.module.css';
 import pillStyles from './PillNavigation.module.css';
 import '../../theme/dock-context.css';
@@ -16,7 +17,7 @@ import styles from './MonolithNavigation.module.css';
 
 interface MonolithNavigationProps {
   activeTab: TabDestination;
-  walletTab: 'money' | 'crypto';
+  walletTab: WalletTab;
   onNavigate: (tab: TabDestination) => void;
   onMoney: () => void;
   onInvestments: () => void;
@@ -56,6 +57,9 @@ export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, 
   const scrim = useRef<HTMLButtonElement>(null);
   useExitAnimation(scrim, isClosing, finishClose);
   const isRoot = context.kind === 'root';
+  // A page that fills the + keeps it in place (dockContext.ts); every other page's way back sends it away with the cube.
+  const menuActions = context.kind === 'back' ? context.menuActions : undefined;
+  const hasPlus = isRoot || menuActions !== undefined;
   // A page's actions stay drawn while they leave (the page has already handed the dock back), so they go with the arrow.
   const [actions, setActions] = useState<ReactNode>(null);
   const contextActions = context.kind === 'back' ? context.actions : undefined;
@@ -64,13 +68,14 @@ export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, 
   const actionsRef = useRef<HTMLDivElement>(null);
   useExitAnimation(actionsRef, !contextActions && actions !== null, () => setActions(null));
   useEffect(() => {
-    if (isComposerOpen || !isRoot) { setNavOpen(false); setActionsOpen(false); setIsClosing(false); }
-  }, [isComposerOpen, isRoot]);
+    if (isComposerOpen || !hasPlus) { setNavOpen(false); setActionsOpen(false); setIsClosing(false); }
+  }, [isComposerOpen, hasPlus]);
   return <>
     {isMenuOpen && <button ref={scrim} type="button" className={styles.scrim} aria-label="Close menu backdrop" tabIndex={-1}
-      data-testid="monolith-menu-scrim" data-variant={menuVariant} data-closing={isClosing ? '' : undefined} onClick={close} />}
+      data-testid="monolith-menu-scrim" data-variant={menuVariant} data-closing={isClosing ? '' : undefined}
+      data-over-page={isRoot ? undefined : ''} onClick={close} />}
     <div className={`${agentStyles.dock} ${styles.dock}`} data-menu-open={isMenuOpen} data-composer-open={isComposerOpen}
-      data-dock-context={context.kind} data-nav-variant={navVariant}>
+      data-dock-context={context.kind} data-nav-variant={navVariant} data-keeps-plus={menuActions ? '' : undefined}>
       <div className={`${pillStyles.root} ${agentStyles.row} ${styles.row}`} data-open={actionsOpen} data-testid="monolith-navigation">
         <div className={styles.lead}>
           <span className={styles.menu} inert={!isRoot}>
@@ -89,8 +94,8 @@ export function MonolithNavigation({ activeTab, walletTab, onNavigate, onMoney, 
             data-dock-cube="" data-cube-working={working} onClick={onOpen} />
         </div>
         <div ref={actionsRef} className={styles.contextActions} inert={!contextActions}>{actions}</div>
-        <span className={styles.leaves} inert={!isRoot} data-leave-order="1">
-          <MonolithActionMenu isOpen={actionsOpen}
+        <span className={styles.leaves} inert={!hasPlus} data-leave-order="1" data-stays={menuActions ? '' : undefined}>
+          <MonolithActionMenu isOpen={actionsOpen} actions={menuActions}
             onOpenChange={(open) => (open ? openMenu('actions') : close())}
             className={`${agentStyles.plusToggle} ${styles.button}`} variant={menuVariant} isClosing={isClosing && actionsOpen} />
         </span>

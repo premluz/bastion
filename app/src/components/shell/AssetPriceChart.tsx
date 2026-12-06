@@ -14,13 +14,15 @@ import { PeriodTimeline } from './PeriodTimeline';
 import heroBalanceStyles from '../../theme/heroBalance.module.css';
 import styles from './AssetDetailPage.module.css';
 
+// Investments' range names (INVESTMENTS_PERIODS), so both charts offer one set (2026-11-29, design review); LIVE is the
+// asset's own, a live price having no portfolio counterpart.
 const PERIODS = [
   { id: 'LIVE', trend: '1H', label: 'Live', days: 0 },
-  { id: '1D', trend: '24H', label: 'Today', days: 0 },
-  { id: '1W', trend: '7D', label: 'Past week', days: 7 },
+  { id: '24H', trend: '24H', label: 'Today', days: 0 },
+  { id: '7D', trend: '7D', label: 'Past week', days: 7 },
   { id: '1M', trend: '1M', label: 'Past month', days: 30 },
   { id: '1Y', trend: '1Y', label: 'Past year', days: 365 },
-  { id: 'ALL', trend: 'YTD', label: 'All time', days: 365 },
+  { id: 'MAX', trend: 'YTD', label: 'All time', days: 365 },
 ] as const;
 type Period = (typeof PERIODS)[number];
 // The chart's height, the Investments chart's own (InvestmentsTab), so the two pages draw their lines alike.
@@ -68,7 +70,7 @@ export function AssetPriceChart({ detail }: { detail: AssetDetail }) {
       )}
       <TrendChart series={series.daily} intraday={series.intraday} intradayFine={liveSeries}
         periods={[period.trend]} activePeriod={period.trend}
-        onPeriodChange={() => {}} hidePeriodSelector bleedHeight={CHART_HEIGHT} airy hideXAxis quiet showExtremes extremesFormatter={formatUsd} />
+        onPeriodChange={() => {}} hidePeriodSelector bleedHeight={CHART_HEIGHT} airy hideXAxis quiet />
       <PeriodTimeline options={PERIODS} activeId={period.id} onSelect={setPeriod} />
     </div>
   </>;

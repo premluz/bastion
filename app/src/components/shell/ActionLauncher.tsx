@@ -8,12 +8,9 @@ import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { ACTION_CATEGORIES, filterByCategory, matchActions, type ActionFilter, type WalletAction } from '../../engine/actions';
 import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { heldAssets, tradableAssets } from '../../engine/walletAssets';
-import { AssetLogo } from '../nodes/AssetLogo';
 import { LinkChips } from '../nodes/LinkChips';
-import { ACTION_ICONS, ACTION_TONES } from './actionIcons';
-import { PersonInitials } from './HistoryLeading';
+import { ActionMark } from './ActionMark';
 import navStyles from '../../theme/navButton.module.css';
-import historyStyles from './HistoryItem.module.css';
 import pressStyles from '../../theme/press.module.css';
 import searchStyles from './SearchFlow.module.css';
 import styles from './ActionsFlow.module.css';
@@ -68,12 +65,4 @@ export function ActionLauncher({ onChoose, onClose }: { onChoose: (action: Walle
       <IconButton label="Close actions" variant="secondary" icon={<Icon icon={XMarkIcon} size="lg" />} className={navStyles.navButton} onClick={onClose} />
     </div>
   </>;
-}
-
-/** The row's circle: a person's initials, an asset's logo, or the action's icon on a tint, as the initials have. */
-function ActionMark({ action }: { action: WalletAction }) {
-  const target = action.target;
-  if (target.kind === 'pay' && target.payee.kind === 'person') return <span className={historyStyles.asset}><PersonInitials name={target.payee.name} /></span>;
-  if (action.assetId) return <AssetLogo id={action.assetId} />;
-  return <span className={`${historyStyles.asset} ${styles.mark}`} data-tone={ACTION_TONES[action.icon]}><Icon icon={ACTION_ICONS[action.icon]} size="sm" /></span>;
 }

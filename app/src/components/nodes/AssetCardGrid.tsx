@@ -56,7 +56,7 @@ export function AssetCardGrid({ data }: AssetCardGridProps) {
           key={entity.id}
           label={`Open ${entity.name}`}
           variant="default"
-          padding={4}
+          padding={6}
           className={`cardSurface1 ${pressStyles.press}`}
           data-entity-id={entity.id}
         >

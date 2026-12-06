@@ -14,7 +14,9 @@ interface LedgerState {
 }
 
 const STORAGE_KEY = 'bastion-ledger';
-const STORAGE_VERSION = 1;
+/** Raised to start every device over from the seed once (2026-12-06, Prem: repeated demo runs had drained Money to $37.37,
+ *  so the mortgage top-up was refused). */
+const STORAGE_VERSION = 2;
 const PersistedSchema = z.object({ ledger: LedgerSchema });
 
 export const useLedgerStore = create<LedgerState>()(persist((set, get) => ({
@@ -29,6 +31,8 @@ export const useLedgerStore = create<LedgerState>()(persist((set, get) => ({
   name: STORAGE_KEY,
   version: STORAGE_VERSION,
   partialize: (state) => ({ ledger: state.ledger }),
+  // An older version's ledger is not carried over: the device starts again from the seed.
+  migrate: () => ({ ledger: seedLedger(new Date()) }),
   // A saved ledger that no longer matches the schema (an older build's, or edited by hand) is reported and replaced by
   // a fresh seed, rather than letting wrong figures through.
   merge: (persisted, current) => {

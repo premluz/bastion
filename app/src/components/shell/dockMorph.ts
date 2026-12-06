@@ -1,5 +1,5 @@
 import { flushSync } from 'react-dom';
-import { prepareComposerTravel } from './dockComposer';
+import { prepareComposerReturn, prepareComposerTravel } from './dockComposer';
 import '../../theme/dock-morph.css';
 import '../../theme/dock-cube.css';
 
@@ -25,6 +25,7 @@ function startMorph(update: () => void, types: string[]): ViewTransition {
   const toOrb = types.includes('to-orb');
   if (toOrb) document.documentElement.setAttribute('data-orb-morphing', 'true');
   const arrive = types.includes('cube-to-chat') && supportsTypes ? prepareComposerTravel() : undefined;
+  const leave = types.includes('cube-to-nav') && supportsTypes ? prepareComposerReturn() : undefined;
   const run = () => { flushSync(update); arrive?.(); };
   let transition: ViewTransition;
   try {
@@ -33,7 +34,14 @@ function startMorph(update: () => void, types: string[]): ViewTransition {
       : document.startViewTransition(run);
   } catch (error) {
     if (toOrb) document.documentElement.removeAttribute('data-orb-morphing');
+    leave?.();
     throw error;
+  }
+  if (leave) {
+    void transition.finished.then(leave, (error: unknown) => {
+      leave();
+      console.error('Composer return transition failed.', error);
+    });
   }
   if (toOrb) {
     const clearMorph = () => document.documentElement.removeAttribute('data-orb-morphing');

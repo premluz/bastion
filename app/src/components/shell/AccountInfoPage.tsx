@@ -3,9 +3,13 @@ import { Item } from '@astryxdesign/core/Item';
 import { Switch } from '@astryxdesign/core/Switch';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { useShowTouchesStore } from '../../engine/stores/showTouchesStore';
+import { useSimulatedKeyboardStore } from '../../engine/stores/simulatedKeyboardStore';
 import { useTooltipsStore } from '../../engine/stores/tooltipsStore';
 import { useSafeAreaPaddingStore } from '../../engine/stores/safeAreaPaddingStore';
 import { useSubtleCentsStore } from '../../engine/stores/subtleCentsStore';
+import { useTrendColorsStore } from '../../engine/stores/trendColorsStore';
+import { useHomeDotsStore } from '../../engine/stores/homeDotsStore';
+import { useFullScreenConfirmStore } from '../../engine/stores/fullScreenConfirmStore';
 import { useAppearanceStore } from '../../engine/stores/appearanceStore';
 import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { PALETTES, PALETTE_LABELS, isPalette } from '../../engine/appearance';
@@ -28,9 +32,13 @@ export function AccountInfoPage({ screen, account, entry, update }: {
   update: (patch: Partial<PreviewAccount>) => void;
 }) {
   const showTouches = useShowTouchesStore();
+  const simulatedKeyboard = useSimulatedKeyboardStore();
   const tooltips = useTooltipsStore();
   const safeAreaPadding = useSafeAreaPaddingStore();
   const subtleCents = useSubtleCentsStore();
+  const trendColors = useTrendColorsStore();
+  const homeDots = useHomeDotsStore();
+  const fullScreenConfirm = useFullScreenConfirmStore();
   const appearance = useAppearanceStore();
   const resetLedger = useLedgerStore((state) => state.reset);
   return <div className={styles.body}>
@@ -46,10 +54,18 @@ export function AccountInfoPage({ screen, account, entry, update }: {
         value={appearance.appearance === 'dark'} onChange={(dark) => appearance.setAppearance(dark ? 'dark' : 'light')} />
       <Switch label="Subtle cents" description="Show the decimals of an amount smaller and quieter."
         value={subtleCents.enabled} onChange={subtleCents.setEnabled} />
+      <Switch label="Green and red charts" description="Draw a price chart's line and glow in green when it rose, red when it fell."
+        value={trendColors.directional} onChange={trendColors.setDirectional} />
+      <Switch label="Home carousel dots" description="Show the home slides full width with dots, instead of the next one peeking in."
+        value={homeDots.enabled} onChange={homeDots.setEnabled} />
+      <Switch label="Full-screen confirmation" description="Open a chat transfer's confirmation as its own screen, then return it to the chat."
+        value={fullScreenConfirm.enabled} onChange={fullScreenConfirm.setEnabled} />
       <Switch label="Account notifications" value={account.notifications}
         onChange={(notifications) => update({ notifications })} />
       <Switch label="Show touches" description="Draw a dot under each finger, for demos and recordings."
         value={showTouches.enabled} onChange={showTouches.setEnabled} />
+      <Switch label="Simulated keyboard" description="Show an iPhone keyboard that types into the focused field, for demos and recordings."
+        value={simulatedKeyboard.enabled} onChange={simulatedKeyboard.setEnabled} />
       <Switch label="Tooltips" description="Show helpful tips on controls and chart data."
         value={tooltips.enabled} onChange={tooltips.setEnabled} />
       <Switch label="Safe area padding" description="Keep content clear of the status bar, Dynamic Island, and home indicator."

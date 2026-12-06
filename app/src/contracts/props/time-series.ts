@@ -19,6 +19,8 @@ const StatStripEntrySchema = z.object({
   label: z.string().min(1),
   value: z.union([z.string(), z.number()]),
   detail: z.string().min(1).optional(),
+  // A change figure (2026-12-01, direct feedback): its value shows in the gain/loss colour with a direction arrow.
+  deltaPercent: z.number().optional(),
 });
 
 export const TimeSeriesPropsSchema = z.object({
@@ -40,6 +42,8 @@ export const TimeSeriesPropsSchema = z.object({
   // (unchanged, default false) — TrendChart alone opts in for its full-bleed,
   // inner-axis presentation inside its own Panel.
   bleed: z.boolean().optional(),
+  // Screen edge to screen edge inside an answer, values on the text guide (2026-12-01, direct feedback).
+  edgeToEdge: z.boolean().optional(),
   // 2026-09-01 addendum: additive, default undefined (falls back to
   // bleed's own hardcoded 320px) — overrides the bleed-mode chart height
   // for a caller that needs a shorter bleed chart than Entity Detail's

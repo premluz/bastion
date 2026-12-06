@@ -19,8 +19,11 @@
   /* How much of the theme's own glow strength the trend's haze keeps (2026-11-10, direct feedback: the green in the top
      corner softer and paler). */
   /* The home trend's line colour by direction; a theme can take the home line neutral and keep direction on the figures. */
-  --home-trend-up: var(--delta-up);
-  --home-trend-down: var(--delta-down);
+  /* Accent unless Settings asks for green and red (trend-colors.css, 2026-12-03, direct feedback). */
+  --home-trend-up: var(--trend-line-up);
+  --home-trend-down: var(--trend-line-down);
+  /* The home Spending card's "N% APY" pill: the accent, washed as --delta-up-bg washes the gain (2026-12-03). */
+  --earning-badge-bg: color-mix(in oklab, var(--accent-signal) 20%, transparent);
 }
 
 /* A default a theme may override (2026-11-24): this file loads after the theme files, so a plain :root here beat every [data-theme] value of equal weight (theme.bastion.css, theme.bastion-aura-steady.css). */

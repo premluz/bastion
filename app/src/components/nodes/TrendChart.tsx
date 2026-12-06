@@ -270,7 +270,7 @@ function directionalColor(slicedPrimary: { price: number }[]): string {
   const first = slicedPrimary[0]?.price;
   const last = slicedPrimary[slicedPrimary.length - 1]?.price;
   if (first === undefined || last === undefined) return 'var(--accent-signal)';
-  return last >= first ? 'var(--delta-up)' : 'var(--delta-down)';
+  return last >= first ? 'var(--trend-line-up)' : 'var(--trend-line-down)';
 }
 
 // activePeriod/onPeriodChange (2026-08-30, direct feedback: move the
@@ -363,7 +363,9 @@ export function TrendChart({
   const trendColor = directionalColor(slicedPrimary);
   // A gain glows in the same green as the Investments card on the home (2026-10-27, direct feedback); --delta-up is a text
   // colour, too dim to light. The line keeps trendColor.
-  const glowColor = trendColor === 'var(--delta-up)' ? 'var(--gain-glow)' : trendColor;
+  // Accent unless Settings asks for green and red (theme/trend-colors.css).
+  const glowColor = trendColor === 'var(--trend-line-up)' ? 'var(--trend-glow-up)'
+    : trendColor === 'var(--trend-line-down)' ? 'var(--trend-glow-down)' : trendColor;
   // Auto-scaled Y domain for every zoomed period, not just 1H/24H
   // (broadened 2026-08-22, direct feedback: "south bow 7d 1m 1y look
   // similar flat" — the SAME root cause as 1H/24H's original flatness:
