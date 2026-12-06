@@ -12,7 +12,7 @@ export type Palette = 'bastion' | 'aura' | 'liquid' | 'pastel' | 'cobalt';
 
 export const PALETTES: readonly Palette[] = ['bastion', 'aura', 'liquid', 'pastel', 'cobalt'];
 export const PALETTE_LABELS: Record<Palette, string> = { bastion: 'Bastion', aura: 'Aura', liquid: 'Liquid', pastel: 'Pastel', cobalt: 'Cobalt' };
-export const DEFAULT_PALETTE: Palette = 'bastion';
+export const DEFAULT_PALETTE: Palette = 'aura';
 
 const THEME_FOR: Record<Palette, Record<Appearance, string>> = {
   bastion: { dark: 'bastion', light: 'bastion-light' },
