@@ -9,5 +9,5 @@ app/vite.config.js
 app/vite.config.d.ts
 .DS_Store
 brand-studio/
-monolith/
+monolith/blender/
 references/
