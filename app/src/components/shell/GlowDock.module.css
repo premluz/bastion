@@ -22,6 +22,11 @@
      Open, the composer's measured reach (useComposerReach) replaces the sum, which only the bar look matches. */
   --glow-landing-bottom: calc(var(--glow-composer-reach, calc(var(--dock-bar-height) + var(--dock-cube-gap) + var(--dock-controls-height) + var(--dock-bottom-inset) + var(--shell-label-gap))) + var(--glow-landing-composer-gap));
 }
+.swipe[data-monolith][data-composer-open='true'] {
+  --glow-rest-opacity: var(--glow-assistant-rest-opacity);
+  --glow-full-opacity: 1;
+  --glow-open: 0;
+}
 /* How far the one orb has risen to the landing screen: with the finger, held while the
    landing is up (and handed back by a slide down to close). */
 .swipe { --glow-landing-open: 0; --glow-landing: max(calc(var(--glow-progress) * var(--glow-landing-drag)), var(--glow-landing-open)); }

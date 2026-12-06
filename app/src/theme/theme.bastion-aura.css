@@ -305,5 +305,5 @@
    homes stay as they were, so it is scoped to the tabs dock. */
 :root:is([data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady']) [data-dock='tabs'] {
   --home-halo-strength: 1;
-  --home-halo-fill: radial-gradient(120% 75% at 50% 100%, oklch(from var(--accent-signal) l c h / .12), oklch(from var(--accent-signal) l c h / .04) 45%, transparent 85%);
+  --home-halo-fill: radial-gradient(120% 75% at 50% 100%, oklch(from var(--accent-signal) l c h / .06), oklch(from var(--accent-signal) l c h / .02) 45%, transparent 85%);
 }

@@ -33,6 +33,9 @@
   --glow-rest-opacity: var(--opacity-70);
   --glow-full-opacity: 1;
   --glow-open-reveal: .35;
+  /* The assistant page's light under the navigation's cube (2026-12-06, direct feedback: no glow there): subtle at rest, a swipe or
+     voice takes it to full. */
+  --glow-assistant-rest-opacity: var(--opacity-40);
   /* How much it grows at full reveal: a little wider, noticeably taller. */
   --glow-reveal-grow: .2;
   --glow-reveal-rise: .8;
