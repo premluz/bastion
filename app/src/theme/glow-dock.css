@@ -133,9 +133,9 @@
   --dock-cube-travel-duration: var(--duration-550);
   --dock-cube-assembly-duration: var(--duration-4800);
   --dock-controls-in-delay: calc(var(--dock-cube-travel-duration) - var(--dock-item-in-duration) - var(--dock-item-stagger) * 3);
-  /* One face-to-face turn (90 degrees) on its own calm clock, longer than the travel and without its spring (2026-12-06,
-     direct feedback: half a turn on the spring read as a few fast spins); closing chat unwinds it. */
-  --dock-cube-turn: .25;
+  /* One full turn, forward like chat's own spin, on its own calm clock without the travel's spring (2026-12-06, direct
+     feedback); home again it turns on to the front pose rather than unwinding (dockCubeTurn). */
+  --dock-cube-turn: 1;
   --dock-cube-turn-duration: var(--duration-1600);
   --dock-cube-turn-ease: var(--ease-swell);
   /* While a pane stands as a whole screen (PaneStage) the cube stays in place rather than stepping down with the composer,

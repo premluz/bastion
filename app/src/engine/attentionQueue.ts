@@ -34,10 +34,10 @@ export const ATTENTION_ITEMS: AttentionItem[] = [
   { id: 'mortgage', kind: 'due', eyebrow: 'Due today', title: 'Mortgage due today: $190 short', action: 'Top up',
     detail: '$190 needed for today’s repayment.', question: 'How would you like to cover this?', task: 'Topping up mortgage account', scenario: 'mortgage-top-up',
     // The top-up's own sources (mortgageTopUpState), so the choice made in the sheet is a transfer the ledger can run (2026-12-06).
-    options: [{ value: 'money', label: 'Transfer from Money' }, { value: 'usdc', label: 'Transfer from USDC' }] },
+    options: [{ value: 'money', label: 'Transfer from Spending' }, { value: 'usdc', label: 'Transfer from USDC' }] },
   { id: 'paul', kind: 'request', eyebrow: 'Payment request', title: 'Paul requested $50 for coffee.', action: 'Pay or decline', detail: 'Sent today · via P2P',
     question: 'How would you like to respond?', task: 'Paying Paul $50',
-    options: [{ value: 'money', label: 'Pay from Money' }, { value: 'usdt', label: 'Pay from USDT' }, { value: 'decline', label: 'Decline' }] },
+    options: [{ value: 'money', label: 'Pay from Spending' }, { value: 'usdt', label: 'Pay from USDT' }, { value: 'decline', label: 'Decline' }] },
 ];
 
 // What the assistant noticed (2026-10-23, direct feedback): the attention home's Pulse,

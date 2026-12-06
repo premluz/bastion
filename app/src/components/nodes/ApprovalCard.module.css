@@ -59,3 +59,8 @@
 .actions button { border-radius: var(--approval-round); }
 .actions .continueButton { min-height: var(--space-48); padding-inline: var(--space-24); }
 .preview { width: min(100%, var(--approval-preview-width)); margin: auto; padding: var(--approval-inset); }
+/* A choice made fades its mark in, quickly, rather than stamping it (2026-12-06, direct request); the ring's own colour
+   already eases (Astryx). */
+.card :global(.astryx-radio-dot) { animation: approval-dot-in var(--motion-enter-duration) var(--motion-enter-ease) both; }
+@keyframes approval-dot-in { from { opacity: 0; scale: var(--pane-enter-scale); } }
+@media (prefers-reduced-motion: reduce) { .card :global(.astryx-radio-dot) { animation: none; } }

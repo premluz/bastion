@@ -28,6 +28,7 @@ import './theme/shell-motion.css';
 import './theme/material.liquid.css';
 import './theme/trend-colors.css';
 import './theme/input-modality.css';
+import './theme/primary-state.css';
 import { MobileFrame } from './components/shell/MobileFrame';
 import { startAppearance } from './engine/stores/appearanceStore';
 import { startTooltips } from './engine/stores/tooltipsStore';

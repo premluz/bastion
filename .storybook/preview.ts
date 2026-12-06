@@ -29,6 +29,7 @@ import '../app/src/theme/shell-deck.css';
 import '../app/src/theme/shell-motion.css';
 import '../app/src/theme/material.liquid.css';
 import '../app/src/theme/trend-colors.css';
+import '../app/src/theme/primary-state.css';
 import { startSafeAreaPadding } from '../app/src/engine/stores/safeAreaPaddingStore';
 import { startSubtleCents } from '../app/src/engine/stores/subtleCentsStore';
 

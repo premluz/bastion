@@ -16,8 +16,10 @@ export interface AlertTopUp {
   source: TopUpSource | null;
   /** What the whole banner says while the top-up runs, in place of the alert and its action; null when it is not running. */
   label: string | null;
-  /** The assistant is working: the cube turns. */
+  /** The assistant is working: the banner's border lights. */
   isWorking: boolean;
+  /** From the tap until the banner has gone: the dock's cube turns and shows it is thinking. */
+  isUnderway: boolean;
   /** The banner itself is the question (config.attention.scenarioOpens 'banner'): grown, its choices inside it. */
   isAsking: boolean;
   /** The transfer's full screen is over the home: the home keeps the figures it showed, to roll them once it is seen again. */
@@ -87,10 +89,13 @@ export function useAlertTopUp(resolve: (id: string) => void): AlertTopUp {
   const closed = useCallback(() => { if (isSent) setPhase('done'); else reset(); }, [isSent, reset]);
   const left = useCallback(() => { if (item) resolve(item.id); reset(); }, [item, resolve, reset]);
   const isWorking = phase === 'resolving' || phase === 'preparing';
-  // While the banner works the dock's cube turns, and turns back to its front once the work is done (dockCubeTurn).
-  useEffect(() => setDockCubeWorking(isWorking), [isWorking]);
+  // The dock's cube turns from the tap until the banner has gone, through the question, the transfer's screen and the
+  // banner's done, and only then turns back to its front (dockCubeTurn) (2026-12-06, direct feedback: it stopped when the
+  // work did, before the action had completed).
+  const isUnderway = phase !== 'idle';
+  useEffect(() => setDockCubeWorking(isUnderway), [isUnderway]);
   const label = phase === 'idle' ? null : LABELS[phase] ?? (isSent ? DONE_LABEL : LABELS.review ?? null);
-  return { item, phase, source, label, isWorking,
+  return { item, phase, source, label, isWorking, isUnderway,
     isAsking: IS_BANNER_ROUTE && phase === 'choosing', coversHome: phase === 'review' || phase === 'closing', bannerRef,
     start, choose, cancel: reset, close, closed, left };
 }

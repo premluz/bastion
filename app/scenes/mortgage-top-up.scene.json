@@ -21,7 +21,7 @@
       "id": "sources",
       "kind": "retrieve",
       "label": "Looking for funds to cover it…",
-      "detail": "Your Money balance or USDC can cover it.",
+      "detail": "Your Spending or USDC can cover it.",
       "durationMs": 850
     }
   ],
@@ -71,8 +71,8 @@
           "options": [
             {
               "value": "money",
-              "label": "Money balance",
-              "description": "$3,475.45 available"
+              "label": "Spending",
+              "description": "$1,024.11 available"
             },
             {
               "value": "usdc",
@@ -95,7 +95,7 @@
         "props": {
           "title": "Top up account",
           "from": {
-            "name": "Money",
+            "name": "Spending",
             "icon": "wallet"
           },
           "to": {
@@ -104,7 +104,7 @@
           },
           "amount": "190.00",
           "purpose": "Today’s repayment",
-          "balance": "$3,475.45"
+          "balance": "$1,024.11"
         }
       },
       {

@@ -9,10 +9,17 @@ let travel: Animation | null = null;
 let turn: Animation | null = null;
 let from = 0;
 let to = 0;
+/** Counts the turn's moves, so a reader can tell a new one has begun and take its own angle from there. */
+let move = 0;
 
 export function cubeTurnProgress(): number {
   const progress = turn?.effect?.getComputedTiming().progress ?? 1;
   return from + (to - from) * progress;
+}
+
+/** Which move the turn is on and where it is heading: into chat (centred) or home to the dock. */
+export function cubeTurnHeading(): { move: number; centered: boolean } {
+  return { move, centered: to === 1 };
 }
 
 const rootToken = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -20,6 +27,7 @@ const rootToken = (name: string) => getComputedStyle(document.documentElement).g
 function startTurn(cube: HTMLElement, target: number): Animation {
   from = cubeTurnProgress();
   to = target;
+  move += 1;
   turn?.cancel();
   turn = new Animation(new KeyframeEffect(cube, null,
     { duration: cssDurationMs('--dock-cube-turn-duration'), easing: rootToken('--dock-cube-turn-ease'), fill: 'both' }));
@@ -61,7 +69,7 @@ export function placeDockCube(cube: HTMLElement, slot: HTMLElement, centered: bo
   if (!animate || isReduced) {
     travel = null;
     // Re-placed in the same slot (a resize settling after the travel) the turn, which outlasts the travel, carries on.
-    if (isReduced || to !== target) { turn?.cancel(); turn = null; from = target; to = target; }
+    if (isReduced || to !== target) { turn?.cancel(); turn = null; from = target; to = target; move += 1; }
     return;
   }
   travel = cube.animate([

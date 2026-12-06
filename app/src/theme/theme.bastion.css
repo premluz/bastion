@@ -254,13 +254,16 @@
 
 /* A disabled primary action is plainly inactive (2026-10-24, direct feedback): not the action
    fill at half opacity, which let the page show through it, but a solid, quiet pill (a touch
-   of ink over the page colour) with muted ink; the backdrop blur keeps anything behind it soft. */
+   of ink over the page colour) with muted ink; the backdrop blur keeps anything behind it soft. The pill is
+   primary-state.css's overlay, so the change between the two fades (2026-12-06). */
 :is([data-theme='bastion'], [data-theme='bastion-light']) .astryx-button.primary:disabled:not(#\#):not(#\#):not(#\#) {
   opacity: 1;
-  background: color-mix(in oklab, var(--ink-primary) 9%, var(--surface-0));
   color: var(--ink-muted);
   backdrop-filter: var(--list-card-backdrop);
   box-shadow: none;
+}
+:is([data-theme='bastion'], [data-theme='bastion-light']) .astryx-button.primary::after {
+  background: color-mix(in oklab, var(--ink-primary) 9%, var(--surface-0));
 }
 
 /* Eyebrows (2026-10-06, direct feedback: titles like ASSETS and pane titles

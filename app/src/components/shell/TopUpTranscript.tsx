@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { PaymentCardProps } from '../../contracts/props/payment-card';
 import { buildTopUpScene } from '../../engine/mortgageTopUpScenes';
+import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import type { TopUpAction, TopUpState } from '../../engine/mortgageTopUpState';
 import { SceneRenderer } from '../../renderer/SceneRenderer';
 import { useConfirmationStage } from './useConfirmationStage';
@@ -17,7 +18,8 @@ export function TopUpTranscript({ state, presentation, dispatch, fromAlert = fal
   fromAlert?: boolean;
   state: TopUpState; presentation: PaymentCardProps['presentation']; dispatch: (action: TopUpAction) => void;
 }) {
-  const scene = useMemo(() => buildTopUpScene(state, presentation, fromAlert), [state, presentation, fromAlert]);
+  const spendingCents = useLedgerStore((store) => store.ledger.cashCents);
+  const scene = useMemo(() => buildTopUpScene(state, presentation, spendingCents, fromAlert), [state, presentation, spendingCents, fromAlert]);
   const confirmation = useConfirmationStage({ flowStage: state.stage, isEnabled: expands && presentation === 'inline',
     scene, onConfirm: () => dispatch({ type: 'accept' }) });
   return <section ref={confirmation.scope} aria-label="Mortgage top-up" data-top-up-stage={state.stage} className={styles.root}

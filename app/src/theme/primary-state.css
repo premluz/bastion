@@ -1,0 +1,24 @@
+/* A primary action changes state by fading, quickly, not by snapping (2026-12-06, direct request: a choice made lights
+   Confirm, a Confirm pressed dims it). The action fill is a gradient, which no transition can carry, so the fill stays
+   put and the inactive pill is a layer over it that fades in and out; the label sits above both. A theme opts in by
+   painting the layer (theme.bastion*.css); unpainted it is clear and Astryx's own dimming applies. */
+.astryx-button.primary:not(#\#):not(#\#):not(#\#) {
+  isolation: isolate;
+  transition-property: color, opacity, box-shadow, transform;
+  transition-duration: var(--motion-enter-duration), var(--motion-enter-duration), var(--motion-enter-duration), var(--duration-fast);
+  transition-timing-function: var(--motion-enter-ease);
+}
+.astryx-button.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+}
+.astryx-button.primary:disabled::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .astryx-button.primary:not(#\#):not(#\#):not(#\#), .astryx-button.primary::after { transition: none; }
+}

@@ -21,7 +21,7 @@
       "id": "match",
       "kind": "correlate",
       "label": "Checking it against your records…",
-      "detail": "It matches the $240 you approved in October, and your Money balance covers it.",
+      "detail": "It matches the $240 you approved in October, and your Spending covers it.",
       "durationMs": 850
     }
   ],
@@ -55,7 +55,7 @@
         "id": "request-message",
         "type": "text-block",
         "props": {
-          "text": "Priya Nair at Lumen Studio is asking for $240.00 for invoice INV-2041, the final milestone of your brand refresh. It matches the quote you approved, and your Money balance covers it."
+          "text": "Priya Nair at Lumen Studio is asking for $240.00 for invoice INV-2041, the final milestone of your brand refresh. It matches the quote you approved, and your Spending covers it."
         }
       },
       {

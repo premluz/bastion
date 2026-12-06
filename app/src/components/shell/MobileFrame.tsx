@@ -163,7 +163,7 @@ export function MobileFrame(props: MobileFrameProps) {
           {isGlowHome ? <GlowDock state={state} onOpen={glow.open} onClose={glow.close} isWorking={glow.isWorking} threadRef={composerScrollRef} onSuggestion={glow.ask} orb={isAttentionHome ? 'none' : 'plasma'}
             landingMonolith={isMonolithDock} menuVariant={props.menuVariant ?? 'panel'} navVariant={isTabsDock ? 'tabs' : 'menu'}
             {...(isTabsDock && isHome ? { alert: <DockAlert queue={attention} onScenario={(item) => (config.attention.scenarioOpens === 'chat' ? glow.askAlert(item.id) : attention.topUp.start(item))} /> } : {})}
-            monolithWorking={attention.tasks.length > 0 || glow.isWorking || attention.topUp.isWorking}
+            monolithWorking={attention.tasks.length > 0 || glow.isWorking || attention.topUp.isUnderway}
             dockContext={dock}
             {...(isAttentionHome ? { trailing: <OrbTrigger onOpen={glow.open} variant={props.orbVariant ?? 'plasma'} working={attention.tasks.length > 0 || glow.isWorking} /> } : {})}
             thread={transcript.slice(glow.threadStart)} composer={<MobileFrameComposer isActionsOutside state={state} onVoiceStart={startConversationVoice} voiceSupported={speech.supported} />}

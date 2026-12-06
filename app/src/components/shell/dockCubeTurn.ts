@@ -1,5 +1,5 @@
 import { cssDurationMs } from './cssDuration';
-import { cubeTurnProgress } from './dockCubeTravel';
+import { cubeTurnHeading, cubeTurnProgress } from './dockCubeTravel';
 
 const FULL_TURN = Math.PI * 2;
 
@@ -16,10 +16,10 @@ let settle: { from: number; clock: Animation } | null = null;
 
 const rootToken = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/** The angle nearest to the front pose, so the way back is the short one. */
-function nearestFront(angle: number): number {
-  const wrapped = angle % FULL_TURN;
-  return wrapped > Math.PI ? wrapped - FULL_TURN : wrapped;
+/** The angle short of the next front pose ahead, so the way back keeps turning forward, as everything else the cube does. */
+function nextFront(angle: number): number {
+  const wrapped = ((angle % FULL_TURN) + FULL_TURN) % FULL_TURN;
+  return wrapped === 0 ? 0 : wrapped - FULL_TURN;
 }
 
 /** Its effect has no keyframes and no target: only its eased progress is read, as the turn's clock is (dockCubeTravel). */
@@ -37,7 +37,7 @@ export function setDockCubeWorking(working: boolean) {
 }
 
 function settleHome(): number {
-  settle ??= { from: nearestFront(spin), clock: settleClock() };
+  settle ??= { from: nextFront(spin), clock: settleClock() };
   const eased = settle.clock.effect?.getComputedTiming().progress ?? 1;
   if (settle.clock.playState === 'finished') { settle = null; isWorkSpin = false; return 0; }
   return settle.from * (1 - eased);
@@ -56,12 +56,32 @@ function advanceSpin(now: number, progress: number): number {
   return spin;
 }
 
+// The cube only ever turns forward, the way it spins in chat (2026-12-06, direct feedback: the turn into chat ran against
+// the chat's spin; it should be one full rotation). Each move starts from the angle the last frame showed, folded into one
+// turn (a whole turn cannot show): into chat it turns a full turn on into chat's spin, home it turns on to the front pose
+// rather than unwinding. A move interrupted midway takes over from where the cube stands.
+let shown = 0;
+let leg = { move: -1, from: 0, start: 0 };
+
+const folded = (angle: number) => ((angle % FULL_TURN) + FULL_TURN) % FULL_TURN;
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+function travelled(centered: boolean, progress: number, chat: number): number {
+  const share = centered ? (leg.start >= 1 ? 1 : (progress - leg.start) / (1 - leg.start))
+    : (leg.start <= 0 ? 1 : 1 - progress / leg.start);
+  if (!centered && progress <= 0) return 0;
+  return leg.from + ((centered ? chat : FULL_TURN) - leg.from) * clamp01(share);
+}
+
 /** Rotation follows the turn's own calm clock (dockCubeTravel), not the travel's spring. */
 export function dockCubeTurn(now = performance.now()): number {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
   const progress = cubeTurnProgress();
   const turn = Number(rootToken('--dock-cube-turn')) * FULL_TURN;
   const angle = advanceSpin(now, progress);
-  // While the work's spin owns the angle it stands whole in the dock and hands over to chat's quarter turn continuously.
-  return isWorkSpin ? angle - turn * progress : (angle - turn) * progress;
+  const { move, centered } = cubeTurnHeading();
+  if (leg.move !== move) leg = { move, from: folded(shown), start: progress };
+  // While the work's spin owns the angle it stands whole in the dock and hands over to chat's full turn continuously.
+  shown = isWorkSpin ? angle + turn * progress : travelled(centered, progress, angle + turn);
+  return shown;
 }
