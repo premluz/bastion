@@ -271,13 +271,18 @@
 :is([data-theme='bastion'], [data-theme='bastion-light']) [data-eyebrow]:not(#\#):not(#\#):not(#\#),
 :is([data-theme='bastion'], [data-theme='bastion-light']) [data-eyebrow] :is(span, a, button):not(#\#):not(#\#):not(#\#) {
   font-family: var(--font-inter);
-  /* 11 px in the secondary ink: 10 px muted measured ~3.9:1, under the 4.5:1 small-text minimum (a11y audit 2026-11-19). */
-  font-size: var(--text-11);
-  font-weight: 400;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  /* Body text size, the rows' own 14 px (2026-12-06, direct feedback: 11 px too small once out of capitals). */
+  font-size: var(--text-14);
+  /* Sentence case at the emphasis weight (2026-12-06, direct feedback with a mock: section titles like the card titles,
+     not small capitals); the wide tracking only ever served capitals. */
+  font-weight: var(--weight-bastion-emphasis);
+  letter-spacing: var(--tracking-bastion-interface);
+  text-transform: none;
   color: var(--ink-secondary);
 }
+/* …and keep their descenders (2026-12-06, direct feedback: "Trending" cut off): ExploreComponents' cap-to-baseline trim
+   clips the g/p tails of normal-case text, as aura.css found for Aura. */
+:is([data-theme='bastion'], [data-theme='bastion-light']) [data-eyebrow] span:not(#\#):not(#\#):not(#\#):not(#\#) { text-box: normal; }
 
 /* The lit glass's top edge on a dark page (shell.css --emitter-*): a white line bright enough for light glass reads as a
    hard bezel here. */

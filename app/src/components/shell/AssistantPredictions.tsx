@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type PointerEvent } from 'react';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Item } from '@astryxdesign/core/Item';
 import { SparklesIcon } from '@heroicons/react/24/outline';
@@ -25,7 +25,10 @@ export interface AssistantPredictionsProps {
 export function AssistantPredictions({ results, onChoose }: AssistantPredictionsProps) {
   const list = useRef<HTMLDivElement>(null);
   useFlipList(list, results.map((result) => result.id).join('|'));
-  return <div ref={list} className={styles.predictions} role="region" aria-label="Suggestions for what you typed">
+  // Focus stays in the field through the tap (2026-12-06, direct feedback): the keyboard dropping on press moved the row
+  // from under the finger, so the first tap only put the keyboard away. Choosing a row puts it away instead.
+  const keepFocus = (event: PointerEvent<HTMLDivElement>) => { event.preventDefault(); };
+  return <div ref={list} className={styles.predictions} role="region" aria-label="Suggestions for what you typed" onPointerDown={keepFocus}>
     {results.map((result) => <div key={result.id} className={styles.prediction} data-flip-key={result.id}>
       <Item className={`${searchStyles.row} ${pressStyles.press}`} label={result.label} labelLines={1}
         startContent={<PredictionMark result={result} />} onClick={() => onChoose(result)} />

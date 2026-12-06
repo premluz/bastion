@@ -101,8 +101,10 @@ test(`cube turns directionally and controls arrive near its end in ${theme}`, as
   expect(travelling[0]?.duration).toBe(0.55);
   expectControlStagger(frames);
   expectComposerTravel(frames);
-  expect(Math.min(...travelling.map((frame) => frame.rotation))).toBeLessThan(-Math.PI);
-  expect(frames.at(-1)?.rotation).toBeCloseTo(-Math.PI);
+  // One face-to-face turn, calmer than the travel: still turning when the travel lands, never past its face.
+  expect(frames.find((frame) => frame.turnProgress === 1)?.turnEased).toBeLessThan(1);
+  expect(Math.max(...frames.map((frame) => frame.rotation))).toBeLessThan(Math.PI / 2 + 0.01);
+  expect(frames.at(-1)?.rotation).toBeCloseTo(Math.PI / 2);
   expect(Math.max(...travelling.map((frame) => frame.turnProgress))).toBeGreaterThan(0.1);
   const readable = travelling.filter((frame) => frame.inputOpacity > 0.9);
   expect(readable.length).toBeGreaterThan(0);
@@ -143,17 +145,12 @@ function expectComposerTravel(frames: CubeEntryFrame[]) {
   const moving = frames.filter((frame) => frame.active);
   const start = moving[0];
   const end = moving.at(-1);
-  const early = moving.find((frame) => frame.turnProgress > 0.2 && frame.turnProgress < 0.3);
-  if (!start || !end || !early) throw new Error('Composer travel samples unavailable');
+  if (!start || !end) throw new Error('Composer travel samples unavailable');
   expect(start.composerY).toBeGreaterThan(end.composerY);
   expect(start.composerWidth).toBeLessThan(end.composerWidth);
   expect(new Set(moving.map((frame) => frame.composerY)).size).toBeGreaterThan(2);
-  expect(Math.abs(early.rotation)).toBeGreaterThan(Math.PI * early.turnProgress);
   expect(moving.every((frame) => frame.sameCanvas && frame.liveOpacity === '1')).toBe(true);
-  for (const frame of moving) {
-    const distance = (frame.cubeX - start.cubeX) / (end.cubeX - start.cubeX);
-    expect(frame.rotation).toBeCloseTo(-Math.PI * distance);
-  }
+  for (const frame of moving) expect(frame.rotation).toBeCloseTo(Math.PI / 2 * frame.turnEased);
 }
 
 function expectReturnTravel(frames: Awaited<ReturnType<typeof recordCubeReturn>>) {
@@ -162,8 +159,7 @@ function expectReturnTravel(frames: Awaited<ReturnType<typeof recordCubeReturn>>
   expect(end.x).toBeGreaterThan(start.x);
   expect(Math.max(...frames.map((frame) => frame.x))).toBeGreaterThan(end.x);
   frames.forEach((frame) => {
-    const progress = (frame.x - start.x) / (end.x - start.x);
-    expect(frame.rotation).toBeCloseTo(-Math.PI * (1 - progress));
+    expect(frame.rotation).toBeCloseTo(Math.PI / 2 * (1 - frame.turnEased));
     expect(frame.sameCanvas).toBe(true);
   });
 }

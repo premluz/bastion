@@ -43,7 +43,16 @@ export function PromoCarousel({ children, 'aria-label': ariaLabel, variant = 'ca
   const scrollToIndex = (index: number) => {
     const track = trackRef.current;
     const slide = track?.children[index] as HTMLElement | undefined;
-    slide?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+    if (!track || !slide) return;
+    // The track alone scrolls, not scrollIntoView: that also scrolls every clipped ancestor to bring the slide to its
+    // start, and a slide resting at the track's gutter dragged the whole page sideways by it (2026-12-06, direct feedback).
+    // Measured from the rects, so the step is a distance from where the track rests now; the snap settles it.
+    const rest = Number.parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+    const isRtl = getComputedStyle(track).direction === 'rtl';
+    const trackRect = track.getBoundingClientRect();
+    const slideRect = slide.getBoundingClientRect();
+    const left = isRtl ? slideRect.right - trackRect.right + rest : slideRect.left - trackRect.left - rest;
+    track.scrollBy({ left, behavior: 'smooth' });
   };
   return (
     <div className={styles.root} data-variant={variant}>

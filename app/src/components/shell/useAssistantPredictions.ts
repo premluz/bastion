@@ -12,7 +12,7 @@ type Composer = Pick<ReturnType<typeof useMobileFrame>, 'value' | 'setValue' | '
 
 /** What the assistant's field offers for the words in it, and what choosing a row does: View opens the asset's page, an
  *  action opens its journey (which ends on its own confirmation), and the last row sends the words to the assistant. */
-export function useAssistantPredictions({ value, setValue, submit }: Composer) {
+export function useAssistantPredictions({ value, setValue, submit }: Composer, closeAssistant: () => void) {
   const ledger = useLedgerStore((state) => state.ledger);
   const assets = useMemo(() => ({ tradable: tradableAssets(), held: heldAssets() }), [ledger]);
   const { intent, results } = useMemo(() => classifyInput(value, assets), [value, assets]);
@@ -22,7 +22,8 @@ export function useAssistantPredictions({ value, setValue, submit }: Composer) {
     dismissKeyboard();
     if (result.kind === 'ask') { submit(value); return; }
     setValue('');
-    if (result.kind === 'view') { openAsset(result.assetId); return; }
+    // The assistant steps aside for the page, as search does, so the navigation comes back under it (2026-12-06, direct feedback).
+    if (result.kind === 'view') { closeAssistant(); openAsset(result.assetId); return; }
     if (result.kind === 'send-asset') { openFlow('send', { assetId: result.assetId }); return; }
     const journey = ownJourney(result.action.target);
     if (journey) openFlow(journey.flow, journey.assetId ? { assetId: journey.assetId, side: 'pay' } : {});

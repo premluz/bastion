@@ -3,6 +3,7 @@ import type { AttentionItem } from '../../engine/attentionQueue';
 import { isSource, type TopUpSource } from '../../engine/mortgageTopUpState';
 import { config } from '../../config';
 import { canStage } from './PaneStage';
+import { setDockCubeWorking } from './dockCubeTurn';
 
 /** resolving: the banner works · choosing: the sheet, or the banner itself grown (isAsking), asks where from · preparing: the banner works again · review: the
  *  transfer is a full screen · closing: it shrinks back into the banner · done: the banner says so a while · leaving: it
@@ -19,6 +20,8 @@ export interface AlertTopUp {
   isWorking: boolean;
   /** The banner itself is the question (config.attention.scenarioOpens 'banner'): grown, its choices inside it. */
   isAsking: boolean;
+  /** The transfer's full screen is over the home: the home keeps the figures it showed, to roll them once it is seen again. */
+  coversHome: boolean;
   /** The banner: what the full screen grows out of and shrinks back into. */
   bannerRef: RefObject<HTMLDivElement | null>;
   start: (item: AttentionItem) => void;
@@ -83,8 +86,11 @@ export function useAlertTopUp(resolve: (id: string) => void): AlertTopUp {
   const close = useCallback((sent: boolean) => { setIsSent(sent); setPhase('closing'); }, []);
   const closed = useCallback(() => { if (isSent) setPhase('done'); else reset(); }, [isSent, reset]);
   const left = useCallback(() => { if (item) resolve(item.id); reset(); }, [item, resolve, reset]);
+  const isWorking = phase === 'resolving' || phase === 'preparing';
+  // While the banner works the dock's cube turns, and turns back to its front once the work is done (dockCubeTurn).
+  useEffect(() => setDockCubeWorking(isWorking), [isWorking]);
   const label = phase === 'idle' ? null : LABELS[phase] ?? (isSent ? DONE_LABEL : LABELS.review ?? null);
-  return { item, phase, source, label, isWorking: phase === 'resolving' || phase === 'preparing',
-    isAsking: IS_BANNER_ROUTE && phase === 'choosing', bannerRef,
+  return { item, phase, source, label, isWorking,
+    isAsking: IS_BANNER_ROUTE && phase === 'choosing', coversHome: phase === 'review' || phase === 'closing', bannerRef,
     start, choose, cancel: reset, close, closed, left };
 }

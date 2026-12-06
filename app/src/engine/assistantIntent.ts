@@ -40,7 +40,7 @@ const AMOUNT = /^\$?\d[\d,.]*$/;
 const ASK: IntentResult = { id: 'ask', kind: 'ask', label: 'Ask the assistant' };
 const wordsOf = (query: string) => query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 const actionResult = (action: WalletAction): IntentResult => ({ id: action.id, kind: 'action', label: action.label, action });
-const viewResult = (asset: AssetDetail): IntentResult => ({ id: `view-${asset.id}`, kind: 'view', label: `View ${asset.symbol}`, assetId: asset.id });
+const viewResult = (asset: AssetDetail): IntentResult => ({ id: `view-${asset.id}`, kind: 'view', label: `View ${asset.name} ${asset.symbol}`, assetId: asset.id });
 const sendAssetResult = (asset: AssetDetail): IntentResult => ({ id: `send-${asset.id}`, kind: 'send-asset', label: `Send ${asset.symbol}`, assetId: asset.id });
 
 function isQuestion(query: string, words: string[]): boolean {

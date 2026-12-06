@@ -77,8 +77,9 @@
 }
 
 /* Typed words that name an asset, a person or an action get their own rows over the field (AssistantPredictions,
-   2026-12-06): the suggestions leave before those stand in their place, and come back when the field clears. */
-.landing[data-open][data-predicting]:not([data-away]) .list {
+   2026-12-06): the welcome and the suggestions leave before those stand in their place (the rows reach past the list's own
+   height, into the welcome), and come back when the field clears. */
+.landing[data-open][data-predicting]:not([data-away]) :is(.welcome, .list) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;

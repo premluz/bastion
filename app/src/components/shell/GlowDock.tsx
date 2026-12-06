@@ -70,7 +70,7 @@ export function GlowDock({ state, onOpen, onClose, composer, composerActions, th
   const isOpen = state.mode === 'composer';
   const composerRef = useComposerReach<HTMLDivElement>(isOpen);
   // Search and actions in the assistant's own field (2026-12-06): what the typed words could open, over the composer.
-  const predictions = useAssistantPredictions(state);
+  const predictions = useAssistantPredictions(state, onClose);
   const isPredicting = isOpen && predictions.results.length > 0;
   const assembly = useChatCubeAssembly(state.messages.length, landingMonolith && config.agent.cubeAssembly);
   const swipe = useSwipeUp<HTMLDivElement>(() => {

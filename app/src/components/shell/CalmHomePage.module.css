@@ -73,11 +73,6 @@
     animation: home-landing-rise var(--home-landing-duration) var(--home-landing-ease) backwards;
     animation-delay: calc(var(--home-landing-index, 0) * var(--home-landing-step));
   }
-  .root[data-variant='recent'] :is(.accounts > *, [aria-label='Attention'] [data-recede-step='3'] > *) {
-    animation-name: home-landing-card;
-    animation-duration: var(--home-landing-card-duration);
-    animation-timing-function: var(--home-landing-card-ease);
-  }
 }
 .root[data-variant='recent'] .trend { --trend-draw-delay: var(--home-landing-step); }
 .root[data-variant='recent'] .accounts > :nth-child(1) { --home-landing-index: 2; }
@@ -91,9 +86,6 @@
 .root[data-variant='recent'] [aria-label='Recent activity'] > :last-child > :nth-child(n + 5) { --home-landing-index: 10; }
 @keyframes home-landing-rise {
   from { opacity: 0; translate: 0 var(--home-landing-rise); filter: blur(var(--home-landing-blur)); }
-}
-@keyframes home-landing-card {
-  from { opacity: 0; translate: 0 var(--home-landing-rise); scale: var(--home-landing-card-scale); }
 }
 
 /* The agent home's picture at the top (2026-11-14, direct request with a mock): bled to the screen's sides and up under
@@ -115,14 +107,14 @@
 }
 /* The picture comes in with the landing instead of standing there at once (2026-11-15, direct feedback). */
 @media (prefers-reduced-motion: no-preference) {
-  .root[data-texture]::before { animation: home-texture-in var(--home-landing-duration) var(--home-landing-ease) backwards; }
+  .root[data-texture]::before { animation: home-texture-in var(--home-texture-in-duration) var(--home-texture-in-ease) backwards; }
 }
 @keyframes home-texture-in { from { opacity: 0; } }
 /* The chart under the total, between it and the cards, edge to edge (2026-11-15, direct feedback). */
 .root[data-texture] .trend { position: relative; inset: auto; height: var(--space-64); margin: var(--space-16) calc(-1 * var(--calm-inset)) 0; }
 /* Not behind the assistant (2026-11-15, direct feedback): the picture leaves as the home recedes, and returns with it. */
-.root[data-texture]::before { transition: opacity var(--shell-mode-duration) var(--shell-mode-ease); }
-.root[data-texture][data-receding]::before { opacity: 0; transition-timing-function: var(--motion-exit-ease); }
+.root[data-texture]::before { transition: opacity var(--home-texture-in-duration) var(--home-texture-in-ease); }
+.root[data-texture][data-receding]::before { opacity: 0; transition-duration: var(--shell-mode-duration); transition-timing-function: var(--motion-exit-ease); }
 
 /* The card pages' dots (PageDots), one section gap under the cards. */
 .dots { display: grid; margin-block-start: var(--space-16); }
@@ -135,3 +127,29 @@
 :global([data-dock='tabs']:has([data-dock-alert] > *)) .root:is([data-layout='slides'], [data-layout='pages']) {
   padding-block-end: calc(var(--dock-alert-bottom) + var(--dock-alert-height) - var(--agent-dock-height));
 }
+/* The room comes and goes with the alert rather than at once (2026-12-06, direct feedback: once the banner has gone the
+   carousel should grow into its place, not jump). */
+@media (prefers-reduced-motion: no-preference) {
+  .root:is([data-layout='slides'], [data-layout='pages']) { transition: padding-block-end var(--shell-mode-duration) var(--shell-mode-ease); }
+}
+/* The carousel lands as the cards do (2026-12-06, direct feedback: "the pane carousel is always visible, should also
+   stagger"): not as one block, but each slide's parts in order — the total or heading, the chart, each row — then the
+   dots. Slides side by side keep the same order, so the peeking one lands with the first. */
+@media (prefers-reduced-motion: no-preference) {
+  .slides:not(#\#) { animation: none; }
+  .slides [role='region'] > section > :is(:first-child, :nth-child(2):not(:last-child)),
+  .slides [role='region'] > section > :last-child > *, .slides [role='tablist'] {
+    animation: home-landing-rise var(--home-landing-duration) var(--home-landing-ease) backwards;
+    animation-delay: calc(var(--home-landing-index, 0) * var(--home-landing-step));
+  }
+}
+.slides { --trend-draw-delay: var(--home-landing-step); }
+.slides [role='region'] > section > :nth-child(2) { --home-landing-index: 1; }
+.slides [role='region'] > section > :last-child > :nth-child(1) { --home-landing-index: 2; }
+.slides [role='region'] > section > :nth-child(2):last-child > :nth-child(1) { --home-landing-index: 1; }
+.slides [role='region'] > section > :last-child > :nth-child(2) { --home-landing-index: 3; }
+.slides [role='region'] > section > :nth-child(2):last-child > :nth-child(2) { --home-landing-index: 2; }
+.slides [role='region'] > section > :last-child > :nth-child(3) { --home-landing-index: 4; }
+.slides [role='region'] > section > :nth-child(2):last-child > :nth-child(3) { --home-landing-index: 3; }
+.slides [role='region'] > section > :last-child > :nth-child(n + 4) { --home-landing-index: 4; }
+.slides [role='tablist'] { --home-landing-index: 5; }

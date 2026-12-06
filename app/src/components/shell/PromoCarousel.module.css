@@ -124,3 +124,5 @@
    page's pane width, and the next one waits just past the screen's edge, as on the edge variant. */
 .root[data-variant='pages'] { --carousel-peek: 0px; }
 .root[data-variant='pages'] .track { gap: var(--carousel-gutter, var(--shell-inset)); }
+/* The dots stand clear of the pane (2026-12-06, direct feedback: a larger gap from the dots to the pane). */
+.root[data-variant='pages'] { gap: var(--space-16); }

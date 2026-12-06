@@ -50,5 +50,8 @@
 .accountEnd { display: flex; align-items: center; gap: var(--space-4); }
 .change { display: inline-flex; align-items: center; gap: var(--space-4); }
 
+/* The Insights and Market pulse titles stand on the Accounts title's line (2026-12-06, direct feedback: they read as a different
+   style): that title shares its row with the 28 px eye button, which centres its text; a bare heading is only one line high. */
+.slide > h2 { display: flex; align-items: center; min-height: calc(var(--space-24) + var(--space-4)); }
 /* The suggestion rows' own padding comes back out, so their icons line up with the slide's title. */
 .slide > [data-variant='plain'] { margin-inline: calc(-1 * var(--list-row-padding-inline)); }

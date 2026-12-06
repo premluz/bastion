@@ -140,7 +140,7 @@ export function MobileFrame(props: MobileFrameProps) {
           <div className={styles.topFade} aria-hidden="true" />
           {isHome ? (
             <main key="home" className={styles.page} aria-label="Home" tabIndex={0} {...sweepSide}>
-              {isMonolithDock ? <CalmHomePage onSelectMoney={state.openMoney} onSelectSaving={state.openSaving} onSelectInvestments={state.openInvestments} isReceding={glow.isOpen}
+              {isMonolithDock ? <CalmHomePage onSelectMoney={state.openMoney} onSelectSaving={state.openSaving} onSelectInvestments={state.openInvestments} isReceding={glow.isOpen} isCovered={attention.topUp.coversHome}
                 attention={attentionSection} variant={props.homeContent ?? 'insights'} hasTexture={isTabsDock && config.home.texture} layout={props.homeLayout ?? 'cards'} onSuggestion={glow.ask} />
                 : hasAgentPage ? <AgentHomePage onSelectMoney={state.openMoney} onSelectInvestments={state.openInvestments}
                 onSuggestion={isGlowHome ? glow.ask : agent.ask} isReceding={isAgentHome ? agent.isWorking : glow.isOpen} heroBleed={isGlowHome}

@@ -6,7 +6,7 @@
 // Measured first, then played. Timings are the stage's own tokens (PaneStage.module.css).
 const PART = 'data-pane-part';
 const TWIN = 'data-pane-twin';
-/** What stands under the screen's foot (the composer, the cube) and steps down out of its way. */
+/** What stands under the screen's foot (the composer) and steps down out of its way; the cube stays (DockCube.module.css). */
 const LOWERS = '[data-pane-stage-lowers]';
 const OPEN_CLIP = 'inset(0px 0px 0px 0px round 0px)';
 /** How far down a pane to look for the element that paints its surface. */

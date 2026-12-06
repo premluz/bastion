@@ -95,6 +95,8 @@
   /* Except in the chat's card composer (2026-12-05, direct feedback: smaller, optically balanced with the 24 px icons beside
      it): the live cube scales about its centre to this. */
   --dock-card-cube-scale: 0.7;
+  --dock-card-cube-scale-duration: var(--dock-cube-travel-duration);
+  --dock-card-cube-scale-ease: var(--ease-float);
   --dock-cube-layer: 8;
   --dock-cube-travel-ease: var(--ease-spring-soft);
   --dock-controls-height: var(--assistant-orb-expanded-size);
@@ -131,8 +133,15 @@
   --dock-cube-travel-duration: var(--duration-550);
   --dock-cube-assembly-duration: var(--duration-4800);
   --dock-controls-in-delay: calc(var(--dock-cube-travel-duration) - var(--dock-item-in-duration) - var(--dock-item-stagger) * 3);
-  /* Two face-to-face turns (180 degrees) track travel; closing chat unwinds them. */
-  --dock-cube-turn: .5;
+  /* One face-to-face turn (90 degrees) on its own calm clock, longer than the travel and without its spring (2026-12-06,
+     direct feedback: half a turn on the spring read as a few fast spins); closing chat unwinds it. */
+  --dock-cube-turn: .25;
+  --dock-cube-turn-duration: var(--duration-1600);
+  --dock-cube-turn-ease: var(--ease-swell);
+  /* While a pane stands as a whole screen (PaneStage) the cube stays in place rather than stepping down with the composer,
+     just under the pane (PaneStage is the context layer + 1): the screen and its confirmation always stand over it
+     (2026-12-06, direct feedback: the cube sat on the review's button). */
+  --dock-cube-staged-layer: var(--dock-context-layer);
   --dock-cube-idle-period: 30s;
 }
 

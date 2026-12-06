@@ -33,6 +33,8 @@ export interface CalmHomePageProps {
   onSelectInvestments: () => void;
   /** The assistant has a request to work on: the contents leave, bottom-up (AgentHomePage.module.css). */
   isReceding: boolean;
+  /** Something covers the home (the banner's top-up, 2026-12-06): it keeps the balance it showed, as behind the assistant. */
+  isCovered?: boolean;
   /** What needs the user, then the insights (AttentionSection). */
   attention: ReactNode;
   /** 'recent' (2026-11-07, direct request): no promotion, and the cards reach almost to the screen's sides (CalmHomePage.module.css). */
@@ -50,7 +52,7 @@ export interface CalmHomePageProps {
 // The calm home (2026-10-30, direct feedback with a brief and a reference: airy, quiet, an assistant's home). In order of
 // what the user needs first: the day and a greeting, everything they own (and a way to hide it), their two accounts,
 // what needs them, what the assistant noticed, and only then a promotion.
-export function CalmHomePage({ onSelectMoney, onSelectSaving, onSelectInvestments, isReceding, attention, variant = 'insights', hasTexture = false, layout = 'cards', onSuggestion }: CalmHomePageProps) {
+export function CalmHomePage({ onSelectMoney, onSelectSaving, onSelectInvestments, isReceding, isCovered = false, attention, variant = 'insights', hasTexture = false, layout = 'cards', onSuggestion }: CalmHomePageProps) {
   const summary = resolveAssetsHomeSummary();
   // After a transfer (2026-11-09, direct request), the Money balance and the total roll down by what was sent, where the user
   // sees it: behind the assistant the home keeps the figures it last showed, and they roll as it comes back (MoneyText rolls a
@@ -58,11 +60,14 @@ export function CalmHomePage({ onSelectMoney, onSelectSaving, onSelectInvestment
   // The balance is the ledger's (2026-11-20), so any journey that moved money moves these figures too.
   const { total: money, spending, saving } = useMoney();
   const shownMoney = useBalanceStore((state) => state.shownMoney) ?? money;
+  const shownSpending = useBalanceStore((state) => state.shownSpending) ?? spending;
   const markShown = useBalanceStore((state) => state.markShown);
   const hasDots = useHomeDotsStore((state) => state.enabled);
-  useEffect(() => { if (!isReceding) markShown(money); }, [isReceding, money, markShown]);
-  const accounts = homeAccounts(isReceding ? shownMoney : money, summary.totalValue);
+  const isHeld = isReceding || isCovered;
+  useEffect(() => { if (!isHeld) markShown(money, spending); }, [isHeld, money, spending, markShown]);
+  const accounts = homeAccounts(isHeld ? shownMoney : money, summary.totalValue);
   const shown = money === shownMoney ? null : homeAccounts(shownMoney, summary.totalValue);
+  const shownCash = isHeld ? { spending: shownSpending, saving: shownMoney - shownSpending } : { spending, saving };
   const [isHidden, setIsHidden] = useState(false);
   const totalProps = { label: 'Total assets', value: accounts.total, isHidden, onToggleHidden: () => setIsHidden((value) => !value), level: 2,
     countFrom: shown?.total } as const;
@@ -70,7 +75,7 @@ export function CalmHomePage({ onSelectMoney, onSelectSaving, onSelectInvestment
   const trend = trendSeries().map((point) => point.price + accounts.money);
   return (
     <div className={`${agentStyles.root} ${styles.root}`} data-receding={isReceding ? '' : undefined} data-variant={variant} data-texture={hasTexture ? '' : undefined} data-layout={layout} inert={isReceding} aria-hidden={isReceding || undefined}>
-      {layout !== 'cards' ? <div className={styles.slides} data-recede-step="6"><HomeSlides accounts={accounts} shown={shown} spending={spending} saving={saving}
+      {layout !== 'cards' ? <div className={styles.slides} data-recede-step="6"><HomeSlides accounts={accounts} shown={shown} spending={shownCash.spending} saving={shownCash.saving}
         isHidden={isHidden} onToggleHidden={totalProps.onToggleHidden} trend={trend} trendRange={TREND_RANGE} isUp={summary.changeAbs >= 0}
         investmentsChange={summary.changePercent} earningRate={MONEY_PLACEHOLDER.earningRate} holdings={summary.rows}
         onSelectMoney={onSelectMoney} onSelectSaving={onSelectSaving} onSelectInvestments={onSelectInvestments} onSuggestion={onSuggestion}

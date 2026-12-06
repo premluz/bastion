@@ -14,10 +14,10 @@ describe('classifyInput', () => {
   });
   it('opens a held asset into view, buy and send, view first', () => {
     expect(classify('ETH').intent).toBe('search');
-    expect(labels('ETH')).toEqual(['View ETH', 'Buy ETH', 'Send ETH', 'Ask the assistant']);
+    expect(labels('ETH')).toEqual(['View Ethereum ETH', 'Buy ETH', 'Send ETH', 'Ask the assistant']);
   });
   it('never offers to send what is not held', () => {
-    expect(labels('sol')).toEqual(['View SOL', 'Buy SOL', 'Ask the assistant']);
+    expect(labels('sol')).toEqual(['View Solana SOL', 'Buy SOL', 'Ask the assistant']);
   });
   it('finds the action itself from a lone verb', () => {
     expect(classify('Send').intent).toBe('search');
@@ -48,7 +48,7 @@ describe('classifyInput', () => {
     }
   });
   it('still searches a lone word that could open a question', () => {
-    expect(labels('do')).not.toContain('View ETH');
+    expect(labels('do')).not.toContain('View Ethereum ETH');
     expect(classify('eth').intent).toBe('search');
   });
   it('leaves what it does not recognise to the assistant', () => {

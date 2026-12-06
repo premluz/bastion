@@ -30,13 +30,16 @@ export function ChatSweep({ isOpen }: { isOpen: boolean }) {
     const followers = [...document.querySelectorAll<HTMLElement>('[data-chat-sweep-side]')];
     const played = playChatSweep(canvas.current, veil.current, followers);
     if (!played) { setRunning(0); return; }
-    const end = () => setRunning((current) => (current === running ? 0 : current));
+    // A sweep cancelled by its clean-up settles after it, and its update, a no-op then, stayed queued: replayed on a later
+    // render it undid the next opening's sweep, so every second opening lost its transition (2026-12-06, direct feedback).
+    let isCurrent = true;
+    const end = () => { if (isCurrent) setRunning(0); };
     played.finished.then(end, (error: unknown) => {
       // Cancelled when this sweep is replaced or unmounted: expected. Anything else is a real failure.
       if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
       end();
     });
-    return played.cancel;
+    return () => { isCurrent = false; played.cancel(); };
   }, [running]);
   return running === 0 ? null : <>
     <div key={`veil-${running}`} ref={veil} className={styles.veil} aria-hidden="true" />

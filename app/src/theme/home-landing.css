@@ -1,16 +1,18 @@
 /* The home's landing (2026-11-09, direct feedback: a stagger in, the chart drawing). CalmHomePage.module.css sets the
    order; these are its pace. Overlapping arrivals rather than a queue: each part starts one step after the one above it
-   and is still settling when the next begins. The figure lands first, its trend draws out from beside it, the two
-   accounts follow on a soft spring (a slight overshoot, as a card with weight), then what needs the user, then the rows. */
+   and is still settling when the next begins. The figure lands first, its trend draws out from beside it, then the two
+   accounts, what needs the user, then the rows. Explore's own pace and motion, every part alike (2026-12-06, direct
+   request: "the same stagger as Explore and the other pages"; the accounts' soft spring went with it). */
 :root {
-  --home-landing-step: calc(var(--motion-assembly-stagger) * 1.5);
+  --home-landing-step: var(--motion-assembly-stagger);
   --home-landing-duration: var(--shell-page-enter-duration);
   --home-landing-ease: var(--shell-page-enter-ease);
   --home-landing-rise: var(--shell-page-enter-rise);
   --home-landing-blur: var(--shell-page-enter-blur);
-  --home-landing-card-duration: var(--duration-550);
-  --home-landing-card-ease: var(--ease-spring-soft);
-  --home-landing-card-scale: .96;
+  /* The picture comes in slowly and evenly, as the trend draws, at every arrival and on the way back from behind the
+     assistant (2026-12-06, direct feedback: "fade in slower, same as on page load"); it leaves on the shell's clock. */
+  --home-texture-in-duration: var(--duration-1600);
+  --home-texture-in-ease: var(--ease-swell);
   /* The line is the payoff: slower than everything around it, and drawn at a pace the eye can follow — an even run with
      soft ends (2026-11-09, direct feedback: on the expo-out --ease-float most of it appeared in the first tenth, under
      the line's left fade, so it read as a fade rather than a draw). */

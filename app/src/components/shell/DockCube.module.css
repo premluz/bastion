@@ -7,6 +7,10 @@
 }
 .layer::before { content: ''; position: absolute; inset: 0; view-transition-name: dock-live-clock; }
 .layer[data-hidden='true'] { visibility: hidden; }
+/* Under a pane standing as a whole screen (PaneStage), where the composer steps down but the cube stays (2026-12-06, direct
+   feedback: it slid off and back for the mortgage's screen; then, same day: the screen stands over it, never the cube over
+   its button). */
+:global(html:has([data-pane-stage])) .layer { z-index: var(--dock-cube-staged-layer); }
 .cube {
   position: absolute;
   left: var(--dock-cube-x, 0px);
@@ -30,7 +34,16 @@
   transition-timing-function: var(--motion-exit-ease);
   transition-delay: var(--dock-context-stagger);
 }
+/* Into the card composer the cube shrinks to its smaller size (GlowDockMonolith.module.css) as it travels, starting with
+   it and settling without overshoot (2026-12-06, direct feedback: held full size, then sprung down, it read as growing
+   first, then shrinking). */
+:global(html:has([data-composer='card'])) .cube {
+  transition: opacity var(--dock-context-in-duration) var(--motion-enter-ease) var(--dock-context-in-delay),
+    scale var(--dock-card-cube-scale-duration) var(--dock-card-cube-scale-ease),
+    filter var(--dock-context-in-duration) var(--motion-enter-ease) var(--dock-context-in-delay);
+}
 @media (prefers-reduced-motion: reduce) {
   .cube { transition-property: opacity; }
+  :global(html:has([data-composer='card'])) .cube { transition-property: opacity; }
   :global(html:has([data-dock-context='back'])) .cube { scale: none; filter: none; }
 }

@@ -129,9 +129,10 @@
    the shadow has room beside the cards too. */
 .cards:not(#\#):not(#\#):not(#\#) {
   --cards-inset: var(--page-inset, var(--space-16));
-  /* The cards' edges on the panes' outer guide (shell.css --page-pane-edge), where Home's slides and Money's cards stand
-     (2026-12-06, direct feedback: the Perps cards sat further in than both). */
-  --cards-track-inset: var(--page-pane-edge);
+  /* The cards' content on the page's text line (2026-12-06, direct feedback: the Perps cards' copy aligned with the
+     "Explore" title): the track inset plus the card's own padding (ClickableCard padding={4}, the 16 px .cardContent's
+     --pane-inset mirrors) lands on --page-inset. */
+  --cards-track-inset: calc(var(--page-inset) - var(--space-16));
   width: calc(100% + 2 * var(--cards-inset));
   max-width: none;
   margin: calc(-1 * var(--carousel-shadow-room)) calc(-1 * var(--cards-inset));
