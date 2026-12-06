@@ -10,3 +10,4 @@ app/vite.config.d.ts
 .DS_Store
 brand-studio/
 monolith/
+references/
