@@ -54,6 +54,6 @@ const root = document.getElementById('root');
 if (!root) throw new Error('index.html is missing its #root mount point.');
 createRoot(root).render(
   <StrictMode>
-    <MobileFrame homeVariant="attention" orbVariant="monolith" homeContent="recent" menuVariant="stack" dockVariant="tabs" />
+    <MobileFrame homeVariant="attention" orbVariant="monolith" homeContent="recent" menuVariant="stack" dockVariant="tabs" homeLayout="slides" />
   </StrictMode>,
 );
