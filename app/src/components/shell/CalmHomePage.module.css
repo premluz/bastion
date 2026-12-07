@@ -101,7 +101,9 @@
   inset-inline: 0;
   aspect-ratio: var(--home-texture-aspect);
   background: var(--home-texture) center top / 100% auto no-repeat;
-  opacity: var(--opacity-40);
+  /* The photo at full opacity, shaded 20% darker (2026-12-06, direct request); its foot fades into the page. */
+  opacity: 1;
+  filter: var(--home-texture-shade);
   mask: linear-gradient(to bottom, var(--surface-0) 40%, transparent);
   pointer-events: none;
 }

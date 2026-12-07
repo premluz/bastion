@@ -14,11 +14,11 @@ const links = [
   ['settings', 'Settings', Cog6ToothIcon], ['help', 'Help & support', QuestionMarkCircleIcon],
 ] as const;
 
-export function AccountMenu({ name, onNavigate }: { name: string; onNavigate: (screen: AccountScreen) => void }) {
+// No account switcher under the handle (2026-12-06, direct request: hide the accounts dropdown).
+export function AccountMenu({ onNavigate }: { onNavigate: (screen: AccountScreen) => void }) {
   return <nav className={styles.menu} aria-label="Account menu">
     <Avatar {...avatarProps('Bastion demo')} size="medium" />
     <Text type="large">@bastion.demo</Text>
-    <Button label={name} variant="ghost" icon={<Icon icon="chevronDown" />} onClick={notifyPrototypeUnavailable} />
     {links.map(([screen, label, icon]) => <Button key={screen} label={label} variant="ghost"
       className={screen === 'settings' ? styles.bottomLink : undefined}
       icon={<Icon icon={icon} />} onClick={screen === 'settings' ? () => onNavigate(screen) : notifyPrototypeUnavailable} />)}

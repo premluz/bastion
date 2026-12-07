@@ -98,6 +98,17 @@
   /* Except in the chat's card composer (2026-12-05, direct feedback: smaller, optically balanced with the 24 px icons beside
      it): the live cube scales about its centre to this. */
   --dock-card-cube-scale: 0.7;
+  /* The current destination's light in the tabs pill (MonolithTabs, 2026-12-06, direct request): a soft pool of the accent
+     under its mark, rising from the pill's foot. */
+  /* Washed, not a disc (2026-12-06, direct feedback: "too focused, too visibly circular"): a wide, low wash, blurred. */
+  --dock-tab-glow: radial-gradient(50% 100% at 50% 100%, color-mix(in oklab, var(--accent-signal) 24%, transparent),
+    color-mix(in oklab, var(--accent-signal) 9%, transparent) 50%, transparent);
+  --dock-tab-glow-height: 75%;
+  /* How far it reaches past its tab on each side, as a share of the tab, and its slide to the next one. */
+  --dock-tab-glow-spread: .4;
+  --dock-tab-glow-slide-duration: var(--duration-480);
+  --dock-tab-glow-slide-ease: var(--ease-spring-soft);
+  --dock-tab-glow-blur: var(--blur-8);
   --dock-card-cube-scale-duration: var(--dock-cube-travel-duration);
   --dock-card-cube-scale-ease: var(--ease-float);
   --dock-cube-layer: 8;

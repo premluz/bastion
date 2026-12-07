@@ -26,6 +26,8 @@
   --glow-rest-opacity: var(--glow-assistant-rest-opacity);
   --glow-full-opacity: 1;
   --glow-open: 0;
+  /* The dock's shade painted over the light's lower half; the page behind has receded, so there is nothing for it to fade. */
+  --agent-dock-shade: none;
 }
 /* How far the one orb has risen to the landing screen: with the finger, held while the
    landing is up (and handed back by a slide down to close). */

@@ -28,7 +28,7 @@ export function useConfirmationStage({ scene, flowStage, isEnabled, onConfirm }:
   flowStage: string;
   isEnabled: boolean;
   onConfirm: () => void;
-}): { scope: React.RefObject<HTMLElement | null>; scene: HydratedScene | null; isUp: boolean; stage: ReactNode } {
+}): { scope: React.RefObject<HTMLElement | null>; scene: HydratedScene | null; isUp: boolean; isShown: boolean; stage: ReactNode } {
   const scope = useRef<HTMLElement>(null);
   const isOn = useFullScreenConfirmStore((state) => state.enabled) && isEnabled;
   const [phase, setPhase] = useState<Phase>('idle');
@@ -63,6 +63,9 @@ export function useConfirmationStage({ scene, flowStage, isEnabled, onConfirm }:
     scope,
     scene: scene && isUp ? holdPane(scene, PANE, hasOpened ? 'cover' : 'seed', PREPARING_LABEL) : scene,
     isUp,
+    // Still on screen while it closes: what the thread adds under the card waits for it, or the scroll moves the card the
+    // screen is shrinking into (2026-12-06, direct feedback: Daniel's Done should settle as the mortgage's does).
+    isShown: isUp || phase === 'closing',
     stage: card && (phase === 'up' || phase === 'closing') ? <PaneStage aria-label={REVIEW_TITLE} source={source} isOpen={phase === 'up'}
       onOpened={() => setHasOpened(true)} onClosed={() => setPhase('done')}>
       <PaymentConfirmView name={REVIEW_TITLE} card={card} mode={mode} leading="close" onLeave={close} onConfirm={onConfirm} onDone={close} />

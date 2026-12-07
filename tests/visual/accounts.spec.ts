@@ -56,7 +56,8 @@ test('accounts can be renamed, added and selected', async ({ page }) => {
   await expect(page.getByRole('dialog')).toContainText('Savings');
   await page.getByRole('button', { name: 'Close account sheet' }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Account menu' })).toContainText('Savings');
+  // The menu no longer names the selected account (2026-12-06, accounts dropdown hidden).
+  await expect(page.getByRole('navigation', { name: 'Account menu' })).not.toContainText('Savings');
 });
 
 test('history filters and details stay within the sheet', async ({ page }) => {

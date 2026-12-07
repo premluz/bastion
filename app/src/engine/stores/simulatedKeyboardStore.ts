@@ -7,8 +7,9 @@ interface SimulatedKeyboardState {
 }
 
 // "Simulated keyboard" demo aid (Settings): a device preference, persisted like
-// Show touches so it survives reloads between recording takes.
+// Show touches so it survives reloads between recording takes. On by default (2026-12-06, direct request); version 1
+// turns it on for a device that saved the old default.
 export const useSimulatedKeyboardStore = create<SimulatedKeyboardState>()(persist((set) => ({
-  enabled: false,
+  enabled: true,
   setEnabled: (enabled) => set({ enabled }),
-}), { name: 'bastion-simulated-keyboard' }));
+}), { name: 'bastion-simulated-keyboard', version: 1, migrate: () => ({ enabled: true }) }));

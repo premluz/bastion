@@ -36,7 +36,7 @@ export function AccountExperience({ initialView = 'closed', children }: {
   useEffect(() => { if (active) focusFirst(); }, [active, focusFirst]);
   return <div ref={containerRef} className={styles.root} data-open={state.menuOpen}>
     <div inert={!state.menuOpen} aria-hidden={!state.menuOpen}>
-      <AccountMenu name={state.account.name} onNavigate={state.navigate} />
+      <AccountMenu onNavigate={state.navigate} />
     </div>
     <div className={styles.source} data-testid="account-source-page">
       <div className={styles.sourceBody} inert={state.menuOpen} aria-hidden={state.menuOpen}>

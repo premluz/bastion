@@ -29,6 +29,24 @@
   transition: scale var(--press-release-duration) var(--press-release-ease), color var(--pill-duration) var(--pill-ease);
 }
 .tab[aria-current='page']:not(#\#):not(#\#):not(#\#) { color: var(--list-accessory-ink); }
+.root { position: relative; }
+/* The current one stands in a glow of the accent (2026-12-06, direct request), one light that slides to the tab chosen. */
+.root::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--dock-tabs-inset) - var(--dock-tab-width) * var(--dock-tab-glow-spread));
+  bottom: 0;
+  z-index: -1;
+  width: calc(var(--dock-tab-width) * (1 + 2 * var(--dock-tab-glow-spread)));
+  height: var(--dock-tab-glow-height);
+  background: var(--dock-tab-glow);
+  filter: blur(var(--dock-tab-glow-blur));
+  opacity: 0;
+  pointer-events: none;
+  transition: translate var(--dock-tab-glow-slide-duration) var(--dock-tab-glow-slide-ease), opacity var(--pill-duration) var(--pill-ease);
+}
+.root[data-active='home']::after { opacity: 1; }
+.root[data-active='markets']::after { opacity: 1; translate: var(--dock-tab-width) 0; }
 @media (hover: hover) {
   .tab:hover:not(#\#):not(#\#):not(#\#) { scale: var(--press-hover-scale); }
   .tab:not([aria-current='page']):hover:not(#\#):not(#\#):not(#\#) { color: var(--tab-hover-ink); }
@@ -40,4 +58,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tab:not(#\#):not(#\#):not(#\#) { transition: none; }
+  .root::after { transition: none; }
 }

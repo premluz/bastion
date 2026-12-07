@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  DEFAULT_PALETTE, appearanceFromMessage, appearanceFromSearch, materialFor, themeFor, type Appearance, type Palette,
+  DEFAULT_PALETTE, appearanceFromMessage, appearanceFromSearch, isAppearance, materialFor, themeFor, type Appearance, type Palette,
 } from '../appearance';
 
 interface AppearanceState {
@@ -19,7 +19,17 @@ export const useAppearanceStore = create<AppearanceState>()(persist((set) => ({
   setAppearance: (appearance) => set({ appearance }),
   palette: DEFAULT_PALETTE,
   setPalette: (palette) => set({ palette }),
-}), { name: 'bastion-appearance' }));
+}), {
+  name: 'bastion-appearance',
+  partialize: ({ appearance, palette }) => ({ appearance, palette }),
+  // Version 1 (2026-12-06, direct request: the published app opens on Aura): a palette saved under the old Bastion default
+  // moves to Aura; the dark or light side is kept.
+  version: 1,
+  migrate: (stored) => {
+    const appearance = typeof stored === 'object' && stored !== null && 'appearance' in stored ? stored.appearance : undefined;
+    return { appearance: isAppearance(appearance) ? appearance : 'dark', palette: DEFAULT_PALETTE };
+  },
+}));
 
 const apply = ({ appearance, palette }: { appearance: Appearance; palette: Palette }) => {
   const root = document.documentElement;

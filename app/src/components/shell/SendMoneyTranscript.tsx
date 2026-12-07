@@ -40,7 +40,7 @@ export function SendMoneyTranscript({ state, presentation, interactionMode, disp
     <SceneRenderer scene={questionScene} />
     {confirmation.scene && <SceneRenderer scene={confirmation.scene} />}
     {confirmation.stage}
-    {state.stage === 'sent' && !confirmation.isUp && <div className={styles.followUp}>
+    {state.stage === 'sent' && !confirmation.isShown && <div className={styles.followUp}>
       <ChatMessage sender="assistant"><Text type="body" as="p" className={styles.agentReply}>
         <StreamedText text={`${displayDollars(state.amountCents)} was sent to ${recipientName(state)}. Anything else, Prem?`} />
       </Text></ChatMessage>
