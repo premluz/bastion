@@ -19,6 +19,12 @@ export const PaymentCardPropsSchema = z.object({
   /** 'page' (2026-11-07): the confirmation as a screen of its own, not a card — no chrome, no buttons of its own (the
    *  screen has its Confirm), the details listed open. */
   presentation: z.enum(['overlay', 'inline', 'page']).default('overlay'),
+  /** How a sent transfer lands. 'check' (default): the two ends step back and a check opens in the lane. 'destination'
+   *  (2026-12-13, the slide confirmation, whose own knob carries the check): the route stays, the source lit while it
+   *  gives and the destination holding the light once it has arrived. */
+  /*  'receipt' (2026-12-13, the slide confirmation's result, brought by its ring sweep): the check at rest with its glow,
+   *  "Sent to …" under it, and nothing of the two ends or their landing (direct feedback: "they're not there"). */
+  landing: z.enum(['check', 'destination', 'receipt']).default('check'),
   mode: z.enum(['review', 'editing', 'funding', 'confirming', 'sending', 'sent', 'cancelled']).default('review'),
 });
 export type PaymentParty = z.infer<typeof PaymentPartySchema>;

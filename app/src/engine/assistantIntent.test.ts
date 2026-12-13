@@ -37,6 +37,18 @@ describe('classifyInput', () => {
     expect(labels('send eth')).toEqual(['Send ETH', 'Ask the assistant']);
     expect(labels('send 50 to daniel')).toEqual(['Send to Daniel Smith', 'Send to Daniel Jones', 'Ask the assistant']);
   });
+  it('keeps the rows a name found when a note is typed around it', () => {
+    const daniels = ['Send to Daniel Smith', 'Send to Daniel Jones', 'Ask the assistant'];
+    for (const query of ['send $50 to daniel for coffee', 'send $50 to daniel f', 'send $50 for coffee to daniel']) expect(labels(query)).toEqual(daniels);
+    expect(labels('send eth for rent')).toEqual(['Send ETH', 'Ask the assistant']);
+    expect(labels('buy aapl now please')).toEqual(['Buy AAPL', 'Ask the assistant']);
+  });
+  it('keeps rows up at every keystroke of a sentence', () => {
+    for (const sentence of ['send $50 to daniel for coffee', 'pay ana for the dollars', 'buy $20 of aapl for my mum']) {
+      const verbEnd = sentence.indexOf(' ') + 1;
+      for (let end = verbEnd; end <= sentence.length; end += 1) expect(labels(sentence.slice(0, end)), sentence.slice(0, end)).not.toEqual([]);
+    }
+  });
   it('keeps the other verbs to their own kind', () => {
     expect(classify('buy a').intent).toBe('action');
     expect(labels('buy aa')).toEqual(['Buy AAPL', 'Ask the assistant']);

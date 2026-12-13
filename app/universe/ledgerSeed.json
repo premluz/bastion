@@ -1,5 +1,7 @@
 {
-  "cashCents": 102411,
+  "cashCents": 66611,
+  "spendingPots": { "eurCents": 10000, "usdcCents": 15000, "usdtCents": 10000 },
+  "usdPerEur": 1.08,
   "mortgageCents": 105000,
   "historyDays": 90,
   "randomSeed": 20261120,

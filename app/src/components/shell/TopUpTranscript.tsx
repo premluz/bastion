@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import type { PaymentCardProps } from '../../contracts/props/payment-card';
 import { buildTopUpScene } from '../../engine/mortgageTopUpScenes';
-import { useLedgerStore } from '../../engine/stores/ledgerStore';
-import type { TopUpAction, TopUpState } from '../../engine/mortgageTopUpState';
+import { isSource, type TopUpAction, type TopUpState } from '../../engine/mortgageTopUpState';
 import { SceneRenderer } from '../../renderer/SceneRenderer';
 import { useConfirmationStage } from './useConfirmationStage';
 import styles from './SendMoneyTranscript.module.css';
@@ -18,8 +17,7 @@ export function TopUpTranscript({ state, presentation, dispatch, fromAlert = fal
   fromAlert?: boolean;
   state: TopUpState; presentation: PaymentCardProps['presentation']; dispatch: (action: TopUpAction) => void;
 }) {
-  const spendingCents = useLedgerStore((store) => store.ledger.cashCents);
-  const scene = useMemo(() => buildTopUpScene(state, presentation, spendingCents, fromAlert), [state, presentation, spendingCents, fromAlert]);
+  const scene = useMemo(() => buildTopUpScene(state, presentation, fromAlert), [state, presentation, fromAlert]);
   const confirmation = useConfirmationStage({ flowStage: state.stage, isEnabled: expands && presentation === 'inline',
     scene, onConfirm: () => dispatch({ type: 'accept' }) });
   return <section ref={confirmation.scope} aria-label="Mortgage top-up" data-top-up-stage={state.stage} className={styles.root}
@@ -27,7 +25,7 @@ export function TopUpTranscript({ state, presentation, dispatch, fromAlert = fal
       if (!(event.target instanceof HTMLInputElement)) return;
       const question = event.target.closest('[data-approval-card]');
       const choice = question?.getAttribute('data-approval-value');
-      if (question?.getAttribute('data-approval-card') === 'top-up-source' && (choice === 'money' || choice === 'usdc'))
+      if (question?.getAttribute('data-approval-card') === 'top-up-source' && choice && isSource(choice))
         dispatch({ type: 'source', value: choice, advance: true });
       const field = event.target.closest('[data-payment-field]')?.getAttribute('data-payment-field');
       if (field === 'amount' || field === 'purpose') dispatch({ type: 'change', field, value: event.target.value });

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { LedgerSchema } from '../../contracts/ledger';
+import { accountTransactions, allAccountList, postedCents } from './accounts';
 import { execute, type LedgerCommand } from './commands';
 import { LEDGER_SEED, seedLedger } from './seed';
-import { accountCents, holdingOf, moneyCents, moneyParts, moneyTransactions } from './selectors';
+import { USD_PER_EUR, accountCents, holdingOf, moneyCents, moneyParts, moneyTransactions, spendingCents, spendingParts } from './selectors';
 
 const NOW = new Date('2026-11-20T12:00:00');
 const fresh = () => seedLedger(NOW);
@@ -124,5 +125,68 @@ describe('commands', () => {
     if (!swapped.ok) throw new Error(swapped.reason);
     const paid = run({ type: 'pay', to: { name: 'Ana Lim' }, amountCents: moneyCents(swapped.ledger), from: 'money', note: '' }, swapped.ledger);
     expect(paid.ok).toBe(true);
+  });
+});
+
+describe('Spending accounts', () => {
+  it('holds USD, EUR, USDC and USDT, in the order they are spent, adding up to Spending', () => {
+    const ledger = fresh();
+    const parts = spendingParts(ledger);
+    expect(parts.map((part) => part.code)).toEqual(['USD', 'EUR', 'USDC', 'USDT']);
+    expect(parts.reduce((sum, part) => sum + part.cents, 0)).toBe(spendingCents(ledger));
+    expect(spendingCents(ledger)).toBe(102411);
+    expect(accountCents(ledger, 'spending-eur')).toBe(Math.floor(LEDGER_SEED.spendingPots.eurCents * USD_PER_EUR));
+  });
+
+  it('keeps Spending\'s stablecoins apart from Saving\'s holdings of them', () => {
+    const result = run({ type: 'transfer', from: 'spending-usdc', to: 'current', amountCents: 5000 });
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.ledger.spendingPots.usdcCents).toBe(LEDGER_SEED.spendingPots.usdcCents - 5000);
+    expect(holdingOf(result.ledger, 'usdc')).toEqual(holdingOf(fresh(), 'usdc'));
+    expect(result.transaction.moneyCents).toBe(0);
+  });
+
+  it('a payment past the current account spends EUR next, rounding the euro cent against the user', () => {
+    const ledger = fresh();
+    const result = run({ type: 'pay', to: { name: 'Ana Lim' }, amountCents: ledger.cashCents + 1001, from: 'money', note: '' }, ledger);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.ledger.cashCents).toBe(0);
+    expect(result.ledger.spendingPots.eurCents).toBe(LEDGER_SEED.spendingPots.eurCents - Math.ceil(1001 / USD_PER_EUR));
+    expect(result.ledger.spendingPots.usdcCents).toBe(LEDGER_SEED.spendingPots.usdcCents);
+  });
+
+  it('refuses to take more from the euro account than it holds', () => {
+    expect(run({ type: 'transfer', from: 'spending-eur', to: 'current', amountCents: accountCents(fresh(), 'spending-eur') + 1 }).ok).toBe(false);
+  });
+});
+
+describe('accounts', () => {
+  it('lists every money account, empty ones included: Spending\'s four, then Saving\'s', () => {
+    const accounts = allAccountList({ ...fresh(), spendingPots: { eurCents: 0, usdcCents: 0, usdtCents: 0 } });
+    expect(accounts.map((account) => `${account.purpose}:${account.code}`)).toEqual(
+      ['spending:USD', 'spending:EUR', 'spending:USDC', 'spending:USDT', 'saving:USDT', 'saving:USDC']);
+    expect(accounts.find((account) => account.code === 'EUR')).toMatchObject({ currency: 'EUR', nativeCents: 0 });
+  });
+
+  it('a deposit into the euro account adds euros and is that account\'s history, in euro cents', () => {
+    const result = run({ type: 'add-cash', amountCents: Math.round(5000 * USD_PER_EUR), method: 'Card', to: 'spending-eur' });
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.ledger.spendingPots.eurCents).toBe(LEDGER_SEED.spendingPots.eurCents + 5000);
+    expect(accountTransactions(result.ledger, 'spending-eur')).toEqual([result.transaction]);
+    expect(postedCents(result.transaction, 'spending-eur')).toBe(5000);
+  });
+
+  it('a withdrawal takes from that account only and leaves Money by the same amount', () => {
+    const result = run({ type: 'withdraw', from: 'usdt', amountCents: 10000, method: 'To bank account' });
+    if (!result.ok) throw new Error(result.reason);
+    expect(holdingOf(result.ledger, 'usdt')!.quantity).toBeCloseTo(holdingOf(fresh(), 'usdt')!.quantity - 100);
+    expect(result.transaction).toMatchObject({ title: 'Withdrawn', moneyCents: -10000, postings: [{ account: 'usdt', cents: -10000 }] });
+    expect(run({ type: 'withdraw', from: 'spending-usdt', amountCents: LEDGER_SEED.spendingPots.usdtCents + 1, method: '' }).ok).toBe(false);
+  });
+
+  it('reads the seeded history, written before postings, as the current account\'s', () => {
+    const ledger = fresh();
+    expect(accountTransactions(ledger, 'current')).toEqual(moneyTransactions(ledger));
+    expect(accountTransactions(ledger, 'spending-usdc')).toEqual([]);
   });
 });

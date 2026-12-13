@@ -31,6 +31,7 @@ export function PaymentConfirmStep({ name, confirmation, command, onBack, onDone
     const result = run(command);
     if (result.ok) setMode('sending');
     else notifyShell(result.reason);
+    return result.ok;
   };
   useEffect(() => {
     if (mode !== 'sending') return undefined;

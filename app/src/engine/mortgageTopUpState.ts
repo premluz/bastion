@@ -1,14 +1,26 @@
+import { resolveAssetDetail } from './assetDetail';
 import { parseConfirmation } from './voiceConfirmation';
 
-// Mortgage top-up (2026-10-09): the agent home's second scenario. All figures
-// are authored demo values, like SEND_DEMO — no mortgage account exists in the
-// universe. The Money figure mirrors moneySummary.ts's placeholder (shell
-// layer, which the engine may not import).
+// Mortgage cover (2026-10-09, reframed 2026-12-07, direct request: "not quite realistic"): the mortgage is a direct debit
+// from Spending on Friday, and Spending will not hold enough. The assistant warns ahead and the user chooses what to give
+// up to cover it — Saving's yield or part of their ETH — a choice only they can make. Figures are authored demo values
+// mirroring the ledger seed (universe/ledgerSeed.json cashCents, universe/wallets.json): Spending $1,024.11, Saving the
+// stablecoins ($2,451.34, the USDT it moves from 1,850), ETH 1.2 units.
+const ETH_ID = 'eth';
+const ETH_UNITS = 1.2;
+const CENTS_PER_DOLLAR = 100;
+export function ethPrice(): number {
+  const price = resolveAssetDetail(ETH_ID)?.price;
+  if (price === undefined) throw new Error('Mortgage cover: the universe has no ETH price to sell at.');
+  return price;
+}
 export const TOP_UP_DEMO = {
-  repaymentCents: 124000, accountCents: 105000, sendingMs: 3000,
-  sources: { money: { label: 'Spending', balanceCents: 347545 }, usdc: { label: 'USDC', balanceCents: 60134 } },
+  repaymentCents: 124000, spendingCents: 102411, sendingMs: 3000, savingAccountId: 'usdt', ethId: ETH_ID,
+  sources: { saving: { label: 'Saving', balanceCents: 185000 }, eth: { label: 'ETH', balanceCents: Math.floor(ETH_UNITS * ethPrice() * CENTS_PER_DOLLAR) } },
 } as const;
-export const shortfallCents = TOP_UP_DEMO.repaymentCents - TOP_UP_DEMO.accountCents;
+/** What Spending lacks on Friday; the cover rounds it up to a whole dollar, as a person would move it. */
+export const shortfallCents = TOP_UP_DEMO.repaymentCents - TOP_UP_DEMO.spendingCents;
+export const coverCents = Math.ceil(shortfallCents / CENTS_PER_DOLLAR) * CENTS_PER_DOLLAR;
 
 export type TopUpSource = keyof typeof TOP_UP_DEMO.sources;
 export type TopUpStage = 'checking' | 'options' | 'review' | 'editing' | 'sending' | 'sent' | 'cancelled';
@@ -33,9 +45,11 @@ export function parseTopUpRequest(text: string): TopUpRequest | null {
   return /\bmortgage\b/i.test(text) && /\b(top|topup|top-up|up|of|cover|fund|short|pay|repay|add|deposit|transfer|move|put)\b/i.test(text) ? { kind: 'mortgage-top-up' } : null;
 }
 
+const PURPOSE = 'Friday’s mortgage payment';
+
 export function createTopUpState(now: number, firstStepMs: number, fromAlert = false): TopUpState {
-  return { stage: fromAlert ? 'options' : 'checking', step: 0, dueAt: fromAlert ? 0 : now + firstStepMs, source: null, amountCents: shortfallCents,
-    draftAmount: dollars(shortfallCents), purpose: 'Today’s repayment', draftPurpose: 'Today’s repayment', error: '' };
+  return { stage: fromAlert ? 'options' : 'checking', step: 0, dueAt: fromAlert ? 0 : now + firstStepMs, source: null, amountCents: coverCents,
+    draftAmount: dollars(coverCents), purpose: PURPOSE, draftPurpose: PURPOSE, error: '' };
 }
 
 export function topUpDraftError(amount: string, source: TopUpSource | null): string {
@@ -53,7 +67,7 @@ export function applyTopUpAction(state: TopUpState, action: TopUpAction, now: nu
       return action.advance ? { ...chosen, stage: 'review' } : chosen;
     }
     if (action.type === 'continue') return state.source ? { ...state, stage: 'review', error: '' }
-      : { ...state, error: 'Choose where the top-up should come from before continuing.' };
+      : { ...state, error: 'Choose how to cover it before continuing.' };
     return state;
   }
   if (state.stage === 'review') {
@@ -86,9 +100,9 @@ export const isTopUpFinished = (state: TopUpState) => state.stage === 'sent' || 
 // Spoken answers: which source, or a yes/no on the review.
 export function parseTopUpVoice(text: string, state: TopUpState): TopUpAction | null {
   if (state.stage === 'options') {
-    const money = /\b(money|cash|main)\b/i.test(text);
-    const usdc = /\b(usdc|stable(?:coin)?s?|crypto)\b/i.test(text);
-    if (money !== usdc) return { type: 'source', value: money ? 'money' : 'usdc', advance: true };
+    const saving = /\b(saving|savings|usdc|usdt|stable(?:coin)?s?)\b/i.test(text);
+    const eth = /\b(eth|ether|ethereum|sell)\b/i.test(text);
+    if (saving !== eth) return { type: 'source', value: saving ? 'saving' : 'eth', advance: true };
     return null;
   }
   if (state.stage === 'review') {

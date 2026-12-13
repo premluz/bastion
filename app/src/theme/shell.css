@@ -23,6 +23,8 @@
      surfaces, so no theme needs its own entry. */
   /* --list-card-fill-raised is per theme (theme files): light needs a whiter, opaque card. */
   --list-card-fill-clear: color-mix(in oklab, var(--glass-fill-clear) 45%, transparent);
+  /* Quiet neutral pill surface for inline account badges on glass cards (dark and light). */
+  --account-badge-fill: color-mix(in oklab, var(--ink-primary) 6%, transparent);
   --list-card-backdrop: blur(var(--blur-40)) saturate(1.8);
   /* Rounder cards (2026-10-23, direct feedback with an inspiration mock). */
   /* Rounder still (2026-10-23, direct feedback with a mock): soft, pebble-like cards. */
@@ -76,6 +78,9 @@
   /* 36 px (2026-11-28, direct feedback with a reference: "too big image"): about two and a half times the title's size, so
      the circle weighs the same as the two lines beside it instead of leading them. */
   --list-accessory-size: calc(var(--space-32) + var(--space-4));
+  /* A section heading's chevron drawn at the title's weight (2026-12-13, direct feedback: "same weight for title and chevrons"):
+     the outline icon's 1.5 stroke reads hairline beside the title, so headings draw it heavier, in its 24-unit box. */
+  --heading-chevron-stroke: 2.5;
   /* The circle to its two lines: a third of the circle, as in the same reference (Astryx's Item sets 8 px). */
   --list-accessory-gap: var(--space-12);
   /* A Collapsible trigger's side padding (theme.default.css). A trigger that should start on the text guide pulls out by it,

@@ -1,0 +1,144 @@
+/* Slide to confirm (SlideToSubmit, 2026-12-13; after Premlab's slide-to-submit). Structural aliases over primitives and
+   semantic colours only: progress is the action accent, success is --accent-ok, so every theme gets both. Declared on
+   the component rather than :root, since most of them are built from what it sets as it runs (its live colour, the
+   knob's travel), and a custom property resolves where it is declared. */
+/* Registered as a time so the renderer reads one value (ringSweepRenderer.ts). */
+@property --ring-sweep-duration { syntax: '<time>'; inherits: true; initial-value: 0s; }
+/* How far a host has drawn the bar in from its own guide (SlidePaymentConfirm, ActionsFlow.module.css .slideSpanBar); a
+   length, computed where it is set, so the afterglow inside the bar reads it in px rather than in the bar's own units. */
+@property --slide-span-inset { syntax: '<length>'; inherits: true; initial-value: 0px; }
+[data-slide-submit] {
+  --slide-submit-accent: var(--accent-signal);
+  /* Premlab's 56 px pill (2026-12-13, direct feedback: the button larger, and so the slider). */
+  --slide-submit-height: calc(var(--space-48) + var(--space-8));
+  /* On the floating surfaces' edge, as the home navigation stands (2026-12-13, direct feedback: "like the bottom nav",
+     then "larger"; the details' inner guide it took first read too small). */
+  --slide-submit-guide: var(--dock-edge-inset);
+  /* Once the result has arrived, the light of success stays, rising from the bottom of the screen (after Premlab's receipt). */
+  --slide-submit-afterglow: radial-gradient(ellipse 60% 100% at 50% 100%, color-mix(in oklab, var(--accent-ok) 40%, transparent),
+    color-mix(in oklab, var(--accent-ok) 14%, transparent) 50%, transparent 100%);
+  --slide-submit-afterglow-height: calc(var(--space-64) * 5);
+  --slide-submit-inset: var(--space-4);
+  --slide-submit-knob: calc(var(--slide-submit-height) - var(--slide-submit-inset) * 2);
+  /* Room over the bar for the loader's label, kept from the start so nothing moves when the label arrives. */
+  --slide-submit-status-room: var(--space-40);
+  --slide-submit-status-gap: var(--space-12);
+  --slide-submit-track: var(--surface-2);
+  --slide-submit-track-edge: inset 0 var(--shell-edge-width) 0 color-mix(in oklab, var(--ink-primary) 8%, transparent);
+  --slide-submit-armed-edge: inset 0 0 0 var(--shell-edge-width) color-mix(in oklab, var(--slide-submit-accent) 60%, transparent),
+    inset 0 0 var(--space-24) color-mix(in oklab, var(--slide-submit-accent) 32%, transparent);
+  --slide-submit-knob-shadow: 0 var(--space-4) var(--space-16) var(--scrim);
+  --slide-submit-knob-glow: 0 0 var(--space-32) color-mix(in oklab, var(--accent-ok) 70%, transparent);
+  --slide-submit-knob-held-scale: 1.06;
+  --slide-submit-knob-gone-scale: 1.3;
+  --slide-submit-icon: var(--space-20);
+  --slide-submit-icon-width: 2.2;
+  /* The pill closing to a circle and opening into the button; the knob gliding home or to the middle. */
+  --slide-submit-morph-duration: var(--duration-480);
+  --slide-submit-morph-ease: var(--ease-float);
+  --slide-submit-swap-duration: var(--duration-250);
+  --slide-submit-swap-blur: var(--space-4);
+  --slide-submit-spin-period: calc(var(--duration-480) + var(--duration-320));
+  /* How long the check stands before the circle opens into the button. */
+  --slide-submit-hold: calc(var(--duration-480) + var(--duration-250));
+  /* Plasma gathering behind the knob. */
+  --slide-submit-wake-rest: .4;
+  --slide-submit-wake-pool: radial-gradient(ellipse calc(var(--space-48) * 2) var(--space-48) at calc(var(--slide-px, 0px) + var(--slide-submit-height) / 2) 72%,
+    color-mix(in oklab, var(--slide-submit-accent) 72%, transparent), transparent);
+  --slide-submit-wake-tide: linear-gradient(90deg, color-mix(in oklab, var(--slide-submit-accent) 8%, transparent),
+    color-mix(in oklab, var(--slide-submit-accent) 40%, transparent) calc(var(--slide-px, 0px) + var(--slide-submit-height) / 2));
+  --slide-submit-wake-mask: linear-gradient(90deg, black calc(var(--slide-px, 0px) + var(--space-20)), transparent calc(var(--slide-px, 0px) + var(--space-64) + var(--space-24)));
+  /* The wait, alive: a turning rim, a halo, light pooling toward the bottom of the screen, motes circling. */
+  --slide-submit-accent-light: color-mix(in oklab, var(--slide-submit-accent) 55%, var(--ink-primary));
+  --slide-submit-rim-gap: var(--space-4);
+  --slide-submit-rim-width: var(--space-2);
+  --slide-submit-rim: conic-gradient(var(--slide-submit-accent), var(--slide-submit-accent-light), var(--slide-submit-accent), var(--slide-submit-accent-light), var(--slide-submit-accent));
+  --slide-submit-rim-period: calc(var(--duration-1600) * 2);
+  --slide-submit-halo-reach: var(--space-32);
+  --slide-submit-halo: radial-gradient(circle, color-mix(in oklab, var(--slide-submit-accent) 60%, transparent) 45%, transparent 70%);
+  --slide-submit-halo-blur: var(--blur-16);
+  --slide-submit-halo-rest: var(--opacity-70);
+  --slide-submit-halo-low: .45;
+  --slide-submit-halo-low-scale: .9;
+  --slide-submit-halo-high-scale: 1.12;
+  --slide-submit-halo-period: calc(var(--duration-480) * 2.5);
+  /* 2x larger loader glow, built up gradually from the slider drag (--slide-energy 0 → 1) into the collapsed loader. */
+  --slide-submit-pool-width: calc(var(--space-64) * 12);
+  --slide-submit-pool-height: calc(var(--space-64) * 7);
+  --slide-submit-pool-drop: calc(var(--space-64) * 1.5);
+  --slide-submit-pool-drag-scale-x: .55;
+  --slide-submit-pool-drag-scale-y: .45;
+  --slide-submit-pool: radial-gradient(ellipse 50% 100% at 50% 100%, color-mix(in oklab, var(--slide-submit-accent) 46%, transparent),
+    color-mix(in oklab, var(--slide-submit-accent) 18%, transparent) 50%, transparent 100%);
+  --slide-submit-pool-rest: .8;
+  --slide-submit-pool-low: var(--opacity-55);
+  --slide-submit-pool-low-scale: .92 .88;
+  --slide-submit-pool-high-scale: 1.06 1.04;
+  --slide-submit-pool-period: calc(var(--duration-1600) + var(--duration-200));
+  --slide-submit-orbit-reach: calc(var(--space-64) + var(--space-32));
+  --slide-submit-orbit-mask: radial-gradient(circle, black 30%, transparent 70%);
+}
+/* The work is done: everything that was lit in the accent turns to the colour of the check. */
+[data-slide-submit='sent'] { --slide-submit-accent: var(--accent-ok); }
+/* The route while it works and once it has arrived (PaymentCard, landing 'destination'). */
+[data-landing='destination'] {
+  --slide-route-live: var(--accent-signal);
+  --slide-route-ring-width: var(--space-2);
+  --slide-route-ring-glow: 0 0 var(--space-20) color-mix(in oklab, var(--slide-route-live) 50%, transparent);
+  --slide-route-ring-glow-full: 0 0 var(--space-24) color-mix(in oklab, var(--slide-route-live) 70%, transparent);
+  --slide-route-holding: color-mix(in oklab, var(--slide-route-live) 18%, var(--surface-2));
+  --slide-route-spent: .25;
+  --slide-route-spent-scale: .92;
+  --slide-route-full-scale: 1.08;
+}
+[data-landing='destination'][data-success] { --slide-route-live: var(--accent-ok); }
+/* The ring that brings the result (RingSweep, after Premlab's ring sweep): in the colour of success, from the knob. */
+[data-ring-sweep] {
+  --ring-sweep-duration: calc(var(--duration-1600) - var(--duration-120));
+  --ring-sweep-ease: var(--ease-decel);
+  --ring-sweep-width: .16;
+  --ring-sweep-grow: 1.6;
+  --ring-sweep-fade: .5;
+  --ring-sweep-strength: .9;
+  --ring-sweep-wake: 1.3;
+  --ring-sweep-core: .35;
+  --ring-sweep-rim: .15;
+  --ring-sweep-wobble: .12;
+  --ring-sweep-hue-spread: .5;
+  --ring-sweep-vivid: .6;
+  --ring-sweep-quality: .5;
+  --ring-sweep-pull: 22;
+  --ring-sweep-blur: var(--blur-8);
+  --ring-sweep-color-1: color-mix(in oklab, var(--accent-ok) 60%, var(--ink-primary));
+  --ring-sweep-color-2: var(--accent-ok);
+  --ring-sweep-color-3: color-mix(in oklab, var(--accent-ok) 80%, var(--accent-signal));
+  --ring-sweep-color-4: var(--accent-ok);
+  --ring-sweep-color-5: color-mix(in oklab, var(--accent-ok) 55%, var(--surface-0));
+}
+/* The light through the route while it works (FlowLight, after Premlab's slide-to-submit-v2): the strokes sit dim and one
+   band runs through them, seen only inside them. */
+[data-landing='destination'] {
+  --slide-flow-dim: .35;
+  /* White-hot where the band is brightest, as a flare is; the band's body in the live colour either side of it. */
+  --slide-flow-core: color-mix(in oklab, var(--slide-route-live) 35%, var(--ink-primary));
+  --slide-flow-body: .9;
+}
+[data-landing='receipt'] {
+  --slide-receipt-glow: 0 0 var(--space-64) var(--space-16) color-mix(in oklab, var(--accent-ok) 35%, transparent);
+}
+/* Full-page inset edge glow after the ring sweep (PageAuraBeam, adapted from Premlab's AuraBeam inset mode). */
+[data-page-aura] {
+  --page-aura-reach: .8;
+  --page-aura-sides: .15;
+  --page-aura-intensity: 1.1;
+  --page-aura-speed: .6;
+  --page-aura-rays: 6;
+  --page-aura-amplitude: .5;
+  --page-aura-spread: 1;
+  --page-aura-quality: .5;
+  --page-aura-color-1: var(--gain-glow);
+  --page-aura-color-2: var(--viz-2);
+  --page-aura-color-3: var(--accent-ok);
+  --page-aura-color-4: var(--viz-2);
+  --page-aura-color-5: var(--gain-glow);
+}

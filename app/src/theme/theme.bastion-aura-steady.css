@@ -11,11 +11,7 @@
   --home-trend-up: var(--ink-secondary);
   --home-trend-down: var(--ink-secondary);
 
-  /* The alert's action is the screen's main one and the agent's, so it carries the copper; the due icon steps out of the
-     brand colour's way, and the copper hairline marks the alert as the agent's. */
-  --dock-alert-action-fill: transparent;
-  --dock-alert-action-ink: var(--accent-signal);
-  --dock-alert-action-edge: var(--accent-signal);
+  /* The due icon steps out of the brand colour's way, and the copper hairline marks the alert as the agent's. */
   --dock-alert-due-tone: var(--ink-secondary);
   --dock-alert-due-rim: var(--accent-signal);
 

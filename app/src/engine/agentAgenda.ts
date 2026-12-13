@@ -3,9 +3,9 @@
 // Authored prompts, not derived data. An item with `prompt` runs a scenario;
 // the rest are said as written and get the assistant's honest "not yet".
 // The mortgage top-up left the list for the portfolio review (2026-12-01, direct feedback). It still answers the home's
-// "Mortgage due today" alert, which asks it with this prompt.
-export const MORTGAGE_TOP_UP = { id: 'mortgage', text: 'Top up the mortgage account, it’s short for today’s repayment.', prompt: 'Top up the mortgage account',
-  handover: 'your mortgage account is $190 short for today’s repayment. Shall we top it up?' } as const;
+// "Mortgage on Friday" alert, which asks it with this prompt.
+export const MORTGAGE_TOP_UP = { id: 'mortgage', text: 'Cover Friday’s mortgage payment, Spending will be short.', prompt: 'Cover my mortgage payment',
+  handover: 'Spending will be $215.89 short for Friday’s mortgage payment. Shall we cover it?' } as const;
 
 export const AGENT_SUGGESTIONS = [
   { id: 'portfolio', text: 'View portfolio details', prompt: 'How did my portfolio do last month?', sceneId: 'portfolio-last-month',

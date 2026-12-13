@@ -45,12 +45,16 @@
   animation-iteration-count: infinite;
 }
 
+/* One loop moves the gradient exactly one tile (a 250% image repeats every 2.5 label widths, and its position moves 1.5
+   widths per 100%, so 166.667%), so the band crosses once and the loop joins without a seam. Travelling to -100% (3
+   widths) let the next tile's band start across the label and snap back: the shimmer seemed to start twice (2026-12-13,
+   direct feedback). PaymentCard's and Sheet's title shimmers share the geometry and the travel. */
 @keyframes merlin-thinking-shimmer {
   0% {
     background-position: 100% 0;
   }
   100% {
-    background-position: -100% 0;
+    background-position: -66.667% 0;
   }
 }
 

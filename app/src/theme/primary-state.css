@@ -19,6 +19,27 @@
   transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
 }
 .astryx-button.primary:disabled::after { opacity: 1; }
+
+/* High-contrast / white action variant (e.g. confirmation Done over a lit screen): ink-primary pill with surface-0 ink,
+   derived from every theme's own ground and primary ink so dark and light themes both stay legible. */
+:root {
+  --action-contrast-fill: var(--ink-primary);
+  --action-contrast-fill-hover: color-mix(in oklab, var(--ink-primary) 90%, var(--surface-0));
+  --action-contrast-ink: var(--surface-0);
+}
+.astryx-button.contrast:not(#\#):not(#\#):not(#\#):not(#\#) {
+  background: var(--action-contrast-fill);
+  color: var(--action-contrast-ink);
+  border-color: transparent;
+  font-weight: 600;
+  transition-property: background-color, color, opacity, box-shadow, transform;
+  transition-duration: var(--motion-enter-duration), var(--motion-enter-duration), var(--motion-enter-duration), var(--motion-enter-duration), var(--duration-fast);
+  transition-timing-function: var(--motion-enter-ease);
+}
+.astryx-button.contrast:not(:disabled):hover:not(#\#):not(#\#):not(#\#):not(#\#) {
+  background: var(--action-contrast-fill-hover);
+}
 @media (prefers-reduced-motion: reduce) {
-  .astryx-button.primary:not(#\#):not(#\#):not(#\#), .astryx-button.primary::after { transition: none; }
+  .astryx-button.primary:not(#\#):not(#\#):not(#\#), .astryx-button.primary::after,
+  .astryx-button.contrast:not(#\#):not(#\#):not(#\#):not(#\#) { transition: none; }
 }

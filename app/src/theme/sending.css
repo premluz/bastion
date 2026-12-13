@@ -36,11 +36,39 @@
      them on the bounciest spring, then the check draws itself. */
   --send-converge-duration: var(--duration-480);
   --send-converge-ease: var(--ease-float);
+  /* An arrow as the energy passes under it (PaymentCard). */
+  --send-chevron-glow: drop-shadow(0 0 var(--space-4) color-mix(in oklab, var(--accent-signal) 70%, transparent));
+  /* The energy crossing the lane while a transfer runs (TransferEnergy): kept faint, so the arrows carry the motion. */
+  --send-energy-opacity: var(--opacity-55);
+  --send-energy-flow-gather: .3;
+  /* Its landing: a bloom, warm at the core, that the check opens out of, and a wave that lets go of it. */
+  --send-energy-bloom-core: color-mix(in oklab, var(--accent-ok) 60%, var(--ink-primary));
+  --send-energy-bloom-mid: .5;
+  --send-energy-bloom-peak: .85;
+  --send-energy-bloom-from: .2;
+  --send-energy-bloom-to: 1.5;
+  --send-energy-bloom-delay: calc(var(--send-mark-delay) / 2);
+  --send-energy-bloom-duration: calc(var(--duration-480) * 1.5);
+  --send-energy-wave-peak: .6;
+  --send-energy-wave-to: 2.4;
+  --send-energy-wave-duration: calc(var(--duration-480) * 2);
+  /* The sender's disc as the coin leaves it, the receiver's as it arrives, and both as they step back for the check. */
+  --send-give-scale: .94;
+  --send-take-scale: 1.06;
+  --send-party-recede-scale: .8;
   --send-mark-size: calc(var(--space-64) + var(--space-16));
   --send-mark-from-scale: .4;
   --send-mark-glow: 0 0 var(--space-48) var(--send-ripple-color-done);
   /* The check's halo at its brightest as the rings release, then back to --send-mark-glow. */
   --send-mark-glow-flare: 0 0 var(--space-64) var(--space-16) var(--send-ripple-color-done);
+  /* The mark's one turn in depth as it lands (axis, then angle), and how far the eye stands from it. */
+  --send-mark-turn-from: .25 1 0 -1turn;
+  --send-mark-perspective: calc(var(--space-64) * 6);
+  /* After the check is drawn: the ring that lets go of the mark's edge, and the light that crosses its face. */
+  --send-mark-ring-scale: 1.9;
+  --send-mark-ring-duration: calc(var(--duration-480) * 2);
+  --send-mark-sheen: linear-gradient(110deg, transparent 40%, color-mix(in oklab, white 55%, transparent) 50%, transparent 60%);
+  --send-mark-sheen-duration: calc(var(--duration-320) * 2);
   --send-check-size: 55%;
   --send-mark-delay: var(--duration-200);
   --send-mark-duration: var(--duration-550);

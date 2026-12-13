@@ -20,8 +20,6 @@ import styles from './CalmHomePage.module.css';
 const TREND_SEED = 'home-total-trend';
 const TREND_WEEKS = 12;
 const TREND_STEPS_BETWEEN = 3;
-/** The span the trend covers, said over the slides home's chart: twelve drawn weeks and the real one. */
-const TREND_RANGE = 'Past 3 months';
 /** The tabs home's card pages: Money and Investments, and what follows (the dots do not move yet). */
 const CARD_PAGES = 3;
 const trendSeries = () => densifyForDisplay(backfillForDisplay(resolveInvestmentsSeries(), TREND_SEED, TREND_WEEKS), TREND_SEED, TREND_STEPS_BETWEEN);
@@ -58,7 +56,7 @@ export function CalmHomePage({ onSelectMoney, onSelectSaving, onSelectInvestment
   // sees it: behind the assistant the home keeps the figures it last showed, and they roll as it comes back (MoneyText rolls a
   // changed figure); a home that lands fresh turns its reels from those figures instead of counting up to the new ones.
   // The balance is the ledger's (2026-11-20), so any journey that moved money moves these figures too.
-  const { total: money, spending, saving } = useMoney();
+  const { total: money, spending, saving, spentThisMonth } = useMoney();
   const shownMoney = useBalanceStore((state) => state.shownMoney) ?? money;
   const shownSpending = useBalanceStore((state) => state.shownSpending) ?? spending;
   const markShown = useBalanceStore((state) => state.markShown);
@@ -76,8 +74,8 @@ export function CalmHomePage({ onSelectMoney, onSelectSaving, onSelectInvestment
   return (
     <div className={`${agentStyles.root} ${styles.root}`} data-receding={isReceding ? '' : undefined} data-variant={variant} data-texture={hasTexture ? '' : undefined} data-layout={layout} inert={isReceding} aria-hidden={isReceding || undefined}>
       {layout !== 'cards' ? <div className={styles.slides} data-recede-step="6"><HomeSlides accounts={accounts} shown={shown} spending={shownCash.spending} saving={shownCash.saving}
-        isHidden={isHidden} onToggleHidden={totalProps.onToggleHidden} trend={trend} trendRange={TREND_RANGE} isUp={summary.changeAbs >= 0}
-        investmentsChange={summary.changePercent} earningRate={MONEY_PLACEHOLDER.earningRate} holdings={summary.rows}
+        spentThisMonth={spentThisMonth} isHidden={isHidden} onToggleHidden={totalProps.onToggleHidden} trend={trend} isUp={summary.changeAbs >= 0}
+        investmentsAllTimeChange={summary.allTimeReturnPercent} earningRate={MONEY_PLACEHOLDER.earningRate} holdings={summary.rows}
         onSelectMoney={onSelectMoney} onSelectSaving={onSelectSaving} onSelectInvestments={onSelectInvestments} onSuggestion={onSuggestion}
         paging={layout === 'pages' || hasDots ? 'pages' : 'peek'} /></div>
       : <>{variant === 'recent' ? <div className={styles.total} data-recede-step="6">

@@ -9,10 +9,13 @@ import { ChevronRightIcon, CurrencyDollarIcon, HomeIcon, WalletIcon } from '@her
 import { RollingText } from '../trail/RollingText';
 import { StreamingText } from '../trail/StreamingText';
 import { PaymentTransferDetails } from './PaymentTransferDetails';
+import { FlowLight } from './FlowLight';
+import { TransferEnergy } from './TransferEnergy';
 import type { PaymentCardProps, PaymentParty } from '../../contracts/props/payment-card';
 import '../../theme/approval.css';
 import heroBalanceStyles from '../../theme/heroBalance.module.css';
 import '../../theme/sending.css';
+import '../../theme/slide-submit.css';
 import styles from './PaymentCard.module.css';
 
 
@@ -34,23 +37,29 @@ function PartyDisc({ party }: { party: PaymentParty }) {
 
 // data-pane-part marks what a full-screen stage and the card in the thread both show, so it can travel between the two
 // (shell PaneStage; attributes only, CLAUDE.md rule 7).
-function TransferRoute({ from, to, isSuccess, isPending, inline }: {
-  from: PaymentParty; to: PaymentParty; isSuccess: boolean; isPending: boolean; inline: boolean;
+function TransferRoute({ from, to, isSuccess, isPending, inline, landing }: {
+  from: PaymentParty; to: PaymentParty; isSuccess: boolean; isPending: boolean; inline: boolean; landing: PaymentCardProps['landing'];
 }) {
-  return <div className={styles.route} data-success={isSuccess ? '' : undefined}
+  const hasCheck = isSuccess && landing !== 'destination';
+  // A receipt brought by the ring lands part by part as the rim crosses it (shell RingSweep, data-ring-crossed).
+  const wake = landing === 'receipt' ? '' : undefined;
+  return <div className={styles.route} data-success={isSuccess ? '' : undefined} data-landing={landing}
     data-pending={isPending ? '' : undefined} data-inline={inline ? '' : undefined} aria-hidden="true">
-    <span className={styles.party} data-side="from" data-pane-part="party-from"><span className={styles.disc}><PartyDisc party={from} /></span></span>
-    <span className={styles.lane} data-pane-part="lane">
+    <span className={styles.party} data-side="from" data-pane-part="party-from" data-ring-wake={wake}><span className={styles.disc} data-flow-stroke="ring"><PartyDisc party={from} /></span></span>
+    <span className={styles.lane} data-pane-part="lane" data-ring-wake={wake}>
       <span className={styles.chevrons}>
-        <ChevronRightIcon className={styles.chevron} />
-        <ChevronRightIcon className={styles.chevron} />
-        <ChevronRightIcon className={styles.chevron} />
+        <ChevronRightIcon className={styles.chevron} data-flow-stroke="chevron" />
+        <ChevronRightIcon className={styles.chevron} data-flow-stroke="chevron" />
+        <ChevronRightIcon className={styles.chevron} data-flow-stroke="chevron" />
       </span>
-      {isSuccess && <span className={styles.mark}>
+      {/* Landing at the destination, the light runs inside the strokes instead (FlowLight). */}
+      {landing === 'check' && <TransferEnergy isPending={isPending} isSuccess={hasCheck} />}
+      {hasCheck && <span className={styles.mark} data-pane-part="check" data-pane-fit="box">
         <svg viewBox="0 0 24 24" className={styles.check}><path d="M6.5 12.5l3.5 3.5 7.5-8" pathLength={1} /></svg>
       </span>}
     </span>
-    <span className={styles.party} data-side="to" data-pane-part="party-to"><span className={styles.disc}><PartyDisc party={to} /></span></span>
+    <span className={styles.party} data-side="to" data-pane-part="party-to" data-ring-wake={wake}><span className={styles.disc} data-flow-stroke="ring"><PartyDisc party={to} /></span></span>
+    {isPending && landing === 'destination' && <FlowLight />}
   </div>;
 }
 
@@ -71,7 +80,7 @@ function Amount({ amount, page }: { amount: string; page: boolean }) {
 }
 
 // Each end's name, always (2026-11-07, direct feedback), and what the transfer does to it, centred under its disc. Once
-// the transfer lands the two ends have met in the check, so their names give way to one line under it, "Sent to …"
+// the transfer lands the two ends have stepped back for the check, so their names give way to one line under it, "Sent to …"
 // (2026-12-03, direct feedback; supersedes the 2026-10-31 captions rolling to their outcome and staying).
 function PartyCaptions({ from, to, isLanded }: { from: PaymentParty; to: PaymentParty; isLanded: boolean }) {
   if (isLanded) return <div className={styles.sentTo} data-pane-part="sent-to">
@@ -110,12 +119,14 @@ export function PaymentCard(props: PaymentCardProps) {
   const playsInline = inline || page;
   const editing = props.mode === 'editing';
   const success = props.mode === 'sent';
+  // The ends give way to "Sent to …" only where a check takes the lane.
+  const landed = success && props.landing !== 'destination';
   const pending = props.mode === 'sending';
   const inlineLabel = pending ? 'Sending…' : success ? 'Transfer complete' : props.title;
   const from = props.from ?? CURRENT_ACCOUNT;
   const detailRows = [{ label: 'From', value: from.name }, { label: 'To', value: props.to.name }, ...props.details,
     ...(props.purpose ? [{ label: 'Note', value: props.purpose }] : [])];
-  return <div ref={root} className={styles.root} data-payment-card={props.mode} data-presentation={props.presentation}>
+  return <div ref={root} className={styles.root} data-payment-card={props.mode} data-presentation={props.presentation} data-landing={props.landing}>
     <Card variant="default" padding={0} className={styles.card ?? ''}>
       {!playsInline && <header className={styles.header}><Text type="body" weight="medium">{props.title}</Text></header>}
       {editing ? <div className={styles.fields}>
@@ -126,12 +137,12 @@ export function PaymentCard(props: PaymentCardProps) {
       </div> : inline ? <>
         <InlineStateLabel label={inlineLabel} pending={pending} />
         <div className={styles.inlineAmount}><Amount amount={props.amount} page={false} /></div>
-        <TransferRoute from={from} to={props.to} isSuccess={success} isPending={pending} inline />
-        <PartyCaptions from={from} to={props.to} isLanded={success} />
+        <TransferRoute from={from} to={props.to} isSuccess={success} isPending={pending} inline landing={props.landing} />
+        <PartyCaptions from={from} to={props.to} isLanded={landed} />
         <div className={styles.summary}><PaymentTransferDetails rows={detailRows} /></div>
       </> : <>
-        <TransferRoute from={from} to={props.to} isSuccess={success} isPending={playsInline && pending} inline={playsInline} />
-        <PartyCaptions from={from} to={props.to} isLanded={success} />
+        <TransferRoute from={from} to={props.to} isSuccess={success} isPending={playsInline && pending} inline={playsInline} landing={props.landing} />
+        <PartyCaptions from={from} to={props.to} isLanded={landed} />
         {/* A page's title and its send's progress are its header's (ActionConfirmStep). */}
         <div className={styles.summary}>
           <Amount amount={props.amount} page={page} />

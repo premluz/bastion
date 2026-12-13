@@ -70,8 +70,9 @@ export function GlowDock({ state, onOpen, onClose, composer, composerActions, th
   const isOpen = state.mode === 'composer';
   const composerRef = useComposerReach<HTMLDivElement>(isOpen);
   // Search and actions in the assistant's own field (2026-12-06): what the typed words could open, over the composer.
-  const predictions = useAssistantPredictions(state, onClose);
-  const isPredicting = isOpen && predictions.results.length > 0;
+  const predictions = useAssistantPredictions(state, onClose, isOpen);
+  // Counted with the rows still leaving, so the landing comes back only once they are gone (2026-12-08).
+  const isPredicting = isOpen && predictions.rows.length > 0;
   const assembly = useChatCubeAssembly(state.messages.length, landingMonolith && config.agent.cubeAssembly);
   const swipe = useSwipeUp<HTMLDivElement>(() => {
     if (state.mode === 'idle') onOpen();
@@ -116,7 +117,7 @@ export function GlowDock({ state, onOpen, onClose, composer, composerActions, th
     {isOpen && <div className={styles.sheet}>
       {isWorking && <div className={shadeStyles.shade} aria-hidden="true" />}
       {isWorking && <div ref={threadRef} className={styles.thread} role="log" aria-label="Assistant transcript" tabIndex={0} onClickCapture={assembly.onAction}>{thread}</div>}
-      {isPredicting && <AssistantPredictions results={predictions.results} onChoose={predictions.choose} />}
+      {isPredicting && <AssistantPredictions rows={predictions.rows} onChoose={predictions.choose} onExited={predictions.release} />}
       <div ref={composerRef} className={landingMonolith ? `${styles.composer} ${monolithStyles.composer}` : styles.composer} data-pane-stage-lowers="" data-composer={config.agent.composer} {...closeSwipe.handlers}>
         {composer}
         {/* Below the bar (2026-10-27, direct feedback): back on the left, the voice buttons on the right,

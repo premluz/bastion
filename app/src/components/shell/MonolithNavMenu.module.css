@@ -70,7 +70,7 @@
    into focus from the trigger outward. The panel as a whole drifts up a little. Start menus grow from the left corner,
    end menus from the right. The glass leaves the panel's own box for the layer, so the panel itself has no fill, edge or
    blur to animate. */
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#) {
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#) {
   isolation: isolate;
   border-color: transparent;
   background: none;
@@ -78,7 +78,7 @@
   backdrop-filter: none;
   animation: liquid-drift var(--liquid-pop-duration) var(--liquid-pop-drift-ease) both;
 }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover))::before {
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) :global(div):has(> .popover:global(.astryx-popover))::before {
   content: '';
   position: absolute;
   inset: calc(var(--shell-edge-width) * -1);
@@ -95,11 +95,11 @@
     liquid-pane-height var(--liquid-pop-duration) var(--liquid-pane-height-ease) both,
     liquid-fade var(--liquid-pop-fade-duration) var(--ease-decel) both;
 }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popoverEnd:global(.astryx-popover))::before { transform-origin: 100% 100%; }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .popover:global(.astryx-popover) {
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) :global(div):has(> .popoverEnd:global(.astryx-popover))::before { transform-origin: 100% 100%; }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .popover:global(.astryx-popover) {
   animation: liquid-reveal-start var(--liquid-pop-duration) var(--liquid-pop-grow-ease) both;
 }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .popoverEnd:global(.astryx-popover) { animation-name: liquid-reveal-end; }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .popoverEnd:global(.astryx-popover) { animation-name: liquid-reveal-end; }
 /* Width and height on two properties (scale and transform compose), so each axis has its own spring (apple-design §3). */
 @keyframes liquid-pane-width { from { scale: var(--liquid-pane-from-x) 1; } }
 @keyframes liquid-pane-height { from { transform: scaleY(var(--liquid-pane-from-y)); } }
@@ -115,22 +115,22 @@
 @keyframes liquid-fade { from { opacity: 0; } }
 
 /* The items come from the trigger outward (the last row, nearest it, first), each blurring into focus. */
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item {
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .menu .item {
   animation: liquid-item-in var(--duration-200) var(--motion-enter-ease) both;
   animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 4);
 }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(1) { animation-delay: var(--liquid-pop-item-delay); }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(2) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger)); }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(3) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 2); }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item:nth-last-child(4) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 3); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .menu .item:nth-last-child(1) { animation-delay: var(--liquid-pop-item-delay); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .menu .item:nth-last-child(2) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger)); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .menu .item:nth-last-child(3) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 2); }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .menu .item:nth-last-child(4) { animation-delay: calc(var(--liquid-pop-item-delay) + var(--liquid-pop-item-stagger) * 3); }
 @keyframes liquid-item-in { from { opacity: 0; translate: 0 var(--space-8); filter: blur(var(--blur-8)); } }
 
 /* Reduced motion: the pane fades in, nothing stretches, drifts, clips or blurs. */
 @media (prefers-reduced-motion: reduce) {
-  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#),
-  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .popover:global(.astryx-popover),
-  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .menu .item { animation: none; }
-  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) :global(div):has(> .popover:global(.astryx-popover))::before { animation: liquid-fade var(--liquid-pop-fade-duration) var(--ease-decel) both; }
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) :global(div):has(> .popover:global(.astryx-popover)):not(#\#):not(#\#):not(#\#):not(#\#),
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .popover:global(.astryx-popover),
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .menu .item { animation: none; }
+  :global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) :global(div):has(> .popover:global(.astryx-popover))::before { animation: liquid-fade var(--liquid-pop-fade-duration) var(--ease-decel) both; }
 }
 
 /* Held (useLongPress), the button shows no callout or text selection. */
@@ -144,7 +144,7 @@
   backdrop-filter: none;
 }
 :global(div):has(> .stack:global(.astryx-popover)):not(#\#):not(#\#):not(#\#)::before { content: none; }
-:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'])) .stack:global(.astryx-popover) { animation: none; }
+:global(:root:is([data-material='liquid'], [data-theme='bastion-aura'], [data-theme='bastion-aura-square'], [data-theme='bastion-aura-steady'], [data-theme='bastion-aura-light'], [data-theme='bastion-cobalt'], [data-theme='bastion-cobalt-square'], [data-theme='bastion-cobalt-light'])) .stack:global(.astryx-popover) { animation: none; }
 
 /* Closing (MonolithNavigation, 2026-11-07, direct feedback): the reverse of the way in — the item farthest from the
    trigger leaves first, each sinking and blurring away, and the pane fades with them while the scrim does. */

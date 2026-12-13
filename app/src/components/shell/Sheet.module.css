@@ -172,7 +172,7 @@
 }
 @keyframes sheet-title-shimmer {
   from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
+  to { background-position: -66.667% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

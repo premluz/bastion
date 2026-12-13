@@ -1,0 +1,12 @@
+/* Full-page inset edge glow (theme/slide-submit.css --page-aura-*): anchors to the nearest positioned screen
+   (FlowLayer / PaneStage) behind header, receipt and footer, uncovered by RingSweep's expanding distortion wave. */
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.root[data-fallback] { background: var(--slide-submit-afterglow); }
+.canvas { display: block; width: 100%; height: 100%; }

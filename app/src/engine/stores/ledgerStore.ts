@@ -15,8 +15,8 @@ interface LedgerState {
 
 const STORAGE_KEY = 'bastion-ledger';
 /** Raised to start every device over from the seed once (2026-12-06, Prem: repeated demo runs had drained Money to $37.37,
- *  so the mortgage top-up was refused). */
-const STORAGE_VERSION = 2;
+ *  so the mortgage top-up was refused); raised again when Spending gained its EUR, USDC and USDT accounts (2026-12-13). */
+const STORAGE_VERSION = 3;
 const PersistedSchema = z.object({ ledger: LedgerSchema });
 
 export const useLedgerStore = create<LedgerState>()(persist((set, get) => ({

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyTopUpAction, createTopUpState, parseTopUpRequest, parseTopUpVoice, shortfallCents, tickTopUp, TOP_UP_DEMO } from './mortgageTopUpState';
+import { seedLedger } from './ledger/seed';
+import { spendingCents } from './ledger/selectors';
+import { applyTopUpAction, coverCents, createTopUpState, parseTopUpRequest, parseTopUpVoice, shortfallCents, tickTopUp, TOP_UP_DEMO } from './mortgageTopUpState';
 
 const steps = [850, 850, 850];
 const atOptions = () => {
@@ -9,6 +11,12 @@ const atOptions = () => {
 };
 
 describe('mortgage top-up', () => {
+  it('is Spending as the ledger seeds it, short of Friday’s debit, covered to the next whole dollar', () => {
+    expect(TOP_UP_DEMO.spendingCents).toBe(spendingCents(seedLedger(new Date('2026-12-13T12:00:00'))));
+    expect(shortfallCents).toBe(21589);
+    expect(coverCents).toBe(21600);
+  });
+
   it('recognises top-up requests about the mortgage only', () => {
     expect(parseTopUpRequest('Top up the mortgage account, it’s short for today’s repayment.')).toEqual({ kind: 'mortgage-top-up' });
     expect(parseTopUpRequest('cover my mortgage')).not.toBeNull();
@@ -25,19 +33,20 @@ describe('mortgage top-up', () => {
     expect(tickTopUp(state, 849, steps)).toBe(state);
     state = tickTopUp(state, 850, steps);
     expect(state).toMatchObject({ stage: 'checking', step: 1, dueAt: 1700 });
-    expect(atOptions()).toMatchObject({ stage: 'options', amountCents: shortfallCents });
+    expect(atOptions()).toMatchObject({ stage: 'options', amountCents: coverCents });
   });
 
   it('needs a source before review; a spoken source advances straight to it', () => {
     expect(applyTopUpAction(atOptions(), { type: 'continue' }, 0).error).toMatch(/Choose/);
-    const voice = parseTopUpVoice('from my money balance please', atOptions());
-    expect(voice).toEqual({ type: 'source', value: 'money', advance: true });
-    expect(applyTopUpAction(atOptions(), voice!, 0)).toMatchObject({ stage: 'review', source: 'money' });
-    expect(parseTopUpVoice('money or usdc', atOptions())).toBeNull();
+    const voice = parseTopUpVoice('take it from my savings please', atOptions());
+    expect(voice).toEqual({ type: 'source', value: 'saving', advance: true });
+    expect(applyTopUpAction(atOptions(), voice!, 0)).toMatchObject({ stage: 'review', source: 'saving' });
+    expect(parseTopUpVoice('sell some ethereum', atOptions())).toEqual({ type: 'source', value: 'eth', advance: true });
+    expect(parseTopUpVoice('savings or eth', atOptions())).toBeNull();
   });
 
   it('accepts, sends for the demo duration and lands', () => {
-    const review = applyTopUpAction(atOptions(), { type: 'source', value: 'usdc', advance: true }, 0);
+    const review = applyTopUpAction(atOptions(), { type: 'source', value: 'eth', advance: true }, 0);
     expect(parseTopUpVoice('yes go ahead', review)).toEqual({ type: 'accept' });
     expect(parseTopUpVoice('no, cancel that', review)).toEqual({ type: 'cancel' });
     const sending = applyTopUpAction(review, { type: 'accept' }, 1000);
@@ -46,9 +55,9 @@ describe('mortgage top-up', () => {
   });
 
   it('edits the amount within what the source holds', () => {
-    const editing = applyTopUpAction(applyTopUpAction(atOptions(), { type: 'source', value: 'usdc', advance: true }, 0), { type: 'edit' }, 0);
+    const editing = applyTopUpAction(applyTopUpAction(atOptions(), { type: 'source', value: 'saving', advance: true }, 0), { type: 'edit' }, 0);
     const tooMuch = applyTopUpAction(editing, { type: 'change', field: 'amount', value: '2000' }, 0);
-    expect(tooMuch.error).toMatch(/USDC/);
+    expect(tooMuch.error).toMatch(/Saving/);
     expect(applyTopUpAction(tooMuch, { type: 'save' }, 0).stage).toBe('editing');
     const fine = applyTopUpAction(editing, { type: 'change', field: 'amount', value: '200' }, 0);
     expect(applyTopUpAction(fine, { type: 'save' }, 0)).toMatchObject({ stage: 'review', amountCents: 20000 });
@@ -56,12 +65,12 @@ describe('mortgage top-up', () => {
 
   it('ignores everything once finished', () => {
     const cancelled = applyTopUpAction(atOptions(), { type: 'cancel' }, 0);
-    expect(applyTopUpAction(cancelled, { type: 'source', value: 'money' }, 0)).toBe(cancelled);
+    expect(applyTopUpAction(cancelled, { type: 'source', value: 'saving' }, 0)).toBe(cancelled);
   });
 
   it('starts at the question when opened from the home alert, which has already said what is wrong', () => {
     const fromAlert = createTopUpState(1000, 850, true);
-    expect(fromAlert).toMatchObject({ stage: 'options', dueAt: 0, amountCents: shortfallCents });
+    expect(fromAlert).toMatchObject({ stage: 'options', dueAt: 0, amountCents: coverCents });
     expect(createTopUpState(1000, 850)).toMatchObject({ stage: 'checking', dueAt: 1850 });
   });
 });

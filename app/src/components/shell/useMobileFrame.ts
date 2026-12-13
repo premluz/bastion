@@ -45,7 +45,7 @@ export interface MobileFrameProps {
 
 
 // Quotes what was heard (2026-10-09): speech engines mishear ("top of" for "top up"), and a bare "can't help" hid that.
-const voiceUnavailableReply = (heard: string) => `I heard “${heard}”, but I can’t help with that yet. Try saying, “Top up the mortgage account” or “Send 50 dollars to Daniel for coffee.”`;
+const voiceUnavailableReply = (heard: string) => `I heard “${heard}”, but I can’t help with that yet. Try saying, “Cover my mortgage payment” or “Send 50 dollars to Daniel for coffee.”`;
 
 // Storybook-local state, now with live scene resolution and a real
 // thinking-trail playback — the resolver and trail player calls are real

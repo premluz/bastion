@@ -30,6 +30,6 @@ export function symbolOf(assetId: string): string {
 export function seedLedger(now: Date): Ledger {
   const holdings: Holding[] = walletHoldings.map((holding) => ({ assetId: holding.entityId, symbol: symbolOf(holding.entityId),
     quantity: holding.quantity, costBasis: holding.costBasis }));
-  return { version: 1, seededAt: now.toISOString(), cashCents: LEDGER_SEED.cashCents, mortgageCents: LEDGER_SEED.mortgageCents,
+  return { version: 1, seededAt: now.toISOString(), cashCents: LEDGER_SEED.cashCents, spendingPots: { ...LEDGER_SEED.spendingPots }, mortgageCents: LEDGER_SEED.mortgageCents,
     holdings, transactions: generateHistory(LEDGER_SEED, now, { ...CONTACTS }) };
 }

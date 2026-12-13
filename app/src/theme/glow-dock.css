@@ -137,10 +137,13 @@
   --dock-tabs-inset: var(--space-4);
   /* The assistant's bar's own height (2026-11-25, Prem: the home banner the same size as the assistant's search). */
   --dock-alert-height: var(--dock-bar-height);
-  /* The alert's action chip and its due marking, as hooks a theme can recolour (Aura Steady, 2026-11-21). */
-  --dock-alert-action-fill: var(--surface-2);
-  --dock-alert-action-ink: var(--ink-primary);
-  --dock-alert-action-edge: transparent;
+  /* Subtle reflection of the leading mark inside the left end of the alert glass pane (warning due, or green check once sent). */
+  --dock-alert-glow: radial-gradient(65% 110% at 24% 50%, color-mix(in oklab, var(--dock-alert-due-tone) 18%, transparent),
+    color-mix(in oklab, var(--dock-alert-due-tone) 6%, transparent) 55%, transparent);
+  --dock-alert-sent-glow: radial-gradient(65% 110% at 24% 50%, color-mix(in oklab, var(--gain-glow) 18%, transparent),
+    color-mix(in oklab, var(--accent-ok) 7%, transparent) 55%, transparent);
+  --dock-alert-glow-width: calc(var(--dock-alert-height) * 2.5);
+  --dock-alert-glow-blur: var(--blur-8);
   /* Where the assistant's bar sits (2026-11-25, measured: 4 px above the old spot), so the two bars hold one place. */
   --dock-alert-bottom: calc(var(--dock-bottom-inset) + var(--dock-cube-size) + var(--space-16));
   --dock-cube-travel-delay: 0ms;

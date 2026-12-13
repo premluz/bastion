@@ -100,13 +100,13 @@ const preview: Preview = {
     },
   },
   initialGlobals: {
-    theme: 'default',
+    theme: 'bastion-cobalt',
     astryxTheme: 'neutral',
     astryxScheme: 'dark',
   },
   decorators: [
     (Story, context) => {
-      const choice = String(context.globals.theme ?? 'default');
+      const choice = String(context.globals.theme ?? 'bastion-cobalt');
       // Liquid is a material over Aura's two themes (engine/appearance.ts materialFor), not a theme file of its own.
       const liquid = LIQUID_THEMES[choice];
       const theme = liquid ?? choice;

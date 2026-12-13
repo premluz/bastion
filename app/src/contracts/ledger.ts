@@ -46,14 +46,27 @@ export const TransactionSchema = z.object({
   legs: z.array(LegSchema),
   counterparty: z.object({ name: z.string().min(1), contactId: z.string().min(1).optional(), logo: z.string().min(1).optional() }).optional(),
   category: HistoryCategorySchema.optional(),
+  /** Which accounts it moved, each in its own currency's cents (2026-12-13, an account's own history). Absent on the seeded
+   *  history, which predates it. */
+  postings: z.array(z.object({ account: z.string().min(1), cents: z.number().int() })).optional(),
 });
 export type Transaction = z.infer<typeof TransactionSchema>;
+
+/** Spending's balances beside the current account (2026-12-13, Prem: Spending holds USD, EUR, USDC and USDT). The euro
+ *  account is kept in euro cents; the two stablecoins in cents at a dollar a unit, apart from Saving's holdings of them. */
+export const SpendingPotsSchema = z.object({
+  eurCents: z.number().int().nonnegative(),
+  usdcCents: z.number().int().nonnegative(),
+  usdtCents: z.number().int().nonnegative(),
+});
+export type SpendingPots = z.infer<typeof SpendingPotsSchema>;
 
 export const LedgerSchema = z.object({
   version: z.literal(1),
   seededAt: z.iso.datetime(),
   /** The current account, in US dollar cents. */
   cashCents: z.number().int().nonnegative(),
+  spendingPots: SpendingPotsSchema,
   /** The mortgage account's balance, in cents: what is set aside for the next repayment. */
   mortgageCents: z.number().int().nonnegative(),
   holdings: z.array(HoldingSchema),
@@ -98,6 +111,9 @@ export const AuthoredRowSchema = TransactionSchema.omit({ id: true, at: true }).
 
 export const LedgerSeedSchema = z.object({
   cashCents: z.number().int().nonnegative(),
+  spendingPots: SpendingPotsSchema,
+  /** The fixed rate the euro account is counted at in dollar totals: the simulation has no FX market. */
+  usdPerEur: z.number().positive(),
   mortgageCents: z.number().int().nonnegative(),
   historyDays: z.number().int().positive(),
   randomSeed: z.number().int(),

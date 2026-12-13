@@ -73,3 +73,15 @@
 
 /* The confirmation page (ActionConfirmStep): its amount where the amount step's stood, the rest coming in under it. */
 .confirm { display: grid; padding-block-start: var(--amount-entry-top); }
+/* The slide confirmation's bar spans the route, from the source disc's outer edge to the destination's (2026-12-13, direct
+   feedback). The discs centre in the route's two end columns, which share the page's width less the lane, so the bar's
+   inset follows from the footer's own width (the container): the body stands on --page-inset, the route pads by the
+   payment card's inset (PaymentCard.module.css --payment-inset), the footer on --dock-edge-inset. The inset is a
+   registered length (theme/slide-submit.css), so the bar's afterglow can reach back past it to the screen's edges. */
+.slideSpan { container-type: inline-size; }
+.slideSpanBar {
+  --slide-span-route-inset: var(--space-16);
+  --slide-span-inset: calc((50cqi - var(--dock-edge-inset) + var(--page-inset) + var(--slide-span-route-inset)
+    - var(--send-lane-width) / 2 - var(--send-avatar-size)) / 2);
+  margin-inline: var(--slide-span-inset);
+}

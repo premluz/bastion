@@ -1,29 +1,28 @@
-/* A flat matte panel with a hairline edge (2026-11-24, Money brief): no glass, no gradient, no glow. It stands on the
-   outer guide as Home's cards do, so its contents line up with the total above (2026-11-29, direct feedback). */
-.panel {
-  display: grid;
+/* Money's accounts in Home's account card style (2026-12-13, direct feedback: "same style as homepage cards"): the slide's
+   raised glass card (HomeSlides.module.css .slide) and its account rows (.account). It stands on the outer guide as Home's
+   cards do, so its contents line up with the total above (2026-11-29, direct feedback). */
+.card {
+  display: flex;
+  flex-direction: column;
   margin-inline: var(--page-pane-outset);
-  border: var(--shell-edge-width) solid var(--edge);
-  border-radius: var(--radius-16);
-  background: var(--surface-1);
-}
-
-.rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: var(--shell-edge-width) solid var(--edge);
-}
-
-.row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-12);
   padding: var(--space-12) var(--shell-pane-inset);
+  border-radius: var(--list-card-radius);
+  border: var(--shell-edge-width) solid var(--card-rim);
+  background: var(--list-card-fill-raised);
+  backdrop-filter: var(--list-card-backdrop);
+  box-shadow: var(--card-light);
 }
 
-.row + .row { border-top: var(--shell-edge-width) solid var(--edge); }
+/* The shared list-row recipe as Home's account rows: no dividers, each row rounded so its hover is its own shape, reaching
+   past the text guide by the hover outset so the text stays on the card's guide. */
+.row:not(#\#):not(#\#):not(#\#) {
+  border-radius: var(--list-row-radius);
+  width: calc(100% + 2 * var(--list-row-hover-outset));
+  margin-inline: calc(-1 * var(--list-row-hover-outset));
+  padding: var(--space-8) var(--list-row-hover-outset);
+}
+.row:not(:hover):not(#\#):not(#\#):not(#\#) { background: transparent; }
+.end { display: flex; align-items: center; gap: var(--space-4); }
 
 .logo {
   display: grid;
@@ -39,34 +38,6 @@
   height: 100%;
   object-fit: cover;
 }
-
-.name {
-  display: grid;
-  /* Main line to subline as in Explore's and the activity rows (--shell-label-gap). */
-  row-gap: var(--shell-label-gap);
-  min-width: 0;
-}
-
-.amount { text-align: end; }
-
-/* The panel's last row: as wide and as padded as the account rows, so the whole strip takes the thumb. */
-.viewAll {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-  padding: var(--space-12) var(--shell-pane-inset);
-  border: 0;
-  border-radius: 0 0 var(--radius-16) var(--radius-16);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.viewAll:active { background: var(--surface-2); }
-.viewAll:focus-visible { outline: var(--shell-focus-width) solid var(--accent-signal); outline-offset: calc(-1 * var(--shell-focus-offset)); }
 
 /* Coin marks fill the disc as the flag does, so every row's icon reads the same size. */
 .logo > * {

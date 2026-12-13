@@ -36,6 +36,7 @@ const VERBS = new Set(['buy', 'sell', 'swap', 'send', 'pay', 'transfer', 'move']
 // Words that say nothing about who or what: "send to", "send some money to".
 const FILLERS = new Set(['to', 'for', 'some', 'money', 'my', 'a', 'the', 'dollars', 'usd', 'worth', 'of']);
 const AMOUNT = /^\$?\d[\d,.]*$/;
+const AMOUNT_SIGN = '$';
 
 const ASK: IntentResult = { id: 'ask', kind: 'ask', label: 'Ask the assistant' };
 const wordsOf = (query: string) => query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -70,16 +71,36 @@ function searchResults(query: string, assets: IntentAssets): IntentResult[] {
   });
 }
 
+/** What the words after a verb name, by their longest run that names anything: a note around the name ("daniel coffee",
+ *  from "send $50 to daniel for coffee") must not empty the rows the name alone had found. */
+function namedResults(words: string[], find: (rest: string) => IntentResult[]): IntentResult[] {
+  if (words.length === 0) return find('');
+  for (let length = words.length; length > 0; length -= 1) {
+    for (let start = 0; start + length <= words.length; start += 1) {
+      const found = find(words.slice(start, start + length).join(' '));
+      if (found.length > 0) return found;
+    }
+  }
+  return [];
+}
+
+/** Whether the last word is still being typed and could yet become an amount or a filler. */
+function isUnfinished(query: string, words: string[]): boolean {
+  const last = /\S$/.test(query) ? words.at(-1) : undefined;
+  return last !== undefined && (last === AMOUNT_SIGN || [...FILLERS].some((filler) => filler.startsWith(last)));
+}
+
 /** Sorts what is typed in the assistant's field and lists what it could mean, most likely first. */
 export function classifyInput(query: string, assets: IntentAssets): ClassifiedInput {
   const words = wordsOf(query);
   if (words.length === 0) return { intent: null, results: [] };
   if (isQuestion(query, words)) return { intent: 'question', results: [] };
   const verb = words[0] !== undefined && VERBS.has(words[0]) && /^\s*\S+\s/.test(query) ? words[0] : undefined;
-  const rest = words.slice(1).filter((word) => !FILLERS.has(word) && !AMOUNT.test(word)).join(' ');
-  const found = verb === 'send' ? sendResults(rest, assets)
-    : verb ? matchActions(`${verb} ${rest}`, assets).map(actionResult)
-    : searchResults(query, assets);
+  const rest = words.slice(1).filter((word) => !FILLERS.has(word) && !AMOUNT.test(word));
+  const find = (named: string) => verb === 'send' ? sendResults(named, assets) : matchActions(`${verb} ${named}`, assets).map(actionResult);
+  const named = verb ? namedResults(rest, find) : searchResults(query, assets);
+  // A word still being typed that names nothing yet ("$", the "t" of "to") must not clear the rows for a keystroke.
+  const found = verb && named.length === 0 && isUnfinished(query, words) ? namedResults(rest.slice(0, -1), find) : named;
   // Nothing recognised: it is the assistant's to answer, so no row stands in the way of Send.
   if (found.length === 0) return { intent: 'question', results: [] };
   return { intent: verb ? 'action' : 'search', results: [...found.slice(0, MAX_INTENT_RESULTS), ASK] };

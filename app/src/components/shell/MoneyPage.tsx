@@ -9,9 +9,11 @@ import { MONEY_PLACEHOLDER, monthlyEarning } from './moneySummary';
 import { useMoney } from './useMoney';
 import { BalanceTotal } from './BalanceTotal';
 import { SectionHeading } from '../nodes/SectionHeading';
-import { MONEY_CARD, WALLET_CARDS } from './cardData';
+import { WALLET_CARDS } from './cardData';
 import { notifyPrototypeUnavailable } from './PrototypeNotice';
 import { PageTitle } from './PageTitle';
+import { useFlowStore } from '../../engine/stores/flowStore';
+import type { MoneyAccount } from '../../engine/ledger/accounts';
 import styles from './MoneyPage.module.css';
 
 export type WalletTab = 'money' | 'saving' | 'crypto';
@@ -48,6 +50,8 @@ export interface MoneyPageProps {
 // allocation/holdings build-out pushed this file well past a page-shell's
 // worth of JSX, same file-budget reasoning AssetsHomePage.tsx already
 // follows as its own file rather than living inside MobileFrame.tsx.
+/** How many accounts Spending and Saving each list; the rest are in All accounts (2026-12-13, direct feedback). */
+const PAGE_ACCOUNT_COUNT = 3;
 /** How many of the latest transactions Money lists under Activity; the rest belong to the full history. */
 const MONEY_RECENT_COUNT = 3;
 
@@ -66,6 +70,10 @@ export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true, 
   // The ledger's Money (useMoney.ts): its total, the balances it is made of (2026-09-15, direct feedback: "small scrollable
   // cards with logo (flag USA) USD, USDT, USDC") and its activity, so it matches the home's Money card.
   const money = useMoney();
+  const openFlow = useFlowStore((state) => state.open);
+  // A row opens its account; the last row opens every account (2026-12-13, accounts brief).
+  const accountsProps = { isMasked: isHidden, limit: PAGE_ACCOUNT_COUNT, onSelect: (account: MoneyAccount) => openFlow('accounts', { accountId: account.id }),
+    footer: { label: 'All accounts', onClick: () => openFlow('accounts') } };
   return (
     <div className={styles.root}>
       {showTabSwitch && <div className={styles.tabRow}>
@@ -82,12 +90,14 @@ export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true, 
       {hasTitle && <PageTitle title={WALLET_TAB_ITEMS.find((item) => item.id === tab)?.label ?? 'Investments'} />}
       {tab === 'money' ? (
         <>
-          {/* Spending is the cash cards and payments draw on (2026-12-05, Spending/Saving brief): what is available, the way into
-              the cards, the latest activity. The stablecoins and what they earn are Saving's. No action row (Money brief, 2026-11-24). */}
+          {/* Spending is what cards and payments draw on (2026-12-05, Spending/Saving brief): what is available, which balance pays
+              first, its USD, EUR, USDC and USDT (2026-12-13, Prem), the way into the cards, the latest activity. No action row. */}
           <div className={styles.balanceBlock}>
             <BalanceTotal label="Available" value={money.spending} isHidden={isHidden} onToggleHidden={toggleHidden} level={1} />
+            {money.paidFrom !== undefined && <Text type="supporting" color="secondary">{`Paid from ${money.paidFrom}`}</Text>}
           </div>
-          <MoneyCardRow cards={WALLET_CARDS} onManage={(rect) => (onCardOpen ? onCardOpen(MONEY_CARD.id, rect) : notifyPrototypeUnavailable())} />
+          <MoneyAccountsList accounts={money.spendingAccounts} {...accountsProps} />
+          <MoneyCardRow cards={WALLET_CARDS} onOpen={(id, rect) => (onCardOpen ? onCardOpen(id, rect) : notifyPrototypeUnavailable())} />
           <div ref={activityRef} className={`${styles.section} ${styles.activity}`}>
             <SectionHeading title="Activity" href="#wallet/activity" hasChevron />
             <ActivityGroups entries={money.history.slice(0, MONEY_RECENT_COUNT)} />
@@ -103,7 +113,8 @@ export function MoneyPage({ tab, onTabChange, onCardOpen, showTabSwitch = true, 
               {`${MONEY_PLACEHOLDER.earningRate}% APY · Earning $${monthlyEarning(money.saving)} / month`}
             </Text>
           </div>
-          <MoneyAccountsList balances={money.savingParts} isMasked={isHidden} onViewAll={notifyPrototypeUnavailable} />
+          {/* One row per stablecoin with its rate (accounts brief: "each with its balance and APY"). */}
+          <MoneyAccountsList accounts={money.savingAccounts} detailOf={() => `${MONEY_PLACEHOLDER.earningRate}% APY`} {...accountsProps} />
         </>
       ) : (
         <InvestmentsTab />

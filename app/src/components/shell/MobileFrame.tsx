@@ -106,9 +106,10 @@ export function MobileFrame(props: MobileFrameProps) {
   const pageRecede = isGlowHome ? { 'data-glow-page': '', ...sweepSide, ...(glow.isOpen ? { 'data-receded': '', inert: true } : {}) } : {};
   const chromeInert = !hasAgentPage && state.mode !== 'idle';
   const selectedCardData = state.selectedCard && WALLET_CARDS.find((candidate) => candidate.id === state.selectedCard!.id);
-  // The monolith's dock carries an open card's way back (dockContext.ts); other docks leave it in the card's header.
+  // The monolith's dock carries an open card's way back, and Money's (reached from the home's cards) back home; other docks keep theirs.
   const isMonolithDock = isAttentionHome && props.orbVariant === 'monolith';
-  const dock = useAssetDock(isMonolithDock, isMonolithDock && selectedCardData && !state.isCardClosing ? { kind: 'back', label: 'Back to Money', onBack: state.requestCloseCard } : undefined);
+  const dock = useAssetDock(isMonolithDock, !isMonolithDock ? undefined : selectedCardData && !state.isCardClosing ? { kind: 'back', label: 'Back to Money', onBack: state.requestCloseCard }
+    : state.activeTab === 'assets' ? { kind: 'back', label: 'Back to Home', onBack: () => state.selectTab('home') } : undefined);
   // Pinned to the latest content (2026-09-14, direct feedback: a settled
   // question card rendered below the fold with no way to see it besides
   // scrolling manually). justify-content: flex-end only sets the initial

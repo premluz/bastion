@@ -1,7 +1,6 @@
 import { useEffect, useState, type TransitionEvent } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
 import { SceneRenderer } from '../../renderer/SceneRenderer';
 import { buildResolutionScene, type AttentionItem } from '../../engine/attentionQueue';
 import { config } from '../../config';
@@ -9,9 +8,8 @@ import { StreamingText } from '../trail/StreamingText';
 import { prefersReducedMotion } from '../trail/reducedMotion';
 import styles from './DockAlertQuestion.module.css';
 
-/** Units a second: the title writes itself, then the question, quicker, as the choices rise under it. */
+/** Units a second: the title writes itself as the choices rise under it. */
 const TITLE_SPEED = 90;
-const QUESTION_SPEED = 120;
 
 export interface DockAlertQuestionProps {
   item: AttentionItem;
@@ -21,14 +19,15 @@ export interface DockAlertQuestionProps {
   onCancel: () => void;
 }
 
-type Step = 'waiting' | 'title' | 'question';
+type Step = 'waiting' | 'title';
 
-// What the grown banner says: the sheet's own content (ResolutionSheet), in the sheet's order. It comes in as one stream:
-// the title writes itself once the banner's line has unwritten, the question follows it, and the choices and Confirm
-// rise one after another. All of it is laid out from the first frame, unpainted, so the banner grows once, to its full height.
+// What the grown banner says: a header only, then the choices (2026-12-13, direct feedback: no prose under the title, and
+// the choices rise as soon as the title starts writing, so the pane is usable sooner). The title writes itself once the
+// banner's line has unwritten, and the choices and Confirm rise one after another under it. All of it is laid out from
+// the first frame, unpainted, so the banner grows once, to its full height.
 function Question({ item, onConfirm, onCancel }: Omit<DockAlertQuestionProps, 'isOpen'>) {
   const [choice, setChoice] = useState('');
-  const [step, setStep] = useState<Step>(() => (prefersReducedMotion() ? 'question' : 'waiting'));
+  const [step, setStep] = useState<Step>(() => (prefersReducedMotion() ? 'title' : 'waiting'));
   useEffect(() => {
     if (step !== 'waiting') return undefined;
     const timer = window.setTimeout(() => setStep('title'), config.attention.askStreamDelayMs);
@@ -39,12 +38,8 @@ function Question({ item, onConfirm, onCancel }: Omit<DockAlertQuestionProps, 'i
     <div className={styles.context}>
       <Heading level={2} type="display-3">
         {step === 'waiting' ? <span className={styles.unwritten}>{item.title}</span>
-          : <StreamingText text={item.title} speed={TITLE_SPEED} catchUp={false} onComplete={() => setStep('question')} />}
+          : <StreamingText text={item.title} speed={TITLE_SPEED} catchUp={false} />}
       </Heading>
-      <Text type="body" color="secondary">
-        {step === 'question' ? <StreamingText text={item.question} speed={QUESTION_SPEED} catchUp={false} />
-          : <span className={styles.unwritten}>{item.question}</span>}
-      </Text>
     </div>
     {/* The question card reports a choice through its data attribute (rule 7), as in the sheet. */}
     <div className={styles.choices} onChange={(event) => {

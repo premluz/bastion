@@ -47,6 +47,7 @@ export interface AssetsHomeSummary {
   totalValue: number;
   changeAbs: number;
   changePercent: number;
+  allTimeReturnPercent: number;
   rows: AssetHomeRow[];
 }
 
@@ -65,9 +66,10 @@ export interface PortfolioSeriesPoint {
 // summary rather than a crash.
 export function resolveAssetsHomeSummary(): AssetsHomeSummary {
   const wallet = wallets()[0];
-  if (!wallet) return { totalValue: 0, changeAbs: 0, changePercent: 0, rows: [] };
+  if (!wallet) return { totalValue: 0, changeAbs: 0, changePercent: 0, allTimeReturnPercent: 0, rows: [] };
 
   let totalValue = 0;
+  let totalCost = 0;
   let previousTotalValue = 0;
   const rows: AssetHomeRow[] = wallet.holdings.map((holding) => {
     const entity = resolveEntityDetail(holding.entityId);
@@ -76,6 +78,7 @@ export function resolveAssetsHomeSummary(): AssetsHomeSummary {
     const previousPrice = currentPrice - deltaRecent;
     const value = holding.quantity * currentPrice;
     totalValue += value;
+    totalCost += holding.quantity * holding.costBasis;
     previousTotalValue += holding.quantity * previousPrice;
     return {
       entityId: holding.entityId,
@@ -89,7 +92,8 @@ export function resolveAssetsHomeSummary(): AssetsHomeSummary {
 
   const changeAbs = totalValue - previousTotalValue;
   const changePercent = previousTotalValue !== 0 ? (changeAbs / previousTotalValue) * 100 : 0;
-  return { totalValue, changeAbs, changePercent, rows };
+  const allTimeReturnPercent = totalCost !== 0 ? ((totalValue - totalCost) / totalCost) * 100 : 0;
+  return { totalValue, changeAbs, changePercent, allTimeReturnPercent, rows };
 }
 
 // Real portfolio-value history, not a fabricated one (2026-09-16, direct

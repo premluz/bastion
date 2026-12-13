@@ -6,6 +6,8 @@
 // Measured first, then played. Timings are the stage's own tokens (PaneStage.module.css).
 const PART = 'data-pane-part';
 const TWIN = 'data-pane-twin';
+/** `box` on a part: it is a shape, not words, so it lands at its twin's size by their boxes, not their type. */
+const FIT = 'data-pane-fit';
 /** What stands under the screen's foot (the composer) and steps down out of its way; the cube stays (DockCube.module.css). */
 const LOWERS = '[data-pane-stage-lowers]';
 const OPEN_CLIP = 'inset(0px 0px 0px 0px round 0px)';
@@ -27,6 +29,12 @@ function token(stage: Element, name: string): string {
   if (!value) throw new Error(`Pane stage is missing its ${name} token`);
   return value;
 }
+/** A keyframe offset token: a fraction of the move, from 0 up to (not including) 1. */
+const fraction = (stage: Element, name: string) => {
+  const value = Number.parseFloat(token(stage, name));
+  if (!(value >= 0 && value < 1)) throw new Error(`Pane stage token ${name} is not a fraction of a move`);
+  return value;
+};
 const milliseconds = (stage: Element, name: string) => {
   const value = Number.parseFloat(token(stage, name));
   if (!Number.isFinite(value)) throw new Error(`Pane stage token ${name} is not a duration`);
@@ -63,14 +71,16 @@ function clipOf(stage: HTMLElement, pane: Element): string {
 function glides(stage: HTMLElement, pane: Element): { part: Element; twin: Element; transform: string }[] {
   const scale = stage.getBoundingClientRect().width / stage.offsetWidth || 1;
   const twins = new Map(Array.from(pane.querySelectorAll(`[${PART}]`), (element) => [element.getAttribute(PART), element]));
-  return Array.from(stage.querySelectorAll(`[${PART}]`)).flatMap((part) => {
+  const shared = Array.from(stage.querySelectorAll(`[${PART}]`)).filter((part) => twins.has(part.getAttribute(PART)));
+  // A part inside another that travels is carried by it.
+  return shared.filter((part) => !shared.some((other) => other !== part && other.contains(part))).flatMap((part) => {
     const twin = twins.get(part.getAttribute(PART));
     if (!twin) return [];
     const here = part.getBoundingClientRect();
     const there = twin.getBoundingClientRect();
     if (!here.height || !there.height) return [];
     // Sized by the type, not the box: the same words at two sizes land glyph on glyph, whatever their line boxes.
-    const sized = fontSize(twin) / fontSize(part);
+    const sized = part.getAttribute(FIT) === 'box' ? there.height / here.height : fontSize(twin) / fontSize(part);
     const ratio = Math.abs(sized - 1) < SAME_SIZE ? 1 : sized;
     // The two boxes may differ in width, so they meet where their text is set: on its starting edge, its ending edge,
     // or its centre.
@@ -85,10 +95,13 @@ function glides(stage: HTMLElement, pane: Element): { part: Element; twin: Eleme
   });
 }
 
-/** Everything on the stage that is not a shared part and holds none: the screen's own chrome, which fades. */
-function chromeOf(root: Element): Element[] {
-  return Array.from(root.children).flatMap((child) => child.hasAttribute(PART) ? []
-    : child.querySelector(`[${PART}]`) ? chromeOf(child) : [child]);
+/** Everything on the stage that is not travelling to the pane and holds nothing that is: the screen's own, which fades.
+ *  A part the pane does not show is the screen's own too (2026-12-08: onto a banner the amount, the route and the details
+ *  stood still and were cut by the closing surface). */
+function chromeOf(root: Element, flying: readonly Element[]): Element[] {
+  // A box-less wrapper (display: contents) can neither fade nor move: its children do.
+  return Array.from(root.children).flatMap((child) => flying.includes(child) ? []
+    : flying.some((part) => child.contains(part)) || getComputedStyle(child).display === 'contents' ? chromeOf(child, flying) : [child]);
 }
 
 /** Where a piece of the screen's chrome goes as the screen closes (2026-12-06, direct feedback: closing scales the content
@@ -154,16 +167,20 @@ export async function shrinkInto(stage: HTMLElement, pane: Element | null): Prom
   const move = { duration: milliseconds(stage, '--pane-stage-shrink-duration'), easing: token(stage, '--pane-stage-ease'), fill: 'forwards' } as const;
   const sink = { duration: milliseconds(stage, '--pane-stage-sink-duration'), easing: 'linear', fill: 'forwards' } as const;
   const clip = clipOf(stage, pane);
+  const solid = getComputedStyle(stage).backgroundColor;
   const flights = glides(stage, pane);
   // The pane comes forward under the thinning screen with only what the screen is not carrying to it; each of those
   // shows in the pane once its flight has landed on it.
   flights.forEach(({ twin }) => twin.setAttribute(TWIN, ''));
   await settled([
     stage.animate({ clipPath: [OPEN_CLIP, clip] }, move),
-    stage.animate({ backgroundColor: 'transparent' }, move),
+    // The surface thins once it is that far into its move: at once onto a card the size of a screen, late onto a banner,
+    // which it must be seen to reach (2026-12-07, direct feedback: the mortgage's Done "abruptly disappears").
+    stage.animate([{ backgroundColor: solid }, { backgroundColor: solid, offset: fraction(stage, '--pane-stage-thin-from') },
+      { backgroundColor: 'transparent' }], move),
     surfaceOf(pane).animate({ opacity: [0, 1], scale: [token(stage, '--pane-stage-recede-scale'), '1'] }, { duration: move.duration, easing: move.easing }),
     ...flights.map(({ part, transform }) => part.animate({ transform: ['none', transform] }, move)),
-    ...chromeOf(stage).flatMap((element) => [element.animate({ opacity: 0 }, sink),
+    ...chromeOf(stage, flights.map(({ part }) => part)).flatMap((element) => [element.animate({ opacity: 0 }, sink),
       element.animate({ transform: ['none', sinkInto(stage, pane, element)] }, move)]),
     ...raiseDock(stage, { duration: move.duration, easing: move.easing }),
   ]);

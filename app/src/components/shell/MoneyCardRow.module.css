@@ -1,89 +1,59 @@
-/* On the outer guide, like the accounts panel above it (MoneyAccountsList.module.css). */
-.panel {
-  margin-inline: var(--page-pane-outset);
-  border: var(--shell-edge-width) solid var(--edge);
-  border-radius: var(--radius-16);
-  background: var(--surface-1);
+/* Money's cards side by side (2026-12-13, direct feedback with a reference): the row runs to the screen's edges and
+   scrolls sideways, its first card on the page's text line (the track restores the inset it breaks out of). */
+.track {
+  display: flex;
+  gap: var(--space-16);
+  margin: 0 calc(-1 * var(--page-inset));
+  padding: 0 var(--page-inset);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--page-inset);
+  scrollbar-width: none;
 }
+.track::-webkit-scrollbar { display: none; }
+.track > li { flex: none; scroll-snap-align: start; }
 
-/* The whole row is the control: a phone list row, not a small button inside one. */
-.row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-12);
-  width: 100%;
-  /* The accounts list's row padding and leading width (MoneyAccountsList.module.css), so the two panels' text lines up. */
-  padding: var(--space-12) var(--shell-pane-inset);
+/* A tile and its name under it: the whole of it is the button. */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: 0;
   border: 0;
-  border-radius: inherit;
   background: none;
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
 }
+.card:focus-visible { outline: none; }
+.card:focus-visible .tile { outline: var(--shell-focus-width) solid var(--accent-signal); outline-offset: var(--shell-focus-offset); }
 
-.row:active { background: var(--surface-2); }
-.row:focus-visible { outline: var(--shell-focus-width) solid var(--accent-signal); outline-offset: calc(-1 * var(--shell-focus-offset)); }
-
-/* The deck's rest pose (CardDeck.tsx) at thumbnail size: the front card fills the box, the rear cards step up and to
-   the right of it and lean, by the deck's own steps as fractions of a card. The cards page grows its deck out of the
-   front card. */
-.fan {
+/* A card's proportions at four 32-steps wide, rounded as Home's list cards are; the card art fills it. */
+.tile {
   position: relative;
   display: block;
-  width: var(--list-accessory-size);
+  width: calc(var(--space-32) * 4);
   aspect-ratio: 1.586;
-}
-
-/* A card's proportions: matte black, one hairline copper slit across it, nothing else. */
-.thumb {
-  position: absolute;
-  inset: 0;
-  border: var(--shell-edge-width) solid var(--edge);
-  border-radius: var(--radius-4);
+  border: var(--shell-edge-width) solid var(--card-rim);
+  border-radius: var(--list-row-radius);
   background: var(--surface-0);
-  transform-origin: 50% 0;
+  overflow: hidden;
 }
 
-.thumb:nth-last-child(2) {
-  translate: 12% -5%;
-  rotate: 4deg;
-  scale: 0.97;
+.art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.thumb:nth-last-child(3) {
-  translate: 23% -10%;
-  rotate: 8deg;
-  scale: 0.94;
-}
-
-/* The stack layout (cardDeckPose.ts STACK_SLOTS): rear cards narrower, centred, their tops showing above. */
-.fan[data-layout='stack'] .thumb:nth-last-child(2) {
-  translate: 0 -11%;
-  rotate: none;
-  scale: 0.86;
-}
-
-.fan[data-layout='stack'] .thumb:nth-last-child(3) {
-  translate: 0 -20%;
-  rotate: none;
-  scale: 0.72;
-}
-
+/* A card with no art: matte, one copper slit across it. Twice the hairline: at half a pixel the copper blurs to grey. */
 .slit {
   position: absolute;
   inset-inline: 0;
   top: 50%;
-  /* Twice the hairline: at half a pixel the copper blurs to grey. */
   height: calc(var(--shell-edge-width) * 2);
   background: var(--accent-signal);
-}
-
-.name {
-  display: grid;
-  /* Main line to subline as in the accounts rows above (--shell-label-gap). */
-  row-gap: var(--shell-label-gap);
-  min-width: 0;
 }

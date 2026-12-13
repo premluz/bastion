@@ -19,6 +19,8 @@ export interface PaneStageProps {
   isOpen: boolean;
   onOpened: () => void;
   onClosed: () => void;
+  /** Closing onto a pane much smaller than the screen (a banner): the surface stays whole until it has nearly reached it. */
+  closesSolid?: boolean;
   children: ReactNode;
 }
 
@@ -26,7 +28,7 @@ export interface PaneStageProps {
 // direct request: "seamlessly, fluidly"). The screen is its own content, drawn over the app; what makes it one object
 // with the pane is the move (paneStageMotion.ts): its surface grows from the pane's box, and any element marked with the
 // same data-pane-part in both travels between its two places. A pane opts in by carrying those attributes, nothing else.
-export function PaneStage({ 'aria-label': label, source, isOpen, onOpened, onClosed, children }: PaneStageProps) {
+export function PaneStage({ 'aria-label': label, source, isOpen, onOpened, onClosed, closesSolid = false, children }: PaneStageProps) {
   const root = useRef<HTMLDivElement>(null);
   const [host] = useState(() => source()?.closest(HOST) ?? null);
   const latest = useRef({ source, onOpened, onClosed });
@@ -50,5 +52,5 @@ export function PaneStage({ 'aria-label': label, source, isOpen, onOpened, onClo
   useEffect(() => { const stage = root.current; return () => releasePane(null, stage); }, []);
   if (!host) throw new Error('PaneStage: its pane is not inside a stage host (an open dialog or [data-pane-stage-host]).');
   return createPortal(<div ref={root} className={styles.root} role="dialog" aria-modal="true" aria-label={label}
-    data-pane-stage={isOpen ? 'open' : 'closing'}>{children}</div>, host);
+    data-pane-stage={isOpen ? 'open' : 'closing'} data-pane-stage-close={closesSolid ? 'solid' : undefined}>{children}</div>, host);
 }

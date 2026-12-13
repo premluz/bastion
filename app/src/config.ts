@@ -104,6 +104,9 @@ export const config = {
     // feedback): a finished scenario ends there; the home's suggestions are the way
     // to the next one. Flip to true to bring the handover back.
     autoHandover: false,
+    // How long the typing must rest before the assistant's field offers rows for it (2026-12-08, direct feedback: fewer
+    // jumps while typing fast). A cleared field clears its rows at once.
+    predictionRestMs: 200,
   },
   streaming: {
     // How the assistant's replies arrive (2026-10-28, direct request, after Merlin's feathered stream): characters

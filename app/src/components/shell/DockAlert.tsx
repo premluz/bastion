@@ -40,7 +40,7 @@ export function DockAlert({ queue, onScenario }: DockAlertProps) {
       data-alert-next={item.id === firstId ? undefined : ''} data-alert-asking={isAsking ? '' : undefined}>
       <ParticleDissolve dissolved={topUp?.phase === 'leaving'} settings={config.attention.dissolve} onDone={queue.topUp.left}>
       <MagicBorder isActive={isProcessing && !isAsking} variant="bottom" className={styles.frame}>
-        <div className={styles.surface}>
+        <div className={styles.surface} data-alert-kind={topUp?.isSent ? 'sent' : topUp ? undefined : item.kind}>
           <div className={styles.line} inert={isAsking} data-busy={topUp ? '' : undefined}>
             <DockAlertLine item={item} topUp={topUp} isProcessing={isProcessing} onOpen={open} />
           </div>

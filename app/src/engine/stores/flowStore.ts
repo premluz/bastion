@@ -3,7 +3,7 @@ import type { WalletAction } from '../actions';
 
 /** The money journeys and search (2026-11-06, after Phantom's own, from the references folder), and the actions that
  *  start them (2026-11-07). */
-export type FlowKind = 'search' | 'actions' | 'send' | 'receive' | 'add-cash' | 'trade';
+export type FlowKind = 'search' | 'actions' | 'send' | 'receive' | 'add-cash' | 'trade' | 'accounts';
 
 export interface FlowParams {
   /** The asset the journey starts on (the asset page's Send, Trade…). */
@@ -12,6 +12,8 @@ export interface FlowParams {
   side?: 'pay' | 'receive';
   /** Actions only: the action it starts on, chosen elsewhere (the assistant's predictions, 2026-12-06). */
   action?: WalletAction;
+  /** Accounts only: the account it opens on; without one it opens on the full list (2026-12-13, accounts brief). */
+  accountId?: string;
 }
 
 interface FlowState {

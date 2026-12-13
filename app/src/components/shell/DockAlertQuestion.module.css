@@ -30,16 +30,16 @@
 /* Not written yet: its lines keep their room, so nothing moves when the stream reaches them. */
 .unwritten { visibility: hidden; }
 
-/* The choices and Confirm rise one after another once the question starts writing. Held unpainted until then. */
+/* The choices and Confirm rise one after another once the title starts writing. Held unpainted until then. */
 .choices :global(.astryx-radio-list-item), .action { opacity: 0; }
-.body[data-step='question'] .choices :global(.astryx-radio-list-item), .body[data-step='question'] .action {
+.body[data-step='title'] .choices :global(.astryx-radio-list-item), .body[data-step='title'] .action {
   opacity: 1;
   animation: dock-alert-question-rise var(--motion-enter-duration) var(--motion-enter-ease) backwards;
 }
-.body[data-step='question'] .choices :global(.astryx-radio-list-item:nth-child(1)) { animation-delay: var(--dock-item-stagger); }
-.body[data-step='question'] .choices :global(.astryx-radio-list-item:nth-child(2)) { animation-delay: calc(var(--dock-item-stagger) * 2); }
-.body[data-step='question'] .choices :global(.astryx-radio-list-item:nth-child(n + 3)) { animation-delay: calc(var(--dock-item-stagger) * 3); }
-.body[data-step='question'] .action { animation-delay: calc(var(--dock-item-stagger) * 4); }
+.body[data-step='title'] .choices :global(.astryx-radio-list-item:nth-child(1)) { animation-delay: var(--dock-item-stagger); }
+.body[data-step='title'] .choices :global(.astryx-radio-list-item:nth-child(2)) { animation-delay: calc(var(--dock-item-stagger) * 2); }
+.body[data-step='title'] .choices :global(.astryx-radio-list-item:nth-child(n + 3)) { animation-delay: calc(var(--dock-item-stagger) * 3); }
+.body[data-step='title'] .action { animation-delay: calc(var(--dock-item-stagger) * 4); }
 @keyframes dock-alert-question-rise { from { opacity: 0; translate: 0 var(--space-12); filter: blur(var(--dock-morph-blur)); } }
 
 .action { display: grid; }
@@ -48,7 +48,15 @@
   min-height: var(--resolution-confirm-height);
   border-radius: var(--radius-full);
 }
+/* Lit by a choice, Confirm fades up slowly and settles (2026-12-13, direct feedback: a little delight as it turns active);
+   dimming again keeps the quick fade of every primary (theme/primary-state.css). A transition runs on the state it ends in. */
+.confirm:global(.astryx-button):not(:disabled):not(#\#):not(#\#):not(#\#) {
+  transition-duration: var(--duration-480), var(--duration-480), var(--duration-480), var(--duration-fast);
+  transition-timing-function: var(--ease-float);
+}
+.confirm:global(.astryx-button):not(:disabled):not(#\#)::after { transition: opacity var(--duration-480) var(--ease-float); }
 @media (prefers-reduced-motion: reduce) {
   .slot, .body { transition: none; }
-  .body[data-step='question'] .choices :global(.astryx-radio-list-item), .body[data-step='question'] .action { animation: none; }
+  .confirm:global(.astryx-button):not(#\#):not(#\#):not(#\#):not(#\#), .confirm:global(.astryx-button):not(#\#):not(#\#)::after { transition: none; }
+  .body[data-step='title'] .choices :global(.astryx-radio-list-item), .body[data-step='title'] .action { animation: none; }
 }

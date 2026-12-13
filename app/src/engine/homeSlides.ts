@@ -7,7 +7,7 @@ import { AGENT_SUGGESTIONS, MORTGAGE_TOP_UP } from './agentAgenda';
 
 export const HOME_INSIGHTS = [
   { id: 'dining', text: 'You spent 18% more on dining this month', action: 'See where it went', prompt: 'Why is my dining spend up this month?' },
-  { id: 'mortgage', text: 'Mortgage covered if you move $190', action: 'Top up the mortgage', prompt: MORTGAGE_TOP_UP.prompt },
+  { id: 'mortgage', text: 'Friday’s mortgage covered if you move $216', action: 'Cover the mortgage', prompt: MORTGAGE_TOP_UP.prompt },
   { id: 'idle-cash', text: 'Idle cash could earn 6.4% APY', action: 'Move to Savings', prompt: 'Move my idle cash to Savings' },
 ] as const;
 

@@ -12,6 +12,8 @@
   /* How far the dock steps down from under the screen, and where the pane comes forward from (a pane's own entrance). */
   --pane-stage-lower: calc(var(--space-64) * 3);
   --pane-stage-recede-scale: var(--pane-enter-scale);
+  /* Closing, how far into the move (eased progress) the surface starts to thin: at once by default. */
+  --pane-stage-thin-from: 0;
   position: absolute;
   inset: 0;
   z-index: calc(var(--dock-context-layer) + 1);
@@ -25,6 +27,12 @@
   animation: pane-stage-content-in var(--duration-480) var(--ease-float) var(--duration-120) backwards;
 }
 .root[data-pane-stage='closing'] { pointer-events: none; }
+/* Onto a banner the surface is what the eye follows down: it travels (in and out, not a snap), stays whole most of the way,
+   then gives way to the banner. */
+.root[data-pane-stage='closing'][data-pane-stage-close='solid'] {
+  --pane-stage-thin-from: 0.75;
+  --pane-stage-ease: var(--ease-swell);
+}
 @keyframes pane-stage-content-in { from { opacity: 0; translate: 0 var(--space-12); filter: blur(var(--blur-8)); } }
 @media (prefers-reduced-motion: reduce) { .root[data-pane-stage='open'] > * { animation: none; } }
 

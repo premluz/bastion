@@ -1,27 +1,27 @@
 {
   "id": "mortgage-top-up",
-  "title": "Top up mortgage account",
+  "title": "Cover Friday’s mortgage payment",
   "intents": [],
   "thinking": [
     {
       "id": "mortgage",
       "kind": "retrieve",
-      "label": "Checking your mortgage account…",
-      "detail": "Balance $1,050.00 · repayment of $1,240.00 due today.",
+      "label": "Checking what’s coming out of Spending…",
+      "detail": "Mortgage direct debit of $1,240.00 on Friday.",
       "durationMs": 850
     },
     {
       "id": "shortfall",
       "kind": "correlate",
-      "label": "Working out the shortfall…",
-      "detail": "It’s $190.00 short.",
+      "label": "Comparing it with your balance…",
+      "detail": "Spending has $1,024.11: $215.89 short.",
       "durationMs": 850
     },
     {
       "id": "sources",
       "kind": "retrieve",
       "label": "Looking for funds to cover it…",
-      "detail": "Your Spending or USDC can cover it.",
+      "detail": "Saving or your ETH can cover it.",
       "durationMs": 850
     }
   ],
@@ -37,13 +37,13 @@
         "id": "top-up-findings",
         "type": "thinking-findings",
         "props": {
-          "label": "Checking your mortgage",
+          "label": "Checking your upcoming payments",
           "steps": [
             {
               "id": "mortgage",
               "kind": "retrieve",
-              "label": "Checking your mortgage account…",
-              "detail": "Balance $1,050.00 · repayment of $1,240.00 due today.",
+              "label": "Checking what’s coming out of Spending…",
+              "detail": "Mortgage direct debit of $1,240.00 on Friday.",
               "durationMs": 850
             }
           ],
@@ -55,7 +55,7 @@
         "id": "top-up-message",
         "type": "text-block",
         "props": {
-          "text": "Your mortgage account is $190 short for today’s $1,240 repayment."
+          "text": "Your $1,240 mortgage payment comes out of Spending on Friday, and Spending has $1,024.11. That’s $215.89 short."
         }
       },
       {
@@ -63,21 +63,21 @@
         "type": "approval-card",
         "props": {
           "questionId": "top-up-source",
-          "prompt": "Where should the $190 come from?",
+          "prompt": "How should I cover it? Moving $216 leaves a little spare.",
           "questionIndex": 0,
           "questionCount": 1,
           "allowSkip": false,
           "navigationMode": "continue-only",
           "options": [
             {
-              "value": "money",
-              "label": "Spending",
-              "description": "$1,024.11 available"
+              "value": "saving",
+              "label": "Move $216 from Saving",
+              "description": "Instant and free, but that $216 stops earning 6.4%."
             },
             {
-              "value": "usdc",
-              "label": "USDC",
-              "description": "601.34 USDC, converted to USD at no fee"
+              "value": "eth",
+              "label": "Sell $216 of ETH",
+              "description": "Keeps your savings intact, but sells at today’s price."
             }
           ]
         }
@@ -86,32 +86,32 @@
         "id": "top-up-acknowledgement",
         "type": "text-block",
         "props": {
-          "text": "Here’s the top-up."
+          "text": "Here’s the transfer."
         }
       },
       {
         "id": "top-up-payment",
         "type": "payment-card",
         "props": {
-          "title": "Top up account",
+          "title": "Move to Spending",
           "from": {
+            "name": "Saving",
+            "icon": "coin"
+          },
+          "to": {
             "name": "Spending",
             "icon": "wallet"
           },
-          "to": {
-            "name": "Mortgage",
-            "icon": "house"
-          },
-          "amount": "190.00",
-          "purpose": "Today’s repayment",
-          "balance": "$1,024.11"
+          "amount": "216.00",
+          "purpose": "Friday’s mortgage payment",
+          "balance": "$1,850.00"
         }
       },
       {
         "id": "top-up-outcome",
         "type": "text-block",
         "props": {
-          "text": "Done. Your mortgage account now covers today’s repayment."
+          "text": "Done. Spending now covers Friday’s mortgage payment."
         }
       }
     ]

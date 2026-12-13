@@ -1,4 +1,4 @@
-/* The floating alert (DockAlert.tsx): one slim pill line — icon, message on the left, round action pill on the right. */
+/* The floating alert (DockAlert.tsx): one slim pill line — icon and message; the whole banner is the tap. */
 .press {
   display: grid;
   /* The banner as its own modal (2026-12-06): how its surface grows into the question and folds back, and the corner it
@@ -13,6 +13,7 @@
 /* The one surface: the slim line and the question share its single cell, the line kept at the foot, where it stands on the
    page, so the surface grows upward from it and folds back onto it. */
 .surface {
+  position: relative;
   display: grid;
   box-sizing: border-box;
   min-width: 0;
@@ -26,10 +27,26 @@
   box-shadow: var(--glass-shadow);
   transition: border-radius var(--dock-alert-morph-duration) var(--dock-alert-morph-ease);
 }
+/* Subtle reflection cast into the left side of the glass pane by the warning icon. */
+.surface::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--dock-alert-glow-width);
+  background: var(--dock-alert-glow);
+  filter: blur(var(--dock-alert-glow-blur));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pill-duration) var(--pill-ease);
+}
+.surface[data-alert-kind='due']::before { opacity: 1; }
+.surface[data-alert-kind='sent']::before { background: var(--dock-alert-sent-glow); opacity: 1; }
+.press[data-alert-asking] .surface::before { opacity: 0; }
 /* While the top-up runs the line is a status, not a button: no pointer reaches it, so the card's hover wash cannot paint
    a lighter band across the foot of a surface that is taller than the line (2026-12-06, seen while it folded). */
 .line[data-busy] { pointer-events: none; }
-.line { grid-area: 1 / 1; align-self: end; display: grid; min-width: 0; min-height: calc(var(--dock-alert-height) - var(--shell-edge-width) * 2); }
+.line { position: relative; z-index: 1; grid-area: 1 / 1; align-self: end; display: grid; min-width: 0; min-height: calc(var(--dock-alert-height) - var(--shell-edge-width) * 2); }
 
 .root:not(#\#):not(#\#):not(#\#):not(#\#) {
   display: flex;
@@ -37,7 +54,7 @@
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
-  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  padding: var(--space-8) var(--space-16);
   border: 0;
   border-radius: 0;
   background: none;
@@ -87,7 +104,10 @@
 /* The top-up's icon change (2026-12-06, direct request: "submerge and emerge"): the warning sinks out of its slot, then the
    chat's thinking orb rises into it. Both share the one cell, which clips them. */
 .mark { overflow: hidden; }
-.warning, .orb { grid-area: 1 / 1; }
+.warning, .orb, .done { grid-area: 1 / 1; }
+/* The transfer's check at the line's size: the confirmation's own mark (PaymentCard), landed. */
+.done { display: grid; place-items: center; width: var(--space-20); height: var(--space-20); border-radius: var(--radius-full); background: var(--accent-ok); }
+.check { width: var(--send-check-size); height: var(--send-check-size); fill: none; stroke: var(--surface-0); stroke-width: var(--send-check-width); stroke-linecap: round; stroke-linejoin: round; }
 .warning { display: grid; transition: translate var(--motion-exit-duration) var(--motion-exit-ease), opacity var(--motion-exit-duration) var(--motion-exit-ease); }
 .mark[data-thinking] .warning { translate: 0 100%; opacity: 0; }
 .orb { display: grid; color: var(--ink-secondary); animation: dock-alert-emerge var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-exit-duration) backwards; }
@@ -99,31 +119,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The action folds away while the top-up runs: its column closes to nothing as it fades. */
-.actionSlot {
-  display: grid;
-  grid-template-columns: 1fr;
-  overflow: hidden;
-  transition: grid-template-columns var(--motion-exit-duration) var(--motion-exit-ease), opacity var(--motion-exit-duration) var(--motion-exit-ease);
-}
-.actionSlot[data-folded] { grid-template-columns: 0fr; opacity: 0; }
-.actionSlot > .action { min-width: 0; }
-/* Round pill button on the right, concentric with the slim alert bar. */
-.action {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--space-32);
-  padding-inline: var(--space-12);
-  border-radius: var(--radius-full);
-  background: var(--dock-alert-action-fill);
-  box-shadow: inset 0 0 0 var(--shell-edge-width) var(--dock-alert-action-edge);
-  color: var(--dock-alert-action-ink);
-  font-size: var(--text-12);
-  font-weight: 500;
-  white-space: nowrap;
-}
+.chevron { display: grid; place-items: center; flex-shrink: 0; }
 
 /* While the banner works on its top-up, its status shimmers as a thinking step's does. */
 .busy { composes: shimmerText from '../trail/ThinkingTrail.module.css'; }
@@ -133,7 +129,7 @@
 @keyframes dock-alert-next-in { from { opacity: 0; translate: 0 var(--space-16); filter: blur(var(--dock-morph-blur)); } }
 @keyframes dock-alert-appear { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .warning, .actionSlot, .surface, .scrim, :global([data-dock-alert]) { transition: none; }
+  .warning, .surface, .surface::before, .scrim, :global([data-dock-alert]) { transition: none; }
   .orb { animation: none; }
   .press[data-alert-next] { animation-name: dock-alert-appear; }
 }

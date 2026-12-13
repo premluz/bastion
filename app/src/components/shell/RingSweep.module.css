@@ -1,0 +1,29 @@
+/* The ring sweep (theme/slide-submit.css, --ring-sweep-*). Unpositioned on purpose: the canvas and the veil cover the
+   nearest positioned ancestor, the whole screen, while the screens stay in the flow. */
+.root { display: grid; }
+.defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+/* Both screens share one cell, so neither moves while the ring crosses them; through the lens together, as one glass. */
+.screens { position: relative; z-index: 1; display: grid; min-width: 0; }
+.root[data-ring-sweep='sweeping'] .screens { filter: var(--ring-sweep-filter, none); }
+/* Each screen its own stacking context, so the next one, later in order, covers all of the last: the route's raised
+   parts (PaymentCard's discs and check, z-index 1 and 2) otherwise paint over it and stand after the ring has passed. */
+.screen { grid-area: 1 / 1; min-width: 0; isolation: isolate; }
+/* Outside the expanding ring stays the previous screen; inside it, both the full-page PageAuraBeam and the transparent
+   incoming receipt are uncovered together as the distortion wave passes over them. */
+.root[data-ring-sweep='sweeping'] .screen:not([data-incoming]) {
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at var(--ring-sweep-x, 50%) var(--ring-sweep-y, 50%),
+    transparent var(--ring-sweep-r, 0px), black var(--ring-sweep-r, 0px));
+  mask-image: radial-gradient(circle at var(--ring-sweep-x, 50%) var(--ring-sweep-y, 50%),
+    transparent var(--ring-sweep-r, 0px), black var(--ring-sweep-r, 0px));
+}
+.root[data-ring-sweep='sweeping'] :is(.screen[data-incoming], [data-page-aura]) {
+  clip-path: circle(var(--ring-sweep-r, 0px) at var(--ring-sweep-x, 50%) var(--ring-sweep-y, 50%));
+}
+/* A blur that rides just inside the rim and trails off toward the centre, so the middle clears first. */
+.veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--ring-sweep-life, 0); backdrop-filter: blur(var(--ring-sweep-blur));
+  -webkit-backdrop-filter: blur(var(--ring-sweep-blur));
+  mask-image: radial-gradient(circle at var(--ring-sweep-x, 50%) var(--ring-sweep-y, 50%),
+    transparent calc(var(--ring-sweep-r, 0px) - var(--ring-sweep-band, 0px) * 4), black calc(var(--ring-sweep-r, 0px) - var(--ring-sweep-band, 0px)),
+    black var(--ring-sweep-r, 0px), transparent calc(var(--ring-sweep-r, 0px) + var(--ring-sweep-band, 0px))); }
+.canvas { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; pointer-events: none; }

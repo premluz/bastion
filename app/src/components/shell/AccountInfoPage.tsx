@@ -10,6 +10,7 @@ import { useSubtleCentsStore } from '../../engine/stores/subtleCentsStore';
 import { useTrendColorsStore } from '../../engine/stores/trendColorsStore';
 import { useHomeDotsStore } from '../../engine/stores/homeDotsStore';
 import { useFullScreenConfirmStore } from '../../engine/stores/fullScreenConfirmStore';
+import { useSlideConfirmStore } from '../../engine/stores/slideConfirmStore';
 import { useAppearanceStore } from '../../engine/stores/appearanceStore';
 import { useLedgerStore } from '../../engine/stores/ledgerStore';
 import { PALETTES, PALETTE_LABELS, isPalette } from '../../engine/appearance';
@@ -39,6 +40,7 @@ export function AccountInfoPage({ screen, account, entry, update }: {
   const trendColors = useTrendColorsStore();
   const homeDots = useHomeDotsStore();
   const fullScreenConfirm = useFullScreenConfirmStore();
+  const slideConfirm = useSlideConfirmStore();
   const appearance = useAppearanceStore();
   const resetLedger = useLedgerStore((state) => state.reset);
   return <div className={styles.body}>
@@ -60,6 +62,8 @@ export function AccountInfoPage({ screen, account, entry, update }: {
         value={homeDots.enabled} onChange={homeDots.setEnabled} />
       <Switch label="Full-screen confirmation" description="Open a chat transfer's confirmation as its own screen, then return it to the chat."
         value={fullScreenConfirm.enabled} onChange={fullScreenConfirm.setEnabled} />
+      <Switch label="Slide to confirm" description="Confirm a transfer by sliding across. Off: the Confirm button."
+        value={slideConfirm.enabled} onChange={slideConfirm.setEnabled} />
       <Switch label="Account notifications" value={account.notifications}
         onChange={(notifications) => update({ notifications })} />
       <Switch label="Show touches" description="Draw a dot under each finger, for demos and recordings."

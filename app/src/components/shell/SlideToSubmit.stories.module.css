@@ -1,0 +1,2 @@
+/* A phone's width of footer, with room above for the aura's light. */
+.stage { display: grid; gap: var(--space-16); width: calc(var(--space-64) * 5 + var(--space-40)); padding: calc(var(--space-64) * 3) var(--space-16) var(--space-32); }

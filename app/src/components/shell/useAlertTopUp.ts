@@ -20,6 +20,8 @@ export interface AlertTopUp {
   isWorking: boolean;
   /** From the tap until the banner has gone: the dock's cube turns and shows it is thinking. */
   isUnderway: boolean;
+  /** The transfer was confirmed: the banner carries its check, the one the closing screen brings down to it. */
+  isSent: boolean;
   /** The banner itself is the question (config.attention.scenarioOpens 'banner'): grown, its choices inside it. */
   isAsking: boolean;
   /** The transfer's full screen is over the home: the home keeps the figures it showed, to roll them once it is seen again. */
@@ -39,10 +41,10 @@ export interface AlertTopUp {
 }
 
 const LABELS: Partial<Record<AlertTopUpPhase, string>> = {
-  resolving: 'Resolving your mortgage payment…', choosing: 'Resolving your mortgage payment…', preparing: 'Preparing transfer…',
+  resolving: 'Checking Friday’s mortgage payment…', choosing: 'Checking Friday’s mortgage payment…', preparing: 'Preparing transfer…',
   review: 'Preparing transfer…',
 };
-const DONE_LABEL = 'Mortgage topped up';
+const DONE_LABEL = 'Friday’s mortgage covered';
 
 // The mortgage banner resolved where it is (2026-12-06, direct request), not diverted into the chat: the banner itself is
 // the active component. Tapped, it works (its border lit, the cube turning) for a moment, a sheet asks where to pay from,
@@ -95,7 +97,7 @@ export function useAlertTopUp(resolve: (id: string) => void): AlertTopUp {
   const isUnderway = phase !== 'idle';
   useEffect(() => setDockCubeWorking(isUnderway), [isUnderway]);
   const label = phase === 'idle' ? null : LABELS[phase] ?? (isSent ? DONE_LABEL : LABELS.review ?? null);
-  return { item, phase, source, label, isWorking, isUnderway,
+  return { item, phase, source, label, isWorking, isUnderway, isSent,
     isAsking: IS_BANNER_ROUTE && phase === 'choosing', coversHome: phase === 'review' || phase === 'closing', bannerRef,
     start, choose, cancel: reset, close, closed, left };
 }

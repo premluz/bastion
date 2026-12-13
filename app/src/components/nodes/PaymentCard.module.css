@@ -7,29 +7,54 @@
 .header { padding: var(--space-16) var(--payment-inset); }
 .route { position: relative; place-items: center; min-height: calc(var(--space-64) * 2); }
 /* Three chevrons join the two ends (2026-11-29, direct feedback: back in place of the hairline), stepping toward the receiver while the send runs. */
-.lane { position: relative; display: grid; place-items: center; width: var(--send-lane-width); }
-.chevrons { grid-area: 1 / 1; display: flex; justify-content: center; gap: var(--space-4); width: var(--send-lane-width); color: var(--ink-primary); transition: opacity var(--send-converge-duration) var(--send-converge-ease), scale var(--send-converge-duration) var(--send-converge-ease); }
+.lane { position: relative; display: grid; place-items: center; width: var(--send-lane-width); perspective: var(--send-mark-perspective); }
+.chevrons { grid-area: 1 / 1; z-index: 1; display: flex; justify-content: center; gap: var(--space-4); width: var(--send-lane-width); color: var(--ink-primary); transition: opacity var(--send-converge-duration) var(--send-converge-ease), scale var(--send-converge-duration) var(--send-converge-ease); }
 .chevron { width: var(--space-20); height: var(--space-20); opacity: var(--send-chevron-rest); }
 .route[data-pending] .chevron { animation: payment-chevron var(--send-chevron-period) var(--motion-enter-ease) infinite; }
 .route[data-pending] .chevron + .chevron { animation-delay: var(--send-chevron-step); }
 .route[data-pending] .chevron + .chevron + .chevron { animation-delay: calc(var(--send-chevron-step) * 2); }
-/* The arrows draw in to the lane's centre as the two ends do, and the check grows out of the point they close on
-   (2026-12-03, design review: the row was swapped for the check; now it becomes it). */
+/* Energy, not an object, crosses the lane (2026-12-11, direct feedback: "not a ball running across"; supersedes the
+   2026-12-08 coin): a soft light in a heat haze rides under the arrows (TransferEnergy) and each arrow catches it as it
+   passes, glowing; the sender's disc gives a little as it leaves, the receiver's takes it. On landing it gathers at the
+   lane's centre and lets go as a warped bloom, and the check opens out of it. */
+.route[data-pending] .party[data-side='from'] .disc { animation: payment-give var(--send-chevron-period) var(--ease-decel) infinite; }
+.route[data-pending] .party[data-side='to'] .disc { animation: payment-take var(--send-chevron-period) var(--ease-decel) infinite; }
+/* The arrows close on the lane's centre, where the energy gathers. */
 .route[data-success] .chevrons { opacity: 0; scale: var(--send-mark-from-scale); }
-/* On landing the two discs travel into the lane's centre and merge into the check (2026-11-29, direct feedback: brought back). */
 .mark { position: relative; z-index: 2; grid-area: 1 / 1; display: grid; place-items: center; width: var(--send-mark-size); height: var(--send-mark-size); border-radius: var(--radius-full); background: var(--accent-ok); box-shadow: var(--send-mark-glow); color: var(--surface-0);
-  animation: payment-mark-in var(--send-mark-duration) var(--send-mark-ease) var(--send-mark-delay) backwards, payment-mark-flare var(--send-ripple-period) var(--ease-decel) var(--send-ripple-delay); }
+  animation: payment-mark-in var(--send-mark-duration) var(--send-mark-ease) var(--send-mark-delay) backwards, payment-mark-turn var(--send-mark-duration) var(--ease-float) var(--send-mark-delay) backwards, payment-mark-flare var(--send-ripple-period) var(--ease-decel) var(--send-ripple-delay); }
+/* The check lands as a coin does (2026-12-08, direct feedback: a 3D rotation, and delight): it turns once in depth as it
+   grows (the lane's perspective), and once the check is drawn a ring lets go of its edge and a light crosses its face.
+   Both rest invisible, so reduced motion and a finished card show the plain mark. */
+.mark::before, .mark::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; }
+.mark::before { border: var(--shell-edge-width) solid var(--send-ripple-color-done); animation: payment-mark-ring var(--send-mark-ring-duration) var(--ease-decel) var(--send-ripple-delay); }
+.mark::after { background: var(--send-mark-sheen) no-repeat; background-size: 300% 100%; animation: payment-mark-sheen var(--send-mark-sheen-duration) var(--ease-swell) var(--send-ripple-delay); }
 .check { width: var(--send-check-size); height: var(--send-check-size); }
 .check path { fill: none; stroke: var(--surface-0); stroke-width: var(--send-check-width); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0;
   animation: payment-check-draw var(--send-check-duration) var(--ease-decel) var(--send-check-delay) backwards; }
 .party { position: relative; z-index: 1; display: grid; place-items: center; justify-self: stretch;
-  transition: translate var(--send-converge-duration) var(--send-converge-ease), scale var(--send-converge-duration) var(--send-converge-ease), opacity var(--send-converge-duration) var(--send-converge-ease); }
-.route[data-success] .party { scale: var(--send-mark-from-scale); opacity: 0; }
-/* Each end meets the other at the lane's centre: half its own column, plus half the lane. */
-.route[data-success] .party[data-side='from'] { translate: calc(50% + var(--send-lane-width) / 2) 0; }
-.route[data-success] .party[data-side='to'] { translate: calc(-50% - var(--send-lane-width) / 2) 0; }
+  transition: scale var(--send-converge-duration) var(--send-converge-ease), opacity var(--send-converge-duration) var(--send-converge-ease); }
+/* The two ends step back where they stand and leave the lane to the check; they no longer travel into it. */
+.route[data-success] .party { scale: var(--send-party-recede-scale); opacity: 0; }
 .disc { display: grid; place-items: center; width: var(--send-avatar-size); height: var(--send-avatar-size); border-radius: var(--radius-full); background: var(--surface-2); color: var(--ink-primary); }
 .accountIcon { width: var(--space-32); height: var(--space-32); }
+/* Landing 'destination' (2026-12-13, the slide confirmation; theme/slide-submit.css): the route stays through the send.
+   While it runs, both rings and the arrows sit dim in the accent and one band of light runs through them (FlowLight,
+   after Premlab's slide-to-submit-v2: no glow beside them, no stepping arrows, no giving discs); once the transfer has
+   arrived the source's ring is spent, the destination holds it, and the arrows stay lit in the colour of the result. */
+.route:is([data-landing='destination'], [data-landing='receipt']) .disc { position: relative; transition: color var(--duration-320) var(--ease-decel), background-color var(--duration-320) var(--ease-decel); }
+.route:is([data-landing='destination'], [data-landing='receipt']) .disc::after { content: ''; position: absolute; inset: calc(var(--slide-route-ring-width) * -1); border-radius: inherit;
+  border: var(--slide-route-ring-width) solid var(--slide-route-live); box-shadow: var(--slide-route-ring-glow); opacity: 0; pointer-events: none;
+  transition: opacity var(--duration-320) var(--ease-decel), scale var(--duration-320) var(--ease-decel), box-shadow var(--duration-320) var(--ease-decel); }
+.route:is([data-landing='destination'], [data-landing='receipt'])[data-success] .party[data-side='to'] .disc { color: var(--slide-route-live); background: var(--slide-route-holding); }
+.route[data-landing='destination'][data-pending] .disc { animation: none; }
+.route[data-landing='destination'][data-pending] .disc::after { opacity: var(--slide-flow-dim); box-shadow: none; }
+.route[data-landing='destination'][data-pending] .chevron { animation: none; color: var(--slide-route-live); opacity: var(--slide-flow-dim); }
+.route:is([data-landing='destination'], [data-landing='receipt'])[data-success] .party[data-side='from'] .disc::after { opacity: var(--slide-route-spent); scale: var(--slide-route-spent-scale); box-shadow: none; }
+.route:is([data-landing='destination'], [data-landing='receipt'])[data-success] .party[data-side='to'] .disc::after { opacity: 1; scale: var(--slide-route-full-scale); box-shadow: var(--slide-route-ring-glow-full); }
+.route[data-landing='destination'][data-success] .party { scale: 1; opacity: 1; }
+.route[data-landing='destination'][data-success] .chevrons { opacity: 1; scale: 1; color: var(--slide-route-live); }
+.route[data-landing='destination'][data-success] .chevron { opacity: 1; }
 /* Close under the discs: the route's room below them (sized for the sending ripples) less the 8 px between. */
 .ends { margin-block-start: calc(var(--space-24) * -1); }
 .sentTo { margin-block-start: calc(var(--space-24) * -1); padding-inline: var(--payment-inset); text-align: center;
@@ -73,21 +98,26 @@
 
 @keyframes payment-chevron {
   0%, 60%, 100% { opacity: var(--send-chevron-rest); translate: 0 0; }
-  25% { opacity: 1; translate: var(--space-2) 0; }
+  25% { opacity: 1; translate: var(--space-2) 0; color: var(--accent-signal); filter: var(--send-chevron-glow); }
 }
 
+@keyframes payment-give { 0%, 6%, 24%, 100% { scale: 1; } 12% { scale: var(--send-give-scale); } }
+@keyframes payment-take { 0%, 60%, 82%, 100% { scale: 1; } 68% { scale: var(--send-take-scale); } }
 @keyframes payment-mark-in { from { opacity: 0; scale: var(--send-mark-from-scale); } }
 @keyframes payment-mark-flare { 15% { box-shadow: var(--send-mark-glow-flare); } }
+@keyframes payment-mark-turn { from { rotate: var(--send-mark-turn-from); } }
+@keyframes payment-mark-ring { from { opacity: 1; scale: 1; } to { opacity: 0; scale: var(--send-mark-ring-scale); } }
+@keyframes payment-mark-sheen { from { opacity: 1; background-position: 100% 0; } to { opacity: 1; background-position: 0 0; } }
 @keyframes payment-check-draw { from { stroke-dashoffset: 1; } }
 
 @keyframes payment-label-shimmer {
   from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
+  to { background-position: -66.667% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chevron, .mark, .check path, .inlineLabelText, .sentTo { animation: none; }
-  .chevrons, .party { transition: none; }
+  .chevron, .disc, .mark, .mark::before, .mark::after, .check path, .inlineLabelText, .sentTo { animation: none; }
+  .chevrons, .party, .route .disc, .route .disc::after { transition: none; }
   .root[data-presentation='page'] :is(.route, .ends, .detailsOpen) { animation: none; }
   .actionsViewport { transition: none; }
   .details > div:not(#\#):not(#\#):not(#\#), .details > button[aria-expanded='true'] + div:not(#\#):not(#\#):not(#\#) { transition: none; }
@@ -127,3 +157,18 @@
 .detailsOpen .meta { padding-block-start: 0; }
 /* In the chat the card stands on the outer guide, as panes do, the reply's text on the inner one; its sides pad by the pane inset, so its contents come back to that text guide (2026-11-29, direct feedback). */
 .root[data-presentation='inline'] { margin-inline: var(--page-pane-outset); --payment-inset: var(--shell-pane-inset); }
+
+/* Landing 'receipt' (2026-12-13, direct feedback): the screen the slide confirmation's ring brings. Until the rim reaches
+   them, the two ends and the lit arrows stand as the route left them (the rules shared with 'destination' above); as it
+   crosses each (data-ring-crossed, shell RingSweep) it lands as the button confirmation's does: the ends step back and
+   go, the arrows close, and the check turns in, after which nothing of the ends remains. The check then rests in its
+   green glow, and the page's entrance does not replay. */
+.route[data-landing='receipt'] .party:not([data-ring-crossed]) { scale: 1; opacity: 1; }
+.route[data-landing='receipt'] .lane:not([data-ring-crossed]) .chevrons { opacity: 1; scale: 1; }
+.route[data-landing='receipt'] .chevrons { color: var(--slide-route-live); }
+.route[data-landing='receipt'] .chevron { opacity: 1; }
+.route[data-landing='receipt'] .lane:not([data-ring-crossed]) :is(.mark, .check path),
+.route[data-landing='receipt'] .lane:not([data-ring-crossed]) .mark::before,
+.route[data-landing='receipt'] .lane:not([data-ring-crossed]) .mark::after { animation-play-state: paused; }
+.route[data-landing='receipt'] .mark { box-shadow: var(--slide-receipt-glow); }
+.root[data-landing='receipt'] :is(.route, .ends, .detailsOpen, .sentTo):not(#\#) { animation: none; }

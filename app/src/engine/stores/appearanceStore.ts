@@ -22,9 +22,9 @@ export const useAppearanceStore = create<AppearanceState>()(persist((set) => ({
 }), {
   name: 'bastion-appearance',
   partialize: ({ appearance, palette }) => ({ appearance, palette }),
-  // Version 1 (2026-12-06, direct request: the published app opens on Aura): a palette saved under the old Bastion default
-  // moves to Aura; the dark or light side is kept.
-  version: 1,
+  // Version 2 (2026-12-13, direct request: the built app opens on Bastion Cobalt): a palette saved under the prior
+  // default moves to Cobalt; the dark or light side is kept.
+  version: 2,
   migrate: (stored) => {
     const appearance = typeof stored === 'object' && stored !== null && 'appearance' in stored ? stored.appearance : undefined;
     return { appearance: isAppearance(appearance) ? appearance : 'dark', palette: DEFAULT_PALETTE };

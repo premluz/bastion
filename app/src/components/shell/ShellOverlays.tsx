@@ -1,4 +1,5 @@
 import { useFlowStore, type FlowKind } from '../../engine/stores/flowStore';
+import { AccountsFlow } from './AccountsFlow';
 import { ActionsFlow } from './ActionsFlow';
 import { AddCashFlow } from './AddCashFlow';
 import { AssetDetailMount } from './AssetDetailMount';
@@ -12,7 +13,7 @@ export { useAssetDock } from './AssetDetailMount';
 /** Opens search (the header's search button, the navigation's Search). */
 export const openSearch = () => useFlowStore.getState().open('search');
 
-const FLOW_LABELS: Record<FlowKind, string> = { search: 'Search', actions: 'Actions', send: 'Send', receive: 'Receive', 'add-cash': 'Add cash', trade: 'Trade' };
+const FLOW_LABELS: Record<FlowKind, string> = { search: 'Search', actions: 'Actions', send: 'Send', receive: 'Receive', 'add-cash': 'Add cash', trade: 'Trade', accounts: 'Accounts' };
 
 // What opens over the app's pages (2026-11-06): an asset's page, and above it — dock included — a money journey or search.
 export function ShellOverlays({ isBackInDock }: { isBackInDock: boolean }) {
@@ -25,6 +26,7 @@ export function ShellOverlays({ isBackInDock }: { isBackInDock: boolean }) {
         : flow === 'send' ? <SendFlow assetId={params.assetId} onClose={requestClose} />
         : flow === 'receive' ? <ReceiveFlow onClose={requestClose} />
         : flow === 'add-cash' ? <AddCashFlow onClose={requestClose} />
+        : flow === 'accounts' ? <AccountsFlow onClose={requestClose} {...(params.accountId ? { accountId: params.accountId } : {})} />
         : <TradeFlow params={params} onClose={requestClose} />}
     </FlowLayer>}
   </>;

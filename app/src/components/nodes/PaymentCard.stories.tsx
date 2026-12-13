@@ -30,3 +30,7 @@ export const OwnAccountsResult: Story = { args: { ...ownArgs, mode: 'sent' } };
 const captioned = { ...ownArgs, from: { ...ownArgs.from, caption: '$3,475.45 → $3,285.45', outcome: '$3,285.45' },
   to: { ...ownArgs.to, caption: '$190 short → Fully covered', outcome: 'Fully covered' } };
 export const OwnAccountsCaptioned: Story = { args: captioned };
+// Landing 'destination' (2026-12-13, the slide confirmation): the route stays, lit at the source, then held by the destination.
+const pageOwn = { ...ownArgs, presentation: 'page' as const, purpose: '', landing: 'destination' as const };
+export const PageHandoffPending: Story = { args: { ...pageOwn, mode: 'sending' } };
+export const PageHandoffSent: Story = { args: { ...pageOwn, mode: 'sent' } };

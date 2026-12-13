@@ -1,0 +1,30 @@
+/* What makes the wait alive (theme/slide-submit.css), round the loader's circle and a little larger than it, in the
+   colour alight now: a turning rim, a halo, motes circling, and light pooling toward the bottom of the screen. */
+.aura { position: absolute; z-index: -1; inset-block: calc(var(--slide-submit-rim-gap) * -1); inset-inline-start: calc(50% - var(--slide-submit-height) / 2 - var(--slide-submit-rim-gap));
+  width: calc(var(--slide-submit-height) + var(--slide-submit-rim-gap) * 2); border-radius: var(--radius-full); pointer-events: none;
+  animation: submit-aura-in var(--duration-480) var(--ease-decel) backwards; }
+/* Two solid layers, the first clipped to the content box: excluding one from the other leaves the padding ring. */
+.rim { position: absolute; inset: 0; border-radius: inherit; padding: var(--slide-submit-rim-width); background: var(--slide-submit-rim);
+  mask: linear-gradient(black, black) content-box exclude, linear-gradient(black, black); }
+.halo { position: absolute; z-index: -1; inset: calc(var(--slide-submit-halo-reach) * -1); border-radius: inherit; background: var(--slide-submit-halo);
+  filter: blur(var(--slide-submit-halo-blur)); opacity: var(--slide-submit-halo-rest); }
+/* Motes circling the loader, fading out before the edge of their square. */
+.orbit { position: absolute; inset: calc(var(--slide-submit-orbit-reach) * -1); mask-image: var(--slide-submit-orbit-mask); }
+.motes { width: 100%; height: 100%; color: var(--slide-submit-accent-light); }
+.aura[data-working] .rim { animation: submit-aura-turn var(--slide-submit-rim-period) linear infinite; }
+.aura[data-working] .halo { animation: submit-aura-pulse var(--slide-submit-halo-period) var(--ease-standard) infinite alternate; }
+/* Settled, the rim, the halo and the motes go as the circle opens into the button: PageAuraBeam takes the light over. */
+.aura:not([data-working]) :is(.rim, .halo, .orbit) { animation: submit-aura-out var(--duration-320) var(--ease-decel) var(--slide-submit-hold) forwards; }
+
+@keyframes submit-aura-in { from { opacity: 0; } }
+@keyframes submit-aura-out { to { opacity: 0; } }
+@keyframes submit-aura-turn { to { rotate: 1turn; } }
+@keyframes submit-aura-pulse {
+  from { opacity: var(--slide-submit-halo-low); scale: var(--slide-submit-halo-low-scale); }
+  to { opacity: 1; scale: var(--slide-submit-halo-high-scale); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura, .aura[data-working] :is(.rim, .halo) { animation: none; }
+  .aura:not([data-working]) :is(.rim, .halo, .orbit) { animation-timing-function: step-end; }
+}

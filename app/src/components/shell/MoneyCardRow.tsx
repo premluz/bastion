@@ -1,43 +1,40 @@
 import { useRef } from 'react';
-import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
-import { ChevronRightIcon } from '@heroicons/react/24/outline';
-import { config } from '../../config';
+import { SectionHeading } from '../nodes/SectionHeading';
 import type { WalletCard } from './cardData';
 import pressStyles from '../../theme/press.module.css';
 import styles from './MoneyCardRow.module.css';
 
-/** How many cards the fan shows: the deck's own visible depth (CardDeck.tsx). */
-const FAN_DEPTH = 3;
-
 export interface MoneyCardRowProps {
   cards: readonly WalletCard[];
-  /** Opens the cards page from the fan's front card's place on screen. */
-  onManage: (rect: DOMRect) => void;
+  /** Opens a card's page, growing it from that card's tile on screen. */
+  onOpen: (id: string, rect: DOMRect) => void;
 }
 
-// Money's way into the cards (2026-11-29, direct feedback: "manage cards rather than showing one"): the whole row is
-// the tap target, as a phone list row is, led by a small fan of the user's cards. The fan is the deck's rest pose in
-// small, in the deck's layout (config.cards.deckLayout), so the cards page can grow its deck out of it.
-export function MoneyCardRow({ cards, onManage }: MoneyCardRowProps) {
-  const front = useRef<HTMLSpanElement>(null);
-  const manage = () => {
-    if (!front.current) throw new Error('MoneyCardRow: the fan has no front card.');
-    onManage(front.current.getBoundingClientRect());
+// Money's cards as a row of small cards, each with its name under it (2026-12-13, direct feedback with a reference:
+// "do cards like that"): a "Cards" heading whose chevron opens the first card, then the cards side by side, scrolling
+// sideways past the screen's edge. A tile opens its own card, the page growing out of the tile.
+export function MoneyCardRow({ cards, onOpen }: MoneyCardRowProps) {
+  const track = useRef<HTMLUListElement>(null);
+  const open = (id: string, tile: HTMLElement) => onOpen(id, tile.getBoundingClientRect());
+  const openFirst = () => {
+    const first = cards[0];
+    const tile = track.current?.querySelector<HTMLElement>('[data-card-tile]');
+    if (!first || !tile) throw new Error('MoneyCardRow: there is no card to open.');
+    open(first.id, tile);
   };
-  // Rear cards first, so the front card paints last without a z-index.
-  const fanned = cards.slice(0, FAN_DEPTH).reverse();
-  return <section className={styles.panel} aria-label="Cards">
-    <button type="button" className={`${styles.row} ${pressStyles.press}`} onClick={manage}>
-      <span className={styles.fan} data-layout={config.cards.deckLayout} aria-hidden="true">
-        {fanned.map((card, index) => <span key={card.id} className={styles.thumb}
-          {...(index === fanned.length - 1 ? { ref: front } : {})}><span className={styles.slit} /></span>)}
-      </span>
-      <span className={styles.name}>
-        <Text type="body">Manage cards</Text>
-        <Text type="supporting" color="secondary">{cards.length === 1 ? '1 card' : `${cards.length} cards`}</Text>
-      </span>
-      <Icon icon={ChevronRightIcon} size="sm" color="secondary" />
-    </button>
+  return <section aria-label="Cards">
+    <SectionHeading title="Cards" onSelect={openFirst} />
+    <ul ref={track} className={styles.track}>
+      {cards.map((card) => <li key={card.id}>
+        <button type="button" className={`${styles.card} ${pressStyles.press}`} aria-label={`${card.name}, ending ${card.lastFourDigits}`}
+          onClick={(event) => open(card.id, event.currentTarget.querySelector<HTMLElement>('[data-card-tile]') ?? event.currentTarget)}>
+          <span className={styles.tile} data-card-tile="" aria-hidden="true">
+            {card.image ? <img className={styles.art} src={card.image} alt="" /> : <span className={styles.slit} />}
+          </span>
+          <Text type="body">{card.name}</Text>
+        </button>
+      </li>)}
+    </ul>
   </section>;
 }

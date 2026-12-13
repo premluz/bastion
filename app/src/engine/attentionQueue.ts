@@ -7,10 +7,13 @@ export interface AttentionItem {
   kind: AttentionKind;
   eyebrow: string;
   title: string;
+  /** What the home's banner says in its one line, where the title would be cut short (2026-12-07, direct feedback: the
+   *  message, then the detail on tap). Absent, the banner shows the title. */
+  headline?: string;
   detail: string;
-  /** The resolution question the full view asks, and its choices (label only). */
+  /** The resolution question the full view asks, and its choices (a label, and what each one costs where it has a cost). */
   question: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; description?: string }[];
   /** What the assistant reports while it carries out the chosen resolution. */
   task: string;
   /** Resolved in the assistant rather than the sheet (2026-10-31): the card expands into the chat and the scenario starts
@@ -31,10 +34,13 @@ export interface AgentTask {
 // The attention home's queue (2026-10-23, direct feedback with a mock): what needs the
 // user, most pressing first. Simulated, like every balance in this prototype.
 export const ATTENTION_ITEMS: AttentionItem[] = [
-  { id: 'mortgage', kind: 'due', eyebrow: 'Due today', title: 'Mortgage due today: $190 short', action: 'Top up',
-    detail: '$190 needed for today’s repayment.', question: 'How would you like to cover this?', task: 'Topping up mortgage account', scenario: 'mortgage-top-up',
-    // The top-up's own sources (mortgageTopUpState), so the choice made in the sheet is a transfer the ledger can run (2026-12-06).
-    options: [{ value: 'money', label: 'Transfer from Spending' }, { value: 'usdc', label: 'Transfer from USDC' }] },
+  // Warned ahead, not on the day (2026-12-07, direct feedback: "not quite realistic"): Friday's mortgage debit will find
+  // Spending short, and covering it costs something either way, so the user decides.
+  { id: 'mortgage', kind: 'due', eyebrow: 'Due Friday', headline: 'Mortgage Friday: $216 short', title: 'Spending will be $215.89 short on Friday',
+    action: 'Cover it', detail: 'Your $1,240 mortgage goes out Friday and Spending has $1,024.11.', question: 'How should I cover it?', task: 'Covering Friday’s mortgage payment', scenario: 'mortgage-top-up',
+    // The cover's own sources (mortgageTopUpState), so the choice made here is one the ledger can run (2026-12-06).
+    options: [{ value: 'saving', label: 'Move $216 from Saving' },
+      { value: 'eth', label: 'Sell $216 of ETH' }] },
   { id: 'paul', kind: 'request', eyebrow: 'Payment request', title: 'Paul requested $50 for coffee.', action: 'Pay or decline', detail: 'Sent today · via P2P',
     question: 'How would you like to respond?', task: 'Paying Paul $50',
     options: [{ value: 'money', label: 'Pay from Spending' }, { value: 'usdt', label: 'Pay from USDT' }, { value: 'decline', label: 'Decline' }] },

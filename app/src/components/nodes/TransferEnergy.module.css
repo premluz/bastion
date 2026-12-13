@@ -1,0 +1,42 @@
+/* Sits in the payment card's lane (PaymentCard.module.css .lane), under the arrows and the check. Unsized SVG user
+   units are CSS pixels, so the flow's travel reads in the lane's own width. */
+.energy { grid-area: 1 / 1; z-index: 0; width: var(--send-lane-width); height: var(--send-avatar-size); overflow: visible; pointer-events: none; }
+.flow, .bloom, .wave { opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+.flowCore { stop-color: var(--accent-signal); stop-opacity: 1; }
+.bloomCore { stop-color: var(--send-energy-bloom-core); stop-opacity: 1; }
+.bloomMid { stop-color: var(--accent-ok); stop-opacity: var(--send-energy-bloom-mid); }
+.waveCrest { stop-color: var(--accent-ok); stop-opacity: 1; }
+.clear { stop-color: var(--accent-signal); stop-opacity: 0; }
+
+/* One period with the arrows: the light gathers at the sender, passes under each arrow as it lights, and is taken in. */
+.energy[data-pending] .flow { animation: energy-flow var(--send-chevron-period) var(--ease-swell) infinite; }
+/* Landing: what was travelling gathers at the centre, then lets go as a bloom and a wave, the haze at its strongest. */
+.energy[data-success] .flow { animation: energy-gather var(--send-mark-delay) var(--ease-standard); }
+.energy[data-success] .bloom { animation: energy-bloom var(--send-energy-bloom-duration) var(--ease-decel) var(--send-energy-bloom-delay) backwards; }
+.energy[data-success] .wave { animation: energy-wave var(--send-energy-wave-duration) var(--ease-decel) var(--send-mark-delay) backwards; }
+
+@keyframes energy-flow {
+  0%, 6% { opacity: 0; translate: calc(var(--send-lane-width) / -2) 0; scale: var(--send-energy-flow-gather) 1; }
+  18% { opacity: var(--send-energy-opacity); scale: 1; }
+  56% { opacity: var(--send-energy-opacity); scale: 1; }
+  72%, 100% { opacity: 0; translate: calc(var(--send-lane-width) / 2) 0; scale: var(--send-energy-flow-gather) 1; }
+}
+@keyframes energy-gather {
+  from { opacity: var(--send-energy-opacity); scale: 1; }
+  to { opacity: 0; scale: var(--send-energy-flow-gather); }
+}
+@keyframes energy-bloom {
+  from { opacity: 0; scale: var(--send-energy-bloom-from); }
+  30% { opacity: var(--send-energy-bloom-peak); }
+  to { opacity: 0; scale: var(--send-energy-bloom-to); }
+}
+@keyframes energy-wave {
+  from { opacity: 0; scale: var(--send-energy-bloom-from); }
+  15% { opacity: var(--send-energy-wave-peak); }
+  to { opacity: 0; scale: var(--send-energy-wave-to); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .energy { display: none; }
+}

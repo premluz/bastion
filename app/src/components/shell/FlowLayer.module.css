@@ -29,6 +29,8 @@
 
 /* The grabber (2026-11-07): the sign that the screen pulls down, and somewhere to pull it from; the safe area sits above it. */
 .grabber {
+  position: relative;
+  z-index: 1;
   flex: none;
   display: grid;
   place-items: center;
@@ -44,7 +46,7 @@
   background: var(--edge);
 }
 /* A journey keeps Home's two lines (shell.css --page-inset): the way out stands where the dock's buttons do. */
-.header { flex: none; touch-action: none; --sheet-header-inset: var(--dock-edge-inset); }
+.header { position: relative; z-index: 1; flex: none; touch-action: none; --sheet-header-inset: var(--dock-edge-inset); }
 /* The step's own content scrolls; the header and the footer stay. */
 .body {
   flex: 1;
