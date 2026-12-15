@@ -52,7 +52,13 @@ export function placeDockCube(cube: HTMLElement, slot: HTMLElement, centered: bo
   const source = cube.getBoundingClientRect();
   const destination = slot.getBoundingClientRect();
   const parent = cube.offsetParent;
-  if (!(parent instanceof HTMLElement)) throw new Error('Live cube has no positioning layer');
+  if (!(parent instanceof HTMLElement)) {
+    // Under a hidden ancestor (e.g. Storybook's #storybook-root[hidden] during mount/switch),
+    // offsetParent is null even though .layer is positioned; ResizeObserver places the cube once shown.
+    const layer = cube.parentElement;
+    if (layer instanceof HTMLElement && getComputedStyle(layer).position !== 'static') return;
+    throw new Error('Live cube has no positioning layer');
+  }
   const origin = parent.getBoundingClientRect();
   // The layer's own pixels, not the screen's: the home sits scaled while the account sheet is open (AccountExperience), and
   // Settings' safe-area switch places the cube from there.

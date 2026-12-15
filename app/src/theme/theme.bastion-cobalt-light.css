@@ -40,14 +40,14 @@
   /* Copper deepened for contrast on paper; presence is bronze so headings in
      the agent's voice still read; the orb's liquid keeps a warm champagne body
      with enough chroma to show against a light page. */
-  --accent-signal: oklch(.6 .217 264.3);
-  --orb-liquid-blue: oklch(.7 .15 266);
-  --orb-liquid-ice: oklch(.8 .1 262);
+  --accent-signal: oklch(.55 .11 261);
+  --orb-liquid-blue: oklch(.68 .09 261);
+  --orb-liquid-ice: oklch(.78 .065 260);
   --presence: oklch(.42 .06 265);
   --orb-luminance-idle: .72;
   --orb-luminance-listening: 1.08;
   --orb-luminance-thinking: .94;
-  --orb-seam: oklch(.6 .217 264.3 / .55);
+  --orb-seam: oklch(.55 .11 261 / .55);
   --halo-height: calc(var(--space-64) * 6);
   --accent-alert: oklch(.55 .16 30);
   --accent-warn: oklch(.62 .13 68);
@@ -83,7 +83,7 @@
   --glass-edge: linear-gradient(transparent, transparent);
   /* Subtle rims on paper (2026-10-23, direct feedback): about half the earlier alpha. */
   --card-rim: transparent;
-  --glass-edge-accent: linear-gradient(to bottom, oklch(.6 .217 264.3 / .45), oklch(.6 .217 264.3 / .22) 48%, oklch(.6 .217 264.3 / .08));
+  --glass-edge-accent: linear-gradient(to bottom, oklch(.55 .11 261 / .45), oklch(.55 .11 261 / .22) 48%, oklch(.55 .11 261 / .08));
   /* Inner light instead of borders (2026-10-23, direct feedback with a reference): controls get a
      bright 1px top line, darker 1px sides, a faint bottom reflection and a soft inner glow; cards
      a top highlight and a broad soft glow under their top edge. No visible stroke. */
@@ -116,7 +116,7 @@
   /* Primary actions are the brand blue itself, as in Cobalt dark (2026-11-10, direct feedback: the pale blue did not match
      the brand); Aura Light's soft tint read as a different colour beside it. */
   --action-fill: linear-gradient(var(--accent-signal), var(--accent-signal));
-  --action-fill-hover: linear-gradient(oklch(.55 .217 264.3), oklch(.55 .217 264.3));
+  --action-fill-hover: linear-gradient(oklch(.5 .11 261), oklch(.5 .11 261));
   --action-ink: var(--color-on-accent);
   --approval-edge: transparent;
   /* The halo that rises from the bottom of the screen at rest, very soft (2026-11-10, direct request); 0 in the themes that
@@ -124,10 +124,10 @@
   --home-halo-strength: 1;
   --home-halo-fill: radial-gradient(120% 75% at 50% 100%, oklch(from var(--accent-signal) l c h / .22), oklch(from var(--accent-signal) l c h / .07) 45%, transparent 85%);
   --halo-fill:
-    radial-gradient(130% 85% at 50% 100%, oklch(.8 .1 262 / .2), oklch(.8 .1 262 / .1) 35%, oklch(.8 .1 262 / .04) 65%, transparent 100%),
-    linear-gradient(to top, oklch(.7 .15 266 / .1), oklch(.7 .15 266 / .03) 40%, transparent 65%);
+    radial-gradient(130% 85% at 50% 100%, oklch(.78 .065 260 / .2), oklch(.78 .065 260 / .1) 35%, oklch(.78 .065 260 / .04) 65%, transparent 100%),
+    linear-gradient(to top, oklch(.68 .09 261 / .1), oklch(.68 .09 261 / .03) 40%, transparent 65%);
   --shell-ambient:
-    radial-gradient(72% 84% at 100% 0%, oklch(.82 .1 262 / .14), transparent 72%),
+    radial-gradient(72% 84% at 100% 0%, oklch(.82 .065 260 / .14), transparent 72%),
     radial-gradient(55% 68% at 0% 0%, oklch(.88 .01 268 / .1), transparent 72%);
   --shading-light: oklch(1 0 0 / .4);
   --shading-dark: oklch(.177 .004 264.5 / .06);

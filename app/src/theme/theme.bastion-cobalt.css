@@ -36,16 +36,16 @@
      selection / brand; sage = positive; red-ochre = risk; champagne-white =
      intelligence / agent presence. Since 2026-10-21 the accent is Signal orange FF8A29
      and the orb's light Glow FFC08A (see the palette note at the top). */
-  --accent-signal: oklch(.6 .217 264.3);
-  --orb-liquid-blue: oklch(.72 .15 266);
-  --orb-liquid-ice: oklch(.8 .1 262);
+  --accent-signal: oklch(.73 .105 261);
+  --orb-liquid-blue: oklch(.78 .09 261);
+  --orb-liquid-ice: oklch(.84 .065 260);
   --presence: oklch(.86 .045 265);
   /* Voice states speak through luminance, not hue: idle dim ivory, listening
      brighter, reasoning a touch lower with a faint copper seam. */
   --orb-luminance-idle: .72;
   --orb-luminance-listening: 1.08;
   --orb-luminance-thinking: .94;
-  --orb-seam: oklch(.6 .217 264.3 / .55);
+  --orb-seam: oklch(.73 .105 261 / .55);
   /* A taller, broader glow rising from the orb (2026-10-06, direct
      feedback: "larger gradient from bottom where the orb is"). */
   --halo-height: calc(var(--space-64) * 6);
@@ -88,7 +88,7 @@
      translucent fill a background-painted rim (--glass-edge) shows through the
      whole pane and greys it. */
   --card-rim: transparent;
-  --glass-edge-accent: linear-gradient(to bottom, oklch(.72 .15 266 / .32), oklch(.6 .217 264.3 / .16) 48%, oklch(.6 .217 264.3 / .06));
+  --glass-edge-accent: linear-gradient(to bottom, oklch(.78 .09 261 / .32), oklch(.73 .105 261 / .16) 48%, oklch(.73 .105 261 / .06));
   /* Inner light instead of borders (2026-10-23, direct feedback with a reference): controls get a
      bright 1px top line, darker 1px sides, a faint bottom reflection and a soft inner glow; cards
      a top highlight and a broad soft glow under their top edge. No visible stroke. */
@@ -130,10 +130,10 @@
   /* Toned down to a faint tint (2026-11-13, direct request with a reference): about a third of the former .32 / .1. */
   --home-halo-fill: radial-gradient(120% 75% at 50% 100%, oklch(from var(--accent-signal) l c h / .12), oklch(from var(--accent-signal) l c h / .04) 45%, transparent 85%);
   --halo-fill:
-    radial-gradient(130% 85% at 50% 100%, oklch(.8 .1 262 / .2), oklch(.8 .1 262 / .1) 35%, oklch(.8 .1 262 / .04) 65%, transparent 100%),
-    linear-gradient(to top, oklch(.72 .15 266 / .1), oklch(.72 .15 266 / .03) 40%, transparent 65%);
+    radial-gradient(130% 85% at 50% 100%, oklch(.84 .065 260 / .2), oklch(.84 .065 260 / .1) 35%, oklch(.84 .065 260 / .04) 65%, transparent 100%),
+    linear-gradient(to top, oklch(.78 .09 261 / .1), oklch(.78 .09 261 / .03) 40%, transparent 65%);
   --shell-ambient:
-    radial-gradient(72% 84% at 100% 0%, oklch(.5 .15 266 / .09), transparent 72%),
+    radial-gradient(72% 84% at 100% 0%, oklch(.58 .09 261 / .09), transparent 72%),
     radial-gradient(55% 68% at 0% 0%, oklch(.5 .02 268 / .05), transparent 72%);
   --shading-light: oklch(.951 .009 78.3 / .04);
   --shading-dark: oklch(0 0 0 / .18);
