@@ -80,6 +80,16 @@ from the bottom edge, a card from its deck.
 - **Words first, then the pane.** A pane that follows the assistant's reply waits until the reply
   has finished printing (`renderer/AfterReply.tsx`), then grows in. The thread follows it down
   (`useAutoScrollBottom` re-pins on every resize).
+- **A pane standing as a screen keeps rounded corners through its move.** Opening from or closing
+  onto a card or banner (`PaneStage`), the screen's `clip-path` rounds to `--pane-stage-open-radius`
+  within the first `--pane-stage-corner-lead` of leaving the viewport edges (and the reverse on
+  arrival) while all four edges travel on one unbroken curve; stage-wide surface layers
+  (`[data-page-aura]`) stay anchored to the stage's rounded clip as they fade, and non-shared
+  chrome grows out of and sinks proportionally into the pane on both open and close so the banner
+  becomes the modal and the modal returns to the banner symmetrically. Shared titles carry unified
+  tracking (`--tracking-dynamic-tightest`, `font-optical-sizing: none`), and carried shared parts
+  match their twin's glow (`matchShadows`) while hidden twins finish finite animations before reveal
+  (`settleTwins`).
 - **An alert becomes its conversation** (superseded 2026-11-04: a tapped alert now opens the chat as its suggestion does, with the ordinary opening and no card travel; the choreography below is kept for reference, unused). Tapping a home alert: the rest of the home recedes on a
   third of its usual stride; the card holds its place; then the question rises from depth under
   it and both travel up together, the question visibly pushing the card to the top. The card is

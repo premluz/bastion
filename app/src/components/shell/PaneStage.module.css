@@ -2,13 +2,25 @@
    journey is (FlowLayer), and laid out as one — its header where theirs stands, under the safe area and the grabber's
    room. It has no entrance of its own: paneStageMotion.ts opens it out of the pane and closes it back onto it, on the
    timings below. */
+@property --pane-stage-open-radius {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 .root {
   --pane-stage-grow-duration: var(--duration-550);
   --pane-stage-shrink-duration: var(--duration-550);
   --pane-stage-fade-duration: var(--duration-150);
   /* Closing, how long the screen's own content stays in sight while it draws down into the pane. */
   --pane-stage-sink-duration: var(--duration-320);
+  /* Opening, how far into the move the screen's own content starts to appear as it grows out of the pane. */
+  --pane-stage-bloom-delay: var(--duration-120);
   --pane-stage-ease: var(--ease-float);
+  /* Display-concentric outer corner radius (Apple fluid-sheet / Material container transform): blooms within the first
+     --pane-stage-corner-lead of leaving the screen edges so the shrinking modal never shows hard 90-degree corners. */
+  --pane-stage-open-radius: max(var(--sheet-floating-radius), var(--floating-card-radius));
+  --pane-stage-corner-lead: 0.06;
   /* How far the dock steps down from under the screen, and where the pane comes forward from (a pane's own entrance). */
   --pane-stage-lower: calc(var(--space-64) * 3);
   --pane-stage-recede-scale: var(--pane-enter-scale);
@@ -22,8 +34,9 @@
   padding-top: calc(var(--shell-safe-area-top) + var(--space-16));
   background: var(--surface-0);
 }
-/* What the screen adds to the pane comes in behind the opening surface, not with it. */
-.root[data-pane-stage='open'] > * {
+/* What the screen adds to the pane comes in behind the opening surface, not with it; when the motion carries it out of
+   the pane (paneStageMotion.ts growFrom) that is its entrance instead. */
+.root[data-pane-stage='open']:not([data-pane-stage-carried]) > * {
   animation: pane-stage-content-in var(--duration-480) var(--ease-float) var(--duration-120) backwards;
 }
 .root[data-pane-stage='closing'] { pointer-events: none; }
@@ -39,3 +52,9 @@
 /* What the closing stage is carrying to the pane: its place in the pane kept, itself unseen until it lands, so nothing
    shows twice. */
 :global([data-pane-twin]) { visibility: hidden; }
+/* A title the screen and its pane share is tracked at one em on both (2026-12-16, direct feedback: "Transfer complete"
+   jumped landing in the chat card): its flight scales by type size, so the screen's display tracking (-0.020em at 24px)
+   and the card's (-0.012em at 17px) landed 4px apart. The floor of the dynamic tracking serves both; its letters inherit it
+   rather than each taking the per-element tracking (shell.css). */
+:global([data-pane-part='title']):not(#\#) { letter-spacing: var(--tracking-dynamic-tightest); font-optical-sizing: none; }
+:global([data-pane-part='title'] *):not(#\#) { letter-spacing: inherit; font-optical-sizing: inherit; }

@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@astryxdesign/core/Icon';
-import { ArrowUpIcon, BackspaceIcon } from '@heroicons/react/24/outline';
+import { ArrowUpIcon, BackspaceIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import { ArrowUpIcon as ArrowUpSolidIcon } from '@heroicons/react/24/solid';
 import { useSimulatedKeyboardStore } from '../../engine/stores/simulatedKeyboardStore';
 import { applyShift, rowsFor, type KeyboardKey, type ShiftState } from './simulatedKeyboardLayout';
-import { useSimulatedKeyboard } from './useSimulatedKeyboard';
+import { dismissKeyboard, useSimulatedKeyboard } from './useSimulatedKeyboard';
 import { useKeyboardInput } from './useKeyboardInput';
 import { useKeyPointer } from './useKeyPointer';
 import styles from './SimulatedKeyboard.module.css';
@@ -50,9 +50,13 @@ function KeyboardPanel({ field }: { field: HTMLElement | null }) {
           ))}
         </div>
       ))}
-      {/* The iPhone's strip under the keys, kept for its height (--sim-keyboard-height counts it) but empty (2026-12-05, direct
-          feedback: no emoji or microphone there; the composer's own microphone is the voice control). */}
-      <div className={styles.accessories} />
+      {/* Strip under the keys: chevron-down on the left minimizes the keyboard without leaving the current screen. */}
+      <div className={styles.accessories}>
+        <button type="button" tabIndex={-1} className={styles.dismiss} aria-label="Hide keyboard"
+          data-keyboard-dismiss="" onClick={dismissKeyboard}>
+          <Icon icon={ChevronDownIcon} />
+        </button>
+      </div>
     </div>
   );
 }

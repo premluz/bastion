@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, type ReactNode, type Ref } from 'react';
 import { Icon } from '@astryxdesign/core/Icon';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
-import { KeyboardDismissIcon } from './KeyboardDismissIcon';
 import { dismissKeyboard } from './useSimulatedKeyboard';
 import { ChatSweep } from './ChatSweep';
 import { GlowLight, type GlowOrbStyle } from './GlowLight';
@@ -78,6 +77,7 @@ export function GlowDock({ state, onOpen, onClose, composer, composerActions, th
     if (state.mode === 'idle') onOpen();
     else swipe.reset();
   }, () => false);
+  const closeAndDismiss = () => { dismissKeyboard(); onClose(); };
   // Inside the morph's update (flushSync), so the morph's old frame keeps the swipe's state.
   useLayoutEffect(() => { if (isOpen) swipe.reset(); }, [isOpen, swipe.reset]);
   // Sliding the composer down closes it: the reverse of sliding up (2026-10-12, direct
@@ -125,10 +125,9 @@ export function GlowDock({ state, onOpen, onClose, composer, composerActions, th
         <div className={landingMonolith ? `${styles.actions} ${monolithStyles.actions}` : styles.actions}>
           {landingMonolith && <span className={styles.cube} data-chat-cube="" aria-hidden="true" />}
           <div className={styles.nav}>
-            <IconButton label="Back" tooltip="Back" icon={<Icon icon={ArrowLeftIcon} />} variant="ghost" onClick={onClose} data-dock-item="back" />
-            {/* Back's place while the keyboard is up, in the card look only (GlowDockMonolith.module.css swaps them). */}
-            {landingMonolith && config.agent.composer === 'card'
-              && <IconButton label="Hide keyboard" icon={<Icon icon={KeyboardDismissIcon} />} variant="ghost" onClick={dismissKeyboard} data-dock-item="hide-keyboard" />}
+            {/* Keep the input focused during press so the composer does not slide down out from under the finger before click closes back to the previous screen. */}
+            <IconButton label="Back" tooltip="Back" icon={<Icon icon={ArrowLeftIcon} />} variant="ghost"
+              onPointerDown={(event) => event.preventDefault()} onClick={closeAndDismiss} data-dock-item="back" />
           </div>
           <div className={styles.voice}>{composerActions}</div>
         </div>

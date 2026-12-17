@@ -1,7 +1,7 @@
-/* One object in three shapes (theme/slide-submit.css): a pill to slide across, a circle in the middle (the loader, then
-   the check), and a pill again, the button. --slide-px and --slide-energy are written on the root as the knob moves. */
+/* One object in three shapes (theme/slide-submit.css): a pill to slide across, a circle in the middle (the loader),
+   and a pill again, the button. --slide-px and --slide-energy are written on the root as the knob moves. */
 /* Over the ring that brings the result (RingSweep), as Premlab's bar is; and contained, inside the content's guide. */
-.root { position: relative; z-index: 2; padding-block-start: var(--slide-submit-status-room);
+.root { position: relative; z-index: 2;
   margin-inline: max(0px, calc(var(--slide-submit-guide) - var(--dock-edge-inset))); }
 /* A container, so the knob can find its middle. */
 .bar { position: relative; height: var(--slide-submit-height); container-type: inline-size; isolation: isolate; }
@@ -28,9 +28,6 @@
   pointer-events: none; opacity: max(0, 1 - var(--slide-energy, 0) * 1.8); transition: opacity var(--duration-200) var(--ease-decel); }
 /* Held, it follows the knob frame by frame. */
 .root:is([data-slide-submit='dragging'], [data-slide-submit='armed']) .restLabel { transition: none; }
-/* The loader's and the check's label, over the circle. */
-.status { position: absolute; inset-inline: 0; inset-block-end: calc(100% + var(--slide-submit-status-gap)); display: flex; justify-content: center;
-  pointer-events: none; white-space: nowrap; }
 .carriage { position: absolute; inset-block-start: var(--slide-submit-inset); inset-inline-start: var(--slide-submit-inset);
   width: var(--slide-submit-knob); height: var(--slide-submit-knob); transform: translate3d(var(--slide-px, 0px), 0, 0); will-change: transform; }
 /* Let go, the knob glides (home, or to the middle); held, it follows the pointer exactly. */
@@ -40,8 +37,7 @@
   box-shadow: var(--slide-submit-knob-shadow);
   transition: scale var(--duration-320) var(--ease-spring-soft), background-color var(--duration-320) var(--ease-decel), box-shadow var(--duration-320) var(--ease-decel); }
 .root:is([data-slide-submit='dragging'], [data-slide-submit='armed']) .knob { scale: var(--slide-submit-knob-held-scale); }
-.root[data-slide-submit='sent'] .knob { background: var(--accent-ok); box-shadow: var(--slide-submit-knob-glow); }
-/* The knob's three marks share its centre; the one that is on comes out of a blur as the last goes into it. */
+/* The knob's marks share its centre; the one that is on comes out of a blur as the last goes into it. */
 .icon { grid-area: 1 / 1; width: var(--slide-submit-icon); height: var(--slide-submit-icon); fill: none; stroke: currentColor; stroke-width: var(--slide-submit-icon-width);
   stroke-linecap: round; stroke-linejoin: round; opacity: 0; filter: blur(var(--slide-submit-swap-blur));
   transition: opacity var(--slide-submit-swap-duration) var(--ease-decel), filter var(--slide-submit-swap-duration) var(--ease-decel); }
@@ -50,10 +46,9 @@
 .handle { position: absolute; inset: 0; border-radius: var(--radius-full); cursor: grab; touch-action: none; user-select: none;
   -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; outline-offset: var(--space-4); outline-color: var(--slide-submit-accent); }
 .root:is([data-slide-submit='dragging'], [data-slide-submit='armed']) .handle { cursor: grabbing; }
-/* Sent: the check stands for --slide-submit-hold, then the circle opens into the button and the check goes with it. */
-.root[data-slide-submit='sent'] .track { opacity: 0; transition-delay: var(--slide-submit-hold); }
-.root[data-slide-submit='sent'] .knob { animation: slide-submit-knob-gone var(--duration-200) var(--ease-decel) var(--slide-submit-hold) forwards; }
-.root[data-slide-submit='sent'] .status { animation: slide-submit-fade var(--duration-250) var(--ease-decel) var(--slide-submit-hold) forwards; }
+/* Sent: the circle opens straight into the button and the spinner fades out with the ring sweep. */
+.root[data-slide-submit='sent'] .track { opacity: 0; }
+.root[data-slide-submit='sent'] .knob { animation: slide-submit-knob-gone var(--duration-200) var(--ease-decel) forwards; }
 /* Ambient pool behind the bar: intensifies smoothly with --slide-energy into the 2x loader glow, breathes while
    loading, then fades out as the ring sweep brings PageAuraBeam across the full screen. */
 .pool {
@@ -80,10 +75,10 @@
 .root[data-slide-submit='sent'] .pool {
   opacity: var(--slide-submit-pool-rest);
   scale: 1 1;
-  animation: slide-submit-fade var(--duration-320) var(--ease-decel) var(--slide-submit-hold) forwards;
+  animation: slide-submit-fade var(--duration-320) var(--ease-decel) forwards;
 }
 .action { position: absolute; inset: 0; clip-path: inset(0 0% 0 0% round var(--radius-full));
-  animation: slide-submit-open var(--slide-submit-morph-duration) var(--slide-submit-morph-ease) var(--slide-submit-hold) backwards; }
+  animation: slide-submit-open var(--slide-submit-morph-duration) var(--slide-submit-morph-ease) backwards; }
 
 /* The bar's own height, not the journeys' 48 px primary (MoneyFlows.module.css), whose specificity it matches. */
 .actionButton:not(#\#):not(#\#):not(#\#) { width: 100%; height: var(--slide-submit-height); border-radius: var(--radius-full); }
@@ -104,5 +99,5 @@
 @media (prefers-reduced-motion: reduce) {
   .track, .wake, .restLabel, .knob, .icon, .pool, .root .carriage { transition: none; }
   .spinner[data-on], .root[data-slide-submit='loading'] .pool { animation: none; }
-  .root[data-slide-submit='sent'] :is(.knob, .status, .pool), .action { animation-timing-function: step-end; }
+  .root[data-slide-submit='sent'] :is(.knob, .pool), .action { animation-timing-function: step-end; }
 }

@@ -20,15 +20,11 @@
   --slide-submit-afterglow-height: calc(var(--space-64) * 5);
   --slide-submit-inset: var(--space-4);
   --slide-submit-knob: calc(var(--slide-submit-height) - var(--slide-submit-inset) * 2);
-  /* Room over the bar for the loader's label, kept from the start so nothing moves when the label arrives. */
-  --slide-submit-status-room: var(--space-40);
-  --slide-submit-status-gap: var(--space-12);
   --slide-submit-track: var(--surface-2);
   --slide-submit-track-edge: inset 0 var(--shell-edge-width) 0 color-mix(in oklab, var(--ink-primary) 8%, transparent);
   --slide-submit-armed-edge: inset 0 0 0 var(--shell-edge-width) color-mix(in oklab, var(--slide-submit-accent) 60%, transparent),
     inset 0 0 var(--space-24) color-mix(in oklab, var(--slide-submit-accent) 32%, transparent);
   --slide-submit-knob-shadow: 0 var(--space-4) var(--space-16) var(--scrim);
-  --slide-submit-knob-glow: 0 0 var(--space-32) color-mix(in oklab, var(--accent-ok) 70%, transparent);
   --slide-submit-knob-held-scale: 1.06;
   --slide-submit-knob-gone-scale: 1.3;
   --slide-submit-icon: var(--space-20);
@@ -39,8 +35,6 @@
   --slide-submit-swap-duration: var(--duration-250);
   --slide-submit-swap-blur: var(--space-4);
   --slide-submit-spin-period: calc(var(--duration-480) + var(--duration-320));
-  /* How long the check stands before the circle opens into the button. */
-  --slide-submit-hold: calc(var(--duration-480) + var(--duration-250));
   /* Plasma gathering behind the knob. */
   --slide-submit-wake-rest: .4;
   --slide-submit-wake-pool: radial-gradient(ellipse calc(var(--space-48) * 2) var(--space-48) at calc(var(--slide-px, 0px) + var(--slide-submit-height) / 2) 72%,
@@ -78,8 +72,6 @@
   --slide-submit-orbit-reach: calc(var(--space-64) + var(--space-32));
   --slide-submit-orbit-mask: radial-gradient(circle, black 30%, transparent 70%);
 }
-/* The work is done: everything that was lit in the accent turns to the colour of the check. */
-[data-slide-submit='sent'] { --slide-submit-accent: var(--accent-ok); }
 /* The route while it works and once it has arrived (PaymentCard, landing 'destination'). */
 [data-landing='destination'] {
   --slide-route-live: var(--accent-signal);

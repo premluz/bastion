@@ -9,13 +9,13 @@ import type { SheetHeaderProps } from './SheetHeader';
 import { SlideToSubmit } from './SlideToSubmit';
 import styles from './ActionsFlow.module.css';
 
-const LABELS = { label: 'Slide to confirm', loadingLabel: 'Sending…', doneLabel: 'Sent', actionLabel: 'Done' } as const;
+const LABELS = { label: 'Slide to confirm', actionLabel: 'Done' } as const;
 
 // The confirmation screen confirmed by sliding (2026-12-13, direct request, after Premlab's slide-to-submit-v2). The bar
-// carries the progress and the check while the route shows the money moving (landing 'destination', FlowLight); once the
-// check has stood its hold, a ring grows from the knob across the screen and brings the result inside it: the same card
-// landed on its check, "Sent to …", under "Transfer complete" (RingSweep). Back on review (the send fell through), the
-// sweep is undone with it.
+// carries the spinner while the route shows the money moving (landing 'destination', FlowLight); once done, a ring grows
+// straight from the knob across the screen and brings the result inside it: the green aura and the same card landed on
+// its check, "Sent to …", under "Transfer complete" (RingSweep). Back on review (the send fell through), the sweep is
+// undone with it.
 export function SlidePaymentConfirm({ name, card, mode, leading, onLeave, onConfirm, onDone }: PaymentConfirmViewProps) {
   const [origin, setOrigin] = useState<Point | null>(null);
   const [seenMode, setSeenMode] = useState(mode);

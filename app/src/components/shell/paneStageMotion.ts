@@ -4,15 +4,22 @@
 // together (2026-12-03, direct feedback: one thing after another "feels off, not liquid"): closing, the screen's surface
 // thins away as the pane comes forward under it, its words landing as the pane does, and the dock rises back.
 // Measured first, then played. Timings are the stage's own tokens (PaneStage.module.css).
+import { chromeSinkTransform, containerClipKeyframes, parseDurationMs } from './paneStageGeometry';
+import { matchShadows, settleTwins } from './paneStageLanding';
+
 const PART = 'data-pane-part';
 const TWIN = 'data-pane-twin';
 /** `box` on a part: it is a shape, not words, so it lands at its twin's size by their boxes, not their type. */
 const FIT = 'data-pane-fit';
 /** What stands under the screen's foot (the composer) and steps down out of its way; the cube stays (DockCube.module.css). */
 const LOWERS = '[data-pane-stage-lowers]';
-const OPEN_CLIP = 'inset(0px 0px 0px 0px round 0px)';
-/** How far down a pane to look for the element that paints its surface. */
-const SURFACE_DEPTH = 4;
+/** Full-stage ambient surface aura (PageAuraBeam): anchored to inset:0 of the stage, clipped by the stage's rounded
+ *  clipPath rather than uniformly scaled into an inner rectangle as foreground chrome. */
+const AURA = '[data-page-aura]';
+/** Set while the motion carries the screen's content out of the pane, which then has no CSS entrance of its own. */
+const CARRIED = 'data-pane-stage-carried';
+/** How far down a pane to look for the element that paints its surface (DockAlert sits behind ParticleDissolve + MagicBorder). */
+const SURFACE_DEPTH = 6;
 /** Type-size ratios closer to 1 than this are the same size: no scaling, so text stays crisp. */
 const SAME_SIZE = 0.02;
 /** Frames the thread is given to lay out and re-pin its scroll (its observers) before the pane is measured. */
@@ -35,11 +42,12 @@ const fraction = (stage: Element, name: string) => {
   if (!(value >= 0 && value < 1)) throw new Error(`Pane stage token ${name} is not a fraction of a move`);
   return value;
 };
-const milliseconds = (stage: Element, name: string) => {
+const pixels = (stage: Element, name: string) => {
   const value = Number.parseFloat(token(stage, name));
-  if (!Number.isFinite(value)) throw new Error(`Pane stage token ${name} is not a duration`);
+  if (!Number.isFinite(value)) throw new Error(`Pane stage token ${name} is not a pixel length`);
   return value;
 };
+const milliseconds = (stage: Element, name: string) => parseDurationMs(token(stage, name));
 
 /** The element that draws the pane's surface: the first one down its leading edge with a fill or a corner (a card may
  *  be all edge, its fill left to the theme). */
@@ -53,18 +61,16 @@ function surfaceOf(pane: Element): Element {
   return pane;
 }
 
-/** The pane's box as a clip of the stage, in the stage's own pixels (the phone may be drawn scaled). */
-function clipOf(stage: HTMLElement, pane: Element): string {
+/** Display-concentric container-transform clip keyframes between the stage and `pane`, in the stage's own pixels. */
+function clipFramesOf(stage: HTMLElement, pane: Element, direction: 'open' | 'close'): Keyframe[] {
   const frame = stage.getBoundingClientRect();
   const scale = frame.width / stage.offsetWidth || 1;
   const surface = surfaceOf(pane);
   const box = surface.getBoundingClientRect();
-  const corner = getComputedStyle(surface).borderTopLeftRadius;
-  // A pane with no corner of its own (a line of text) opens as a pill.
-  const radius = Number.parseFloat(corner) > 0 ? corner : `${box.height / scale / 2}px`;
-  const inset = [box.top - frame.top, frame.right - box.right, frame.bottom - box.bottom, box.left - frame.left]
-    .map((edge) => `${edge / scale}px`).join(' ');
-  return `inset(${inset} round ${radius})`;
+  const corner = Number.parseFloat(getComputedStyle(surface).borderTopLeftRadius) || 0;
+  const openRadius = pixels(stage, '--pane-stage-open-radius');
+  const lead = fraction(stage, '--pane-stage-corner-lead');
+  return containerClipKeyframes(frame, box, scale, corner, openRadius, lead, direction);
 }
 
 /** For each part the stage and the pane both show: its twin there, and the transform that puts it on top of it. */
@@ -95,29 +101,17 @@ function glides(stage: HTMLElement, pane: Element): { part: Element; twin: Eleme
   });
 }
 
-/** Everything on the stage that is not travelling to the pane and holds nothing that is: the screen's own, which fades.
- *  A part the pane does not show is the screen's own too (2026-12-08: onto a banner the amount, the route and the details
- *  stood still and were cut by the closing surface). */
+/** Everything on the stage that is not travelling to the pane, is not the full-stage surface aura, and holds nothing
+ *  that travels: foreground chrome, which sinks proportionally and fades. */
 function chromeOf(root: Element, flying: readonly Element[]): Element[] {
-  // A box-less wrapper (display: contents) can neither fade nor move: its children do.
-  return Array.from(root.children).flatMap((child) => flying.includes(child) ? []
+  return Array.from(root.children).flatMap((child) => flying.includes(child) || child.matches(AURA) ? []
     : flying.some((part) => child.contains(part)) || getComputedStyle(child).display === 'contents' ? chromeOf(child, flying) : [child]);
 }
 
-/** Where a piece of the screen's chrome goes as the screen closes (2026-12-06, direct feedback: closing scales the content
- *  down, not only the surface over it): toward the pane, at the scale the surface closing over it reaches — the mean of
- *  how far it narrows and how far it shortens — so the content draws down into the pane instead of standing behind a mask. */
 function sinkInto(stage: HTMLElement, pane: Element, element: Element): string {
   const frame = stage.getBoundingClientRect();
   const scale = frame.width / stage.offsetWidth || 1;
-  const target = surfaceOf(pane).getBoundingClientRect();
-  const box = element.getBoundingClientRect();
-  const ratio = Math.sqrt((target.width / frame.width) * (target.height / frame.height));
-  const centre = (rect: DOMRect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-  const [from, screen, to] = [centre(box), centre(frame), centre(target)];
-  const x = (to.x + (from.x - screen.x) * ratio - from.x) / scale;
-  const y = (to.y + (from.y - screen.y) * ratio - from.y) / scale;
-  return `translate(${x}px, ${y}px) scale(${ratio})`;
+  return chromeSinkTransform(frame, surfaceOf(pane).getBoundingClientRect(), element.getBoundingClientRect(), scale);
 }
 
 /** The dock under the stage, stepped down while the screen is up; the animations holding it there, per host. */
@@ -141,14 +135,23 @@ export async function growFrom(stage: HTMLElement, pane: Element | null): Promis
     await settled([stage.animate({ opacity: [0, 1] }, fade)]);
     return;
   }
+  stage.setAttribute(CARRIED, '');
   const move = { duration: milliseconds(stage, '--pane-stage-grow-duration'), easing: token(stage, '--pane-stage-ease') };
+  // The close played backwards (2026-12-16, direct feedback: opening should become the modal as closing becomes the
+  // banner): the screen's own content starts drawn into the pane and grows out with it, appearing a beat in.
+  const bloom = { duration: milliseconds(stage, '--pane-stage-sink-duration'), delay: milliseconds(stage, '--pane-stage-bloom-delay'),
+    easing: move.easing, fill: 'backwards' } as const;
   raiseDock(stage);
   const lowering = dockOf(stage).map((element) => element.animate(down(stage), { ...move, fill: 'forwards' }));
   if (stage.parentElement) lowered.set(stage.parentElement, lowering);
+  const flights = glides(stage, pane);
   await settled([
-    stage.animate({ clipPath: [clipOf(stage, pane), OPEN_CLIP] }, move),
+    stage.animate(clipFramesOf(stage, pane, 'open'), move),
     stage.animate({ opacity: [0, 1] }, fade),
-    ...glides(stage, pane).map(({ part, transform }) => part.animate({ transform: [transform, 'none'] }, move)),
+    surfaceOf(pane).animate({ opacity: [1, 0], scale: ['1', token(stage, '--pane-stage-recede-scale')] }, move),
+    ...flights.map(({ part, transform }) => part.animate({ transform: [transform, 'none'] }, move)),
+    ...chromeOf(stage, flights.map(({ part }) => part)).flatMap((element) => [element.animate({ opacity: [0, 1] }, bloom),
+      element.animate({ transform: [sinkInto(stage, pane, element), 'none'] }, move)]),
   ]);
 }
 
@@ -160,24 +163,21 @@ export async function shrinkInto(stage: HTMLElement, pane: Element | null): Prom
     await settled([stage.animate({ opacity: 0 }, fade)]);
     return;
   }
-  // The pane may still be arriving in the thread (it mounted under the stage): it is measured where it will rest, once
-  // the thread has laid out.
   pane.closest('[data-node-type]')?.getAnimations().forEach((animation) => animation.finish());
   for (let frame = 0; frame < SETTLE_FRAMES; frame += 1) await nextFrame();
   const move = { duration: milliseconds(stage, '--pane-stage-shrink-duration'), easing: token(stage, '--pane-stage-ease'), fill: 'forwards' } as const;
-  const sink = { duration: milliseconds(stage, '--pane-stage-sink-duration'), easing: 'linear', fill: 'forwards' } as const;
-  const clip = clipOf(stage, pane);
+  const sink = { duration: milliseconds(stage, '--pane-stage-sink-duration'), easing: move.easing, fill: 'forwards' } as const;
   const solid = getComputedStyle(stage).backgroundColor;
   const flights = glides(stage, pane);
-  // The pane comes forward under the thinning screen with only what the screen is not carrying to it; each of those
-  // shows in the pane once its flight has landed on it.
+  const auras = Array.from(stage.querySelectorAll<HTMLElement>(AURA));
   flights.forEach(({ twin }) => twin.setAttribute(TWIN, ''));
+  settleTwins(flights.map(({ twin }) => twin));
   await settled([
-    stage.animate({ clipPath: [OPEN_CLIP, clip] }, move),
-    // The surface thins once it is that far into its move: at once onto a card the size of a screen, late onto a banner,
-    // which it must be seen to reach (2026-12-07, direct feedback: the mortgage's Done "abruptly disappears").
+    ...matchShadows(stage, pane, move),
+    stage.animate(clipFramesOf(stage, pane, 'close'), move),
     stage.animate([{ backgroundColor: solid }, { backgroundColor: solid, offset: fraction(stage, '--pane-stage-thin-from') },
       { backgroundColor: 'transparent' }], move),
+    ...auras.map((aura) => aura.animate({ opacity: 0 }, sink)),
     surfaceOf(pane).animate({ opacity: [0, 1], scale: [token(stage, '--pane-stage-recede-scale'), '1'] }, { duration: move.duration, easing: move.easing }),
     ...flights.map(({ part, transform }) => part.animate({ transform: ['none', transform] }, move)),
     ...chromeOf(stage, flights.map(({ part }) => part)).flatMap((element) => [element.animate({ opacity: 0 }, sink),

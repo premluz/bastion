@@ -4,7 +4,7 @@ import { ACTION_SENDING_MS } from '../../engine/actionDrafts';
 import { SlideToSubmit, type SlideSubmitMode } from './SlideToSubmit';
 import styles from './SlideToSubmit.stories.module.css';
 
-const LABELS = { label: 'Slide to confirm', loadingLabel: 'Sending…', doneLabel: 'Sent', actionLabel: 'Done' };
+const LABELS = { label: 'Slide to confirm', actionLabel: 'Done' };
 
 const meta: Meta<typeof SlideToSubmit> = { title: 'Shell/SlideToSubmit', component: SlideToSubmit,
   args: { ...LABELS, mode: 'review', onSubmit: () => true, onAction: () => undefined },

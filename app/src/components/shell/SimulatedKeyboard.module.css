@@ -100,9 +100,39 @@
   pointer-events: none;
 }
 
-/* Emoji and dictation, as the native keyboard shows them below the keys; decorative here. */
-.accessories { height: var(--sim-keyboard-accessory-height); }
+/* Strip under the keys: left-aligned chevron-down minimizes the keyboard. */
+.accessories {
+  display: flex;
+  align-items: center;
+  height: var(--sim-keyboard-accessory-height);
+  padding-inline: var(--space-4);
+}
+.dismiss {
+  display: grid;
+  place-items: center;
+  width: var(--sim-keyboard-accessory-height);
+  height: var(--sim-keyboard-accessory-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: scale var(--press-release-duration) var(--press-release-ease),
+    color var(--press-release-duration) var(--press-release-ease);
+}
+.dismiss :where(svg) { width: var(--space-24); height: var(--space-24); }
+.dismiss:active {
+  scale: var(--press-active-scale);
+  color: var(--ink-primary);
+  transition-duration: var(--press-in-duration);
+  transition-timing-function: var(--press-in-ease);
+}
+@media (hover: hover) {
+  .dismiss:hover { color: var(--ink-primary); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .layer { transition: none; }
+  .layer,
+  .dismiss { transition: none; }
 }

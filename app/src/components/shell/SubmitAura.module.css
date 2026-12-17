@@ -13,8 +13,8 @@
 .motes { width: 100%; height: 100%; color: var(--slide-submit-accent-light); }
 .aura[data-working] .rim { animation: submit-aura-turn var(--slide-submit-rim-period) linear infinite; }
 .aura[data-working] .halo { animation: submit-aura-pulse var(--slide-submit-halo-period) var(--ease-standard) infinite alternate; }
-/* Settled, the rim, the halo and the motes go as the circle opens into the button: PageAuraBeam takes the light over. */
-.aura:not([data-working]) :is(.rim, .halo, .orbit) { animation: submit-aura-out var(--duration-320) var(--ease-decel) var(--slide-submit-hold) forwards; }
+/* Settled, the rim, the halo and the motes fade straight out as the circle opens into the button and PageAuraBeam takes over. */
+.aura:not([data-working]) :is(.rim, .halo, .orbit) { animation: submit-aura-out var(--duration-320) var(--ease-decel) forwards; }
 
 @keyframes submit-aura-in { from { opacity: 0; } }
 @keyframes submit-aura-out { to { opacity: 0; } }

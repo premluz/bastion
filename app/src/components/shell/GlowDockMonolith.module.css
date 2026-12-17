@@ -118,18 +118,13 @@
 :global(html:has([data-composer='card']) [data-live-dock-cube]) { scale: var(--dock-card-cube-scale); }
 
 /* The card with the keyboard up (2026-12-05, direct feedback): unlike the other looks (the 2026-12-02 rule above), its row
-   stays, the card sitting just above the keys; back gives its place to hiding the keyboard, and the microphone (Send
-   once typed) stays where it is. Both follow the keyboard's own timing. */
+   stays, the card sitting just above the keys; back stays on the left to leave the assistant, while hiding the keyboard
+   lives under the keys (SimulatedKeyboard.tsx), and the microphone (Send once typed) stays where it is. */
 .composer.composer[data-composer='card'] {
   transition: margin var(--sim-keyboard-duration) var(--sim-keyboard-ease);
 }
 :global(:root[data-simulated-keyboard]) .composer.composer[data-composer='card'] { margin-bottom: var(--space-8); }
 :global(:root[data-simulated-keyboard]) .composer[data-composer='card'] .actions.actions { margin-top: 0; translate: none; }
-.composer[data-composer='card'] [data-dock-item='hide-keyboard']:not(#\#):not(#\#):not(#\#):not(#\#) { display: none; }
-:global(:root[data-simulated-keyboard]) .composer[data-composer='card'] [data-dock-item='hide-keyboard']:not(#\#):not(#\#):not(#\#):not(#\#) {
-  display: inline-flex;
-}
-:global(:root[data-simulated-keyboard]) .composer[data-composer='card'] [data-dock-item='back']:not(#\#):not(#\#):not(#\#):not(#\#) { display: none; }
 .composer[data-composer='card'] .actions button:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-color: transparent;
   background: none;
